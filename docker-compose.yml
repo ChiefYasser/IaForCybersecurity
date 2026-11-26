@@ -1,0 +1,41 @@
+name: aicyber-lab
+
+services:
+  target:
+    image: bkimminich/juice-shop:v17.1.1
+    networks: [lab]
+    restart: unless-stopped
+
+  attacker:
+    build: ./lab/attacker
+    networks: [lab]
+    volumes:
+      - ./lab/attacker/scenarios:/scenarios:ro
+    depends_on: [target]
+    restart: unless-stopped
+
+  # Shares the target's network interface, so it sees all of its traffic.
+  sensor:
+    image: jasonish/suricata:7.0
+    network_mode: "service:target"
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    command: -i eth0 -k none -S /rules/local.rules
+    volumes:
+      - ./lab/sensor:/rules:ro
+      - ./data/logs:/var/log/suricata
+    depends_on: [target]
+    restart: unless-stopped
+
+  dashboard:
+    build: ./dashboard
+    networks: [monitor]
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./data/logs:/logs:ro
+    restart: unless-stopped
+
+networks:
+  lab:
+    internal: true # no route to the Internet
+  monitor:

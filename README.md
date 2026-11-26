@@ -4,6 +4,15 @@ A two-week school project on using AI in cybersecurity. In an isolated Docker la
 
 Full specification: [Cahier des charges (PDF)](Cahier_des_Charges.pdf)
 
+## Quick start
+
+```bash
+docker compose up -d --build
+docker compose exec attacker sh /scenarios/smoke_test.sh
+```
+
+Then open http://127.0.0.1:8501. Full instructions: [Getting started](docs/getting-started.md).
+
 ## Team
 
 | Member | Team | Area |

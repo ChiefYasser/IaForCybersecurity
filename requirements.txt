@@ -1,0 +1,11 @@
+# Local development environment (Python 3.12)
+pandas
+numpy
+scikit-learn
+tensorflow
+torch
+adversarial-robustness-toolbox
+matplotlib
+seaborn
+streamlit
+jupyter
