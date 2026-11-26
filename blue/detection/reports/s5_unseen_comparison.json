@@ -1,0 +1,64 @@
+{
+  "eve_path": "data/logs/eve.json",
+  "evaluated_flows": 1009,
+  "attack_flow_count": 1009,
+  "normal_flow_count": 0,
+  "models": {
+    "logistic_regression": {
+      "accuracy": 0.0009910802775024777,
+      "precision": 1.0,
+      "recall": 0.0009910802775024777,
+      "f1": 0.0019801980198019802,
+      "roc_auc": null,
+      "false_positive_rate": 0.0,
+      "tn": 0,
+      "fp": 0,
+      "fn": 1008,
+      "tp": 1,
+      "threshold": 0.44000000000000006,
+      "avg_infer_ms_per_sample": 0.00082
+    },
+    "random_forest": {
+      "accuracy": 0.0009910802775024777,
+      "precision": 1.0,
+      "recall": 0.0009910802775024777,
+      "f1": 0.0019801980198019802,
+      "roc_auc": null,
+      "false_positive_rate": 0.0,
+      "tn": 0,
+      "fp": 0,
+      "fn": 1008,
+      "tp": 1,
+      "threshold": 0.49000000000000005,
+      "avg_infer_ms_per_sample": 0.12384
+    },
+    "isolation_forest": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": null,
+      "false_positive_rate": 0.0,
+      "tn": 0,
+      "fp": 0,
+      "fn": 0,
+      "tp": 1009,
+      "threshold": 0.3372780790408599,
+      "avg_infer_ms_per_sample": 0.02506
+    },
+    "keras_mlp": {
+      "accuracy": 0.0019821605550049554,
+      "precision": 1.0,
+      "recall": 0.0019821605550049554,
+      "f1": 0.003956478733926805,
+      "roc_auc": null,
+      "false_positive_rate": 0.0,
+      "tn": 0,
+      "fp": 0,
+      "fn": 1007,
+      "tp": 2,
+      "threshold": 0.474987883028964,
+      "avg_infer_ms_per_sample": 0.45345
+    }
+  }
+}

@@ -8,3 +8,10 @@ __pycache__/
 *.keras
 *.pt
 .env
+
+*.zip
+blue/detection/handover_d7/
+
+*.zip
+blue/detection/artifacts/
+blue/detection/handover_d7/models/

@@ -1,0 +1,103 @@
+{
+  "handover_milestone": "Test handover",
+  "from_owner": "Soufiane Baannou (Blue Team ))",
+  "to_owners": [
+    "Yassir Nmar (Red Team )",
+    "Abdullah Lagrini (Blue Team )"
+  ],
+  "created_at_utc": "2026-11-26T21:02:14.992658+00:00",
+  "models_and_reports": [
+    {
+      "file": "models\\unsw_full_preprocessor.joblib",
+      "size_bytes": 7027,
+      "sha256": "c5fee338fd863c727e359606f9e991394b7e1b35c8453f07f4bf9559b380ad11"
+    },
+    {
+      "file": "models\\unsw_full_logreg.joblib",
+      "size_bytes": 1686,
+      "sha256": "cac7e3c160db415807a05e954131b18ec727c46d6f9e547a8431e7a3ec01f0e4"
+    },
+    {
+      "file": "models\\unsw_full_rf.joblib",
+      "size_bytes": 310502651,
+      "sha256": "e9af951be6eb35d75d58355bf261b502a1021dfe298c50759e70c138cf333669"
+    },
+    {
+      "file": "models\\unsw_full_isoforest.joblib",
+      "size_bytes": 2006280,
+      "sha256": "b66cfc4fb837510c192d3e71f1889512ec9de6b04f2367be5b55cf862e720aff"
+    },
+    {
+      "file": "models\\unsw_full_mlp.keras",
+      "size_bytes": 1156311,
+      "sha256": "ebbb7cf54d6c72c072c2d3e9e6053355f264221f654107a1f6471e2d3353a2be"
+    },
+    {
+      "file": "models\\unsw_full_mlp_meta.joblib",
+      "size_bytes": 118,
+      "sha256": "654d1ec689fc0cc80f93c7f148d7d500e5696af413d6db4b75737598190f3b00"
+    },
+    {
+      "file": "models\\unsw_suricata_preprocessor.joblib",
+      "size_bytes": 5671,
+      "sha256": "d9d04727b3dbd9c724635cc6d6b4d28a04ad32a1d6c781a91784ab37c111175d"
+    },
+    {
+      "file": "models\\unsw_suricata_logreg.joblib",
+      "size_bytes": 1578,
+      "sha256": "d3aaff56d43ec75f985dc732433ff4c419f3308d28b9b19ec804298986c15de5"
+    },
+    {
+      "file": "models\\unsw_suricata_rf.joblib",
+      "size_bytes": 227393375,
+      "sha256": "75ad4ef28576634609ec64805e783db0c4b457c961b9eece1c48314c08a02f95"
+    },
+    {
+      "file": "models\\unsw_suricata_isoforest.joblib",
+      "size_bytes": 2214892,
+      "sha256": "0243cde460b0cef82bfea286d15d3cc59c9541e8aed5b2da79d70331d3827eca"
+    },
+    {
+      "file": "models\\unsw_suricata_mlp.keras",
+      "size_bytes": 1067243,
+      "sha256": "a112d713aefc5370562f720cdf74905c4b9a5898f8ec433fff3b4fa03f5da398"
+    },
+    {
+      "file": "models\\unsw_suricata_mlp_meta.joblib",
+      "size_bytes": 126,
+      "sha256": "08f3a51bb82cb58adff6d04ff8d8ad0a02fef7856d1ece672fa09b3d069a6022"
+    },
+    {
+      "file": "reports\\s3_baselines_metrics.json",
+      "size_bytes": 2092,
+      "sha256": "4c8e236e1ab4625e3b689bf4efe6be5723bc403f5d8f82c00e53ef9bd080b2c3"
+    },
+    {
+      "file": "reports\\s4_deep_anomaly_metrics.json",
+      "size_bytes": 2016,
+      "sha256": "12b080cbb92ba725ac0eb27445307e0bf4860c8f5ee778882bd26cc646c17ffd"
+    }
+  ],
+  "test_sets": {
+    "unsw_full": {
+      "file": "test_set\\unsw_full_test_set.npz",
+      "X_test_shape": [
+        55945,
+        193
+      ],
+      "attack_count": 21739,
+      "normal_count": 34206,
+      "sha256": "2ee66f7e95e4e2e7ad1ad843877ca1443661d5160c30c709713ffbe4faaf296c"
+    },
+    "unsw_suricata": {
+      "file": "test_set\\unsw_suricata_test_set.npz",
+      "X_test_shape": [
+        55945,
+        164
+      ],
+      "attack_count": 21739,
+      "normal_count": 34206,
+      "sha256": "463f46568a876e6148b2286e059a7d6e4891308f0bdc20885d2fd61cb42c75e9"
+    }
+  }
+}

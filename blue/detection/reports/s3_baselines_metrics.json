@@ -1,0 +1,70 @@
+{
+  "unsw_full": {
+    "logistic_regression": {
+      "accuracy": 0.7475556349986594,
+      "precision": 0.6067264573991031,
+      "recall": 0.9958139748838493,
+      "f1": 0.7540361204479353,
+      "roc_auc": 0.918138933028184,
+      "false_positive_rate": 0.41022042916447404,
+      "tn": 20174,
+      "fp": 14032,
+      "fn": 91,
+      "tp": 21648,
+      "threshold": 0.2,
+      "train_time_sec": 2.527,
+      "avg_infer_ms_per_sample": 0.00013
+    },
+    "random_forest": {
+      "accuracy": 0.8211278934667977,
+      "precision": 0.6894458080351376,
+      "recall": 0.9820138920833525,
+      "f1": 0.8101246608352466,
+      "roc_auc": 0.9694282308241942,
+      "false_positive_rate": 0.2811202712974332,
+      "tn": 24590,
+      "fp": 9616,
+      "fn": 391,
+      "tp": 21348,
+      "threshold": 0.49000000000000005,
+      "train_time_sec": 5.403,
+      "avg_infer_ms_per_sample": 0.00467,
+      "multiclass_accuracy": 0.665796764679596,
+      "multiclass_macro_f1": 0.5111549170716969
+    }
+  },
+  "unsw_suricata": {
+    "logistic_regression": {
+      "accuracy": 0.6907855929931183,
+      "precision": 0.5595653340488328,
+      "recall": 0.9593357560145361,
+      "f1": 0.7068413292887525,
+      "roc_auc": 0.8288634643519256,
+      "false_positive_rate": 0.4798865696076712,
+      "tn": 17791,
+      "fp": 16415,
+      "fn": 884,
+      "tp": 20855,
+      "threshold": 0.44000000000000006,
+      "train_time_sec": 1.403,
+      "avg_infer_ms_per_sample": 0.0001
+    },
+    "random_forest": {
+      "accuracy": 0.802073465010278,
+      "precision": 0.6700899406774256,
+      "recall": 0.9664657987947928,
+      "f1": 0.7914414329572637,
+      "roc_auc": 0.9612574072567747,
+      "false_positive_rate": 0.3024030871776881,
+      "tn": 23862,
+      "fp": 10344,
+      "fn": 729,
+      "tp": 21010,
+      "threshold": 0.49000000000000005,
+      "train_time_sec": 5.162,
+      "avg_infer_ms_per_sample": 0.00442,
+      "multiclass_accuracy": 0.6608454732326392,
+      "multiclass_macro_f1": 0.5178401770167144
+    }
+  }
+}
