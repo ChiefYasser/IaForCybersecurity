@@ -42,18 +42,37 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray, y_score: np.ndarray)
     }
 
 
-def find_best_threshold(y_val: np.ndarray, y_val_score: np.ndarray) -> float:
+def find_best_threshold(
+    y_val: np.ndarray,
+    y_val_score: np.ndarray,
+    max_fpr: float | None = None,
+) -> float:
     low, high = float(np.percentile(y_val_score, 5)), float(np.percentile(y_val_score, 95))
     if np.isclose(low, high):
         return float(np.median(y_val_score))
-    best_th = float(np.median(y_val_score))
-    best_f1 = -1.0
-    for th in np.linspace(low, high, 81):
-        preds = (y_val_score >= th).astype(int)
-        score = f1_score(y_val, preds, zero_division=0)
-        if score > best_f1:
-            best_f1 = score
-            best_th = float(th)
+
+    grid = np.linspace(low, high, 81)
+    neg_mask = y_val == 0
+    num_neg = int(np.sum(neg_mask))
+
+    def _search(enforce_fpr: bool) -> tuple[float, float]:
+        best_th = float(np.median(y_val_score))
+        best_f1 = -1.0
+        for th in grid:
+            preds = (y_val_score >= th).astype(int)
+            if enforce_fpr and max_fpr is not None and num_neg > 0:
+                fpr = float(np.sum(preds[neg_mask] == 1) / num_neg)
+                if fpr > max_fpr:
+                    continue
+            score = f1_score(y_val, preds, zero_division=0)
+            if score > best_f1:
+                best_f1 = score
+                best_th = float(th)
+        return best_th, best_f1
+
+    best_th, best_f1 = _search(enforce_fpr=(max_fpr is not None))
+    if max_fpr is not None and best_f1 < 0.0:
+        best_th, _ = _search(enforce_fpr=False)
     return best_th
 
 
@@ -114,7 +133,7 @@ def run_for_dataset(prefix: str) -> dict:
     iso_train_sec = time.perf_counter() - t0
 
     val_anom_score = -iso.score_samples(X_val)
-    iso_th = find_best_threshold(y_val_bin, val_anom_score)
+    iso_th = find_best_threshold(y_val_bin, val_anom_score, max_fpr=0.15)
 
     t1 = time.perf_counter()
     test_anom_score = -iso.score_samples(X_test)

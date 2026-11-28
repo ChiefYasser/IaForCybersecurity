@@ -74,8 +74,8 @@ def infer_ground_truth(record: dict, attack_ips: set[str]) -> int:
     if "label" in record and record["label"] in (0, 1, True, False):
         return int(record["label"])
     src_ip = str(record.get("src_ip", "")).strip()
-    if src_ip and src_ip in attack_ips:
-        return 1
+    if attack_ips:
+        return 1 if (src_ip and src_ip in attack_ips) else 0
     if record.get("event_type") in {"alert", "anomaly"}:
         return 1
     return 0
@@ -114,6 +114,9 @@ def extract_flow_row(rec: dict, attack_ips: set[str]) -> dict:
     netflow = rec.get("netflow") if isinstance(rec.get("netflow"), dict) else {}
     tcp = rec.get("tcp") if isinstance(rec.get("tcp"), dict) else {}
     http = rec.get("http") if isinstance(rec.get("http"), dict) else {}
+    dns = rec.get("dns") if isinstance(rec.get("dns"), dict) else {}
+    tls = rec.get("tls") if isinstance(rec.get("tls"), dict) else {}
+    ssh = rec.get("ssh") if isinstance(rec.get("ssh"), dict) else {}
 
     start_ts = parse_timestamp(
         flow.get("start") or netflow.get("start") or rec.get("timestamp")
@@ -189,8 +192,22 @@ def extract_flow_row(rec: dict, attack_ips: set[str]) -> dict:
     proto_raw = rec.get("proto") or netflow.get("proto") or "tcp"
     proto = str(proto_raw).strip().lower() or "unknown"
 
-    app_proto = str(rec.get("app_proto") or rec.get("event_type") or "failed").strip().lower()
-    service = "none" if app_proto in {"", "failed", "unknown"} else app_proto
+    inferred_app = rec.get("app_proto")
+    if not inferred_app or str(inferred_app).strip().lower() in {"", "-", "unknown", "failed"}:
+        if http:
+            inferred_app = "http"
+        elif dns:
+            inferred_app = "dns"
+        elif tls:
+            inferred_app = "tls"
+        elif ssh:
+            inferred_app = "ssh"
+        else:
+            inferred_app = "none"
+
+    service = str(inferred_app).strip().lower()
+    if service in {"", "-", "unknown", "failed"}:
+        service = "none"
 
     state_raw = (
         flow.get("state")

@@ -1,4 +1,4 @@
-"""Starter dashboard: shows what the Suricata sensor recorded. Extended in task B4."""
+import datetime as dt
 import json
 from collections import deque
 from pathlib import Path
@@ -6,32 +6,456 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-LOG = Path("/logs/eve.json")
+EVE_LOG = Path("/logs/eve.json")
+AI_ALERTS_LOG = Path("/logs/ai_alerts.jsonl")
+
+AUDIT_READ_CANDIDATES = [
+    Path("/logs/soar_audit.jsonl"),
+    Path("/logs/audit_log.jsonl"),
+    Path("/audit/soar_audit.jsonl"),
+    Path("/tmp/soar_audit.jsonl"),
+]
+
+AUDIT_WRITE_CANDIDATES = [
+    Path("/logs/soar_audit.jsonl"),
+    Path("/audit/soar_audit.jsonl"),
+    Path("/tmp/soar_audit.jsonl"),
+]
 
 st.set_page_config(page_title="AI Cyber Lab", layout="wide")
-st.title("AI Cyber Lab: sensor events")
+st.title("AI Cyber Lab: sensor events, AI detections & SOAR audit")
 st.button("Refresh")
 
-events = []
-if LOG.exists():
-    with LOG.open(encoding="utf-8", errors="replace") as f:
-        for line in deque(f, maxlen=5000):
-            try:
-                events.append(json.loads(line))
-            except json.JSONDecodeError:
-                continue  # a line still being written
 
-events = [e for e in events if e.get("event_type") != "stats"]
+def load_jsonl(path: Path, maxlen: int = 5000) -> list[dict]:
+    rows = []
+    if not path.exists():
+        return rows
+    with path.open(encoding="utf-8", errors="replace") as f:
+        for line in deque(f, maxlen=maxlen):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return rows
+
+
+def resolve_audit_read_path() -> Path | None:
+    for p in AUDIT_READ_CANDIDATES:
+        if p.exists():
+            return p
+    return None
+
+
+def resolve_writable_audit_path() -> tuple[Path | None, str | None]:
+    for target in AUDIT_WRITE_CANDIDATES:
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("a", encoding="utf-8"):
+                pass
+            return target, None
+        except OSError:
+            continue
+    return None, "No writable audit path available (check volume mounts in docker-compose.yml)."
+
+
+def _model_probs(det: dict) -> dict[str, float]:
+    scores = det.get("scores") if isinstance(det.get("scores"), dict) else {}
+    return {
+        "logreg": float(scores.get("logreg_prob", 0.0) or 0.0),
+        "rf": float(scores.get("rf_prob", 0.0) or 0.0),
+        "mlp": float(scores.get("mlp_prob", 0.0) or 0.0),
+        "iso": float(scores.get("isoforest_anomaly_score", 0.0) or 0.0),
+    }
+
+
+def is_attack_or_suspicious(rec: dict) -> bool:
+    """Return True only for confirmed attacks or strong high-confidence alerts."""
+    det = rec.get("detection") if isinstance(rec.get("detection"), dict) else {}
+    if bool(det.get("is_attack", False)):
+        return True
+
+    sev = str(det.get("severity", "")).strip().lower()
+    votes = int(det.get("ensemble_votes", 0) or 0)
+    probs = _model_probs(det)
+    max_sup = max(probs["logreg"], probs["rf"], probs["mlp"])
+
+    return sev in {"critical", "high"} and (votes >= 2 or max_sup >= 0.75)
+
+
+def assess_model_certainty(rec: dict) -> dict:
+    """Distinguish obvious attacks from uncertain/borderline alerts using ensemble outputs."""
+    det = rec.get("detection") if isinstance(rec.get("detection"), dict) else {}
+    is_attack = bool(det.get("is_attack", False))
+    votes = int(det.get("ensemble_votes", 0) or 0)
+    probs = _model_probs(det)
+    sup_probs = [probs["logreg"], probs["rf"], probs["mlp"]]
+    max_sup = max(sup_probs)
+    mean_sup = sum(sup_probs) / len(sup_probs)
+    spread = max_sup - min(sup_probs)
+
+    obvious_attack = is_attack and ((votes >= 3 and max_sup >= 0.80) or (votes >= 2 and max_sup >= 0.90))
+    uncertain = (not obvious_attack) and (
+        votes == 1 or (0.45 <= max_sup < 0.85) or (is_attack and spread >= 0.65 and votes < 3)
+    )
+
+    if obvious_attack:
+        certainty = "obvious_attack"
+    elif uncertain:
+        certainty = "uncertain"
+    else:
+        certainty = "moderate_signal"
+
+    return {
+        "certainty": certainty,
+        "votes": votes,
+        "max_sup": max_sup,
+        "mean_sup": mean_sup,
+        "spread": spread,
+        "probs": probs,
+    }
+
+
+def prioritize_alert(rec: dict) -> dict:
+    det = rec.get("detection") if isinstance(rec.get("detection"), dict) else {}
+    sev = str(det.get("severity", "low")).strip().lower()
+    votes = int(det.get("ensemble_votes", 0) or 0)
+    category = str(det.get("attack_category", "Unknown")).strip()
+    is_attack = bool(det.get("is_attack", False))
+    is_anomaly = bool(det.get("is_anomaly", False))
+
+    if is_attack and (sev == "critical" or votes >= 3):
+        priority = "P1-Critical"
+        playbook = "playbook_1_simulate_isolate_source"
+    else:
+        priority = "P2-High" if (is_attack or sev in {"high", "medium"} or votes >= 2) else "P3-Low"
+        playbook = "playbook_2_simulate_throttle_target"
+
+    justification = (
+        f"is_attack={is_attack}, is_anomaly={is_anomaly}, severity={sev}, "
+        f"votes={votes}, category={category}, suricata_sig={rec.get('suricata_signature')}"
+    )
+    return {
+        "priority": priority,
+        "playbook": playbook,
+        "category": category,
+        "is_attack": is_attack,
+        "justification": justification,
+    }
+
+
+def _learned_stats(matches: list[dict]) -> dict | None:
+    if not matches:
+        return None
+    decisions = [str(m.get("human_decision", "")).strip().lower() for m in matches]
+    total = len(decisions)
+    approved = sum(1 for d in decisions if d == "approved")
+    rejected = sum(1 for d in decisions if d == "rejected")
+    deferred = sum(1 for d in decisions if d == "deferred")
+
+    rewards = []
+    for m, d in zip(matches, decisions):
+        pred = m.get("prediction") if isinstance(m.get("prediction"), dict) else {}
+        was_attack = bool(pred.get("is_attack", True))
+        if d == "approved":
+            rewards.append(1.0 if was_attack else -1.0)
+        elif d == "rejected":
+            rewards.append(-0.2)
+        else:
+            rewards.append(-0.05)
+
+    return {
+        "n": total,
+        "approved": approved,
+        "rejected": rejected,
+        "deferred": deferred,
+        "approval_rate": approved / total if total else 0.0,
+        "q_value": sum(rewards) / len(rewards) if rewards else 0.0,
+    }
+
+
+def suggest_from_model_and_learning(rec: dict, prio: dict, audit_rows: list[dict]) -> dict:
+    """Combine model certainty (obvious vs. uncertain) with learned past SOAR decisions."""
+    cert = assess_model_certainty(rec)
+    probs = cert["probs"]
+    prob_summary = f"logreg={probs['logreg']:.2f}, rf={probs['rf']:.2f}, mlp={probs['mlp']:.2f}, votes={cert['votes']}"
+
+    exact = [
+        r
+        for r in audit_rows
+        if str((r.get("prediction") or {}).get("attack_category", "Unknown")).strip() == prio["category"]
+        and str(r.get("priority", "")).strip() == prio["priority"]
+        and str(r.get("playbook", "")).strip() == prio["playbook"]
+    ]
+    by_cat = [
+        r
+        for r in audit_rows
+        if str((r.get("prediction") or {}).get("attack_category", "Unknown")).strip() == prio["category"]
+    ]
+    by_prio = [r for r in audit_rows if str(r.get("priority", "")).strip() == prio["priority"]]
+
+    if exact:
+        scope, stats = "exact match", _learned_stats(exact)
+    elif by_cat:
+        scope, stats = "category match", _learned_stats(by_cat)
+    elif by_prio:
+        scope, stats = "priority match", _learned_stats(by_prio)
+    else:
+        scope, stats = "no prior history", None
+
+    if cert["certainty"] == "obvious_attack":
+        if stats and stats["n"] >= 3 and stats["approval_rate"] <= 0.25 and stats["q_value"] < 0.0:
+            return {
+                "suggested_action": "defer",
+                "certainty": cert["certainty"],
+                "allow_quick_approve": False,
+                "reason": (
+                    f"Model sees strong attack ({prob_summary}), but past {scope} ({stats['n']} reviews) "
+                    f"mostly rejected/deferred (Q={stats['q_value']:+.2f}) → review before approving."
+                ),
+            }
+        hist_note = (
+            f" | history: {stats['approval_rate']:.0%} approved across {stats['n']} ({scope}, Q={stats['q_value']:+.2f})"
+            if stats
+            else " | no prior history yet"
+        )
+        return {
+            "suggested_action": "approve",
+            "certainty": cert["certainty"],
+            "allow_quick_approve": True,
+            "reason": f"Obvious attack from models ({prob_summary}){hist_note} → suggests 'approve' ({prio['playbook']}).",
+        }
+
+    if cert["certainty"] == "uncertain":
+        hist_note = (
+            f" | history: {stats['approval_rate']:.0%} approved across {stats['n']} ({scope}, Q={stats['q_value']:+.2f})"
+            if stats
+            else ""
+        )
+        return {
+            "suggested_action": "defer",
+            "certainty": cert["certainty"],
+            "allow_quick_approve": False,
+            "reason": (
+                f"Uncertain model signal ({prob_summary}, spread={cert['spread']:.2f}){hist_note} "
+                f"→ models are not confident enough to auto-suggest 'approve'; recommend 'defer' or manual check."
+            ),
+        }
+
+    if stats and stats["n"] >= 2 and stats["approval_rate"] <= 0.25 and stats["q_value"] < 0.0:
+        return {
+            "suggested_action": "reject",
+            "certainty": cert["certainty"],
+            "allow_quick_approve": False,
+            "reason": (
+                f"Moderate signal ({prob_summary}) with low historical approval "
+                f"({stats['approval_rate']:.0%} over {stats['n']} {scope}, Q={stats['q_value']:+.2f}) → suggests 'reject'."
+            ),
+        }
+
+    return {
+        "suggested_action": "defer",
+        "certainty": cert["certainty"],
+        "allow_quick_approve": False,
+        "reason": f"Moderate/incomplete signal ({prob_summary}) → recommend 'defer' until verified.",
+    }
+
+
+def simulate_playbook(playbook: str, rec: dict, decision: str) -> str:
+    src_ip = rec.get("src_ip", "unknown")
+    dest_ip = rec.get("dest_ip", "unknown")
+    dest_port = rec.get("dest_port", "unknown")
+    if decision != "approved":
+        return f"SIMULATED_SKIPPED ({playbook}): Human decision '{decision}' for {src_ip} -> {dest_ip}:{dest_port}"
+    if playbook == "playbook_1_simulate_isolate_source":
+        return f"SIMULATED_CONTAINMENT: Would isolate/quarantine source IP {src_ip} in lab policy (no live block applied)"
+    return f"SIMULATED_MITIGATION: Would rate-limit/throttle traffic toward {dest_ip}:{dest_port} from {src_ip}"
+
+
+def append_audit_decision(rec: dict, decision: str, suggestion: dict) -> tuple[bool, str]:
+    write_path, err = resolve_writable_audit_path()
+    if write_path is None:
+        return False, err or "Unable to write audit record."
+
+    prio = prioritize_alert(rec)
+    entry = {
+        "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "event": {
+            "line_no": rec.get("line_no"),
+            "event_timestamp": rec.get("timestamp"),
+            "event_type": rec.get("event_type"),
+            "src_ip": rec.get("src_ip"),
+            "dest_ip": rec.get("dest_ip"),
+            "dest_port": rec.get("dest_port"),
+            "suricata_signature": rec.get("suricata_signature"),
+        },
+        "prediction": rec.get("detection", {}),
+        "priority": prio["priority"],
+        "playbook": prio["playbook"],
+        "justification": prio["justification"],
+        "system_suggestion": suggestion,
+        "human_decision": decision,
+        "simulated_result": simulate_playbook(prio["playbook"], rec, decision),
+    }
+    with write_path.open("a", encoding="utf-8") as out:
+        out.write(json.dumps(entry) + "\n")
+    return True, f"Recorded '{decision}' (system suggested '{suggestion['suggested_action']}') to {write_path}"
+
+
+events = [e for e in load_jsonl(EVE_LOG) if e.get("event_type") != "stats"]
 if not events:
     st.info("No events yet. Run the smoke test, then press Refresh.")
     st.stop()
 
 df = pd.json_normalize(events)
 alerts = df[df["event_type"] == "alert"]
-left, right = st.columns(2)
-left.metric("Events (from the last 5000 log lines)", len(df))
-right.metric("Alerts", len(alerts))
+
+ai_rows = load_jsonl(AI_ALERTS_LOG)
+actionable_rows = [r for r in ai_rows if is_attack_or_suspicious(r)]
+
+audit_read_path = resolve_audit_read_path()
+audit_rows = load_jsonl(audit_read_path) if audit_read_path else []
+audit_df = pd.json_normalize(audit_rows) if audit_rows else pd.DataFrame()
+
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Events (last 5000 lines)", len(df))
+m2.metric("Suricata Signature Alerts", len(alerts))
+m3.metric("Attack / Suspicious Alerts", len(actionable_rows))
+m4.metric("SOAR Audit Entries", len(audit_df))
+
 st.bar_chart(df["event_type"].value_counts())
-st.subheader("Latest alerts")
-cols = [c for c in ["timestamp", "src_ip", "dest_ip", "dest_port", "alert.signature"] if c in alerts]
-st.dataframe(alerts[cols].iloc[::-1], use_container_width=True, hide_index=True)
+
+st.subheader("Latest Suricata signature alerts")
+sig_cols = [c for c in ["timestamp", "src_ip", "dest_ip", "dest_port", "alert.signature"] if c in alerts]
+st.dataframe(alerts[sig_cols].iloc[::-1], use_container_width=True, hide_index=True)
+
+if actionable_rows:
+    st.subheader("Attack & suspicious alerts — model suggestion & human approval")
+    view_df = pd.json_normalize(actionable_rows)
+    ai_cols = [
+        c
+        for c in [
+            "line_no",
+            "timestamp",
+            "src_ip",
+            "dest_ip",
+            "dest_port",
+            "suricata_signature",
+            "detection.is_attack",
+            "detection.severity",
+            "detection.attack_category",
+            "detection.ensemble_votes",
+            "detection.is_anomaly",
+            "detection.scores.logreg_prob",
+            "detection.scores.rf_prob",
+            "detection.scores.mlp_prob",
+            "detection.scores.isoforest_anomaly_score",
+        ]
+        if c in view_df
+    ]
+    st.dataframe(view_df[ai_cols].iloc[::-1], use_container_width=True, hide_index=True)
+
+    reviewed_lines = {
+        r.get("event", {}).get("line_no")
+        for r in audit_rows
+        if isinstance(r.get("event"), dict) and r.get("event", {}).get("line_no") is not None
+    }
+    hide_reviewed = st.checkbox("Hide already-reviewed alerts from selector", value=False)
+    selector_rows = (
+        [r for r in actionable_rows if r.get("line_no") not in reviewed_lines]
+        if hide_reviewed
+        else actionable_rows
+    )
+
+    if not selector_rows:
+        st.info("All actionable alerts have already been reviewed (uncheck above to review again).")
+    else:
+        options = {
+            f"line={r.get('line_no')} | {r.get('src_ip')} -> {r.get('dest_ip')}:{r.get('dest_port')} "
+            f"| attack={r.get('detection', {}).get('is_attack')} | votes={r.get('detection', {}).get('ensemble_votes')} "
+            f"| cat={r.get('detection', {}).get('attack_category')}": r
+            for r in reversed(selector_rows[-50:])
+        }
+        selected_label = st.selectbox("Select attack or suspicious alert for human decision", list(options.keys()))
+        selected_rec = options[selected_label]
+        prio_preview = prioritize_alert(selected_rec)
+        suggestion = suggest_from_model_and_learning(selected_rec, prio_preview, audit_rows)
+
+        banner_fn = st.warning if suggestion["certainty"] == "uncertain" else st.info
+        banner_fn(
+            f"**System Suggestion:** `{suggestion['suggested_action'].upper()}` "
+            f"(`{suggestion['certainty']}`) — {suggestion['reason']}"
+        )
+        st.caption(
+            f"Playbook: `{prio_preview['playbook']}` ({prio_preview['priority']}) — "
+            f"{prio_preview['justification']}"
+        )
+
+        if suggestion["allow_quick_approve"]:
+            b1, b2, b3, b4 = st.columns(4)
+            if b1.button(f"Accept Suggestion ({suggestion['suggested_action'].title()})", type="primary"):
+                ok, msg = append_audit_decision(selected_rec, suggestion["suggested_action"], suggestion)
+                (st.success if ok else st.error)(msg)
+                if ok:
+                    st.rerun()
+            if b2.button("Approve"):
+                ok, msg = append_audit_decision(selected_rec, "approved", suggestion)
+                (st.success if ok else st.error)(msg)
+                if ok:
+                    st.rerun()
+            if b3.button("Reject"):
+                ok, msg = append_audit_decision(selected_rec, "rejected", suggestion)
+                (st.success if ok else st.error)(msg)
+                if ok:
+                    st.rerun()
+            if b4.button("Defer"):
+                ok, msg = append_audit_decision(selected_rec, "deferred", suggestion)
+                (st.success if ok else st.error)(msg)
+                if ok:
+                    st.rerun()
+        else:
+            st.caption("Model is not certain enough to push 'approve'—use Defer/Reject, or Approve manually only if verified.")
+            b1, b2, b3 = st.columns(3)
+            if b1.button("Defer (Recommended)", type="primary"):
+                ok, msg = append_audit_decision(selected_rec, "deferred", suggestion)
+                (st.success if ok else st.error)(msg)
+                if ok:
+                    st.rerun()
+            if b2.button("Reject"):
+                ok, msg = append_audit_decision(selected_rec, "rejected", suggestion)
+                (st.success if ok else st.error)(msg)
+                if ok:
+                    st.rerun()
+            if b3.button("Approve Manually"):
+                ok, msg = append_audit_decision(selected_rec, "approved", suggestion)
+                (st.success if ok else st.error)(msg)
+                if ok:
+                    st.rerun()
+
+st.subheader("SOAR audit log (learned suggestions, human decisions & simulated actions)")
+if audit_df.empty:
+    st.info("No SOAR audit entries yet.")
+else:
+    st.caption(f"Reading from: `{audit_read_path}`")
+    audit_cols = [
+        c
+        for c in [
+            "timestamp",
+            "event.line_no",
+            "event.src_ip",
+            "event.dest_ip",
+            "event.dest_port",
+            "priority",
+            "playbook",
+            "system_suggestion.suggested_action",
+            "system_suggestion.certainty",
+            "human_decision",
+            "simulated_result",
+            "justification",
+        ]
+        if c in audit_df.columns
+    ]
+    st.dataframe(audit_df[audit_cols or audit_df.columns].iloc[::-1], use_container_width=True, hide_index=True)
