@@ -47,7 +47,7 @@ python blue/detection/train_deep_anomaly.py # Isolation Forest + Keras MLP
 | S1 dataset and data dictionary | done | dictionary is `blue/data/data-dictionary.md` |
 | S2 preparation pipeline | done | leakage and imputation defects repaired, see section 5 |
 | S3 Logistic Regression + Random Forest | done | regenerated on the corrected split |
-| S4 Isolation Forest + TensorFlow MLP | done | see section 5 for the state of its metrics file |
+| S4 Isolation Forest + TensorFlow MLP | done | retrained on the corrected split, section 5.7 |
 | S5 test on unseen traces, compare | **blocked** | the labelling bug is fixed, but a valid run needs a lab trace with known attack windows, which depends on the Red scenarios (R1) |
 | B2 alert priority and playbooks | done | D4 action types added |
 | B3 Q-learning mini-experiment | done | this document, section 1 |
@@ -347,7 +347,31 @@ tables, while the real 100-line dictionary sat in `blue/data/data-dictionary.md`
 Anyone following the link would conclude B2 was never done. The link now points at the
 real file and the stub explains the redirect.
 
-### 5.7 C1 was never answered
+### 5.7 Everything was retrained on the corrected split
+
+All four detectors were retrained after the leakage fix, the Keras MLP included. The
+Isolation Forest lost the most, which makes sense: an unsupervised model benefits more
+from memorised duplicates than a supervised one does.
+
+| Profile / model | F1 before | F1 after | ROC-AUC after | FPR after |
+|---|---|---|---|---|
+| full / isolation forest | 0.602 | **0.476** | 0.675 | 0.210 |
+| full / keras MLP | 0.817 | 0.797 | 0.961 | 0.278 |
+| suricata / isolation forest | 0.548 | **0.447** | **0.582** | 0.163 |
+| suricata / keras MLP | 0.746 | 0.737 | 0.931 | 0.418 |
+
+The number to carry into the report is the Isolation Forest **ROC-AUC of 0.582 on the
+Suricata profile**. That is barely above random, which is 0.5. The unsupervised
+detector is close to useless on its own here, and that is the empirical backing for C3:
+an anomaly score is a vote in the ensemble, never proof of an attack by itself.
+
+`plot_comparison.py` also drew two charts from the S5 report, including a confusion
+matrix for whichever model had the highest F1, which was the always-positive Isolation
+Forest at F1 0.9995. It now refuses to chart a report marked `INVALID` and deletes those
+two stale figures, because a retracted number that survives as a picture ends up in a
+slide deck.
+
+### 5.8 C1 was never answered
 
 *"Expliquer le cout des faux negatifs et des faux positifs dans le contexte etudie."*
 Nothing in the repo argued the cost. Written up in
@@ -397,12 +421,6 @@ the prioritisation rule is duplicated in both files and would otherwise drift ap
   directly comparable with the S3 and S4 metrics, and the report says so. Running
   `blue/data/preprocess.py` first makes the script use the real processed dataset
   instead, automatically.
-- **The S4 metrics are stale.** `s3_baselines_metrics.json` was regenerated on the
-  corrected, leak-free split, but `s4_deep_anomaly_metrics.json` (Isolation Forest and
-  the Keras MLP) still reflects the old split, because retraining the MLP needs
-  TensorFlow, which I did not have installed. The file is marked `STALE` with the
-  command to refresh it. Someone should rerun `train_deep_anomaly.py` before the report
-  is written.
 - **E1 to E4 belong to the Red Team** and are still not done, so the defense has never
   been tested against a human adversary, only against ART. R3 asks for a documented
   improvement loop, Red attacks, Blue measures and fixes, Red retries. That loop cannot
