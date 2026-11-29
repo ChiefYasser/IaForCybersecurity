@@ -1,0 +1,35 @@
+{
+  "observations": 78,
+  "worth_investigating": 22,
+  "evaluation": "leave-one-out",
+  "results": {
+    "AI assistant (logistic regression)": {
+      "precision": 0.583,
+      "recall": 0.636,
+      "f1": 0.609,
+      "average_precision": 0.76,
+      "flagged": 24
+    },
+    "Rule 1: status is 200": {
+      "precision": 0.239,
+      "recall": 0.727,
+      "f1": 0.36,
+      "average_precision": 0.251,
+      "flagged": 67
+    },
+    "Rule 2: status 200 and keyword in path": {
+      "precision": 0.371,
+      "recall": 0.591,
+      "f1": 0.456,
+      "average_precision": 0.335,
+      "flagged": 35
+    },
+    "Rule 3: status 200 and differs from the missing page": {
+      "precision": 0.432,
+      "recall": 0.727,
+      "f1": 0.542,
+      "average_precision": 0.391,
+      "flagged": 37
+    }
+  }
+}

@@ -1,0 +1,79 @@
+path,worth_investigating,reason
+/,0,
+/robots.txt,1,points to /ftp
+/sitemap.xml,0,
+/.well-known/security.txt,0,
+/security.txt,0,
+/.env,0,
+/.env.bak,0,
+/.git/HEAD,0,
+/.git/config,0,
+/config,0,
+/config.json,0,
+/backup,0,
+/backup.zip,0,
+/db.sql,0,
+/dump.sql,0,
+/admin,0,
+/administration,0,
+/login,0,
+/register,0,
+/server-status,0,
+/phpmyadmin,0,
+/wp-login.php,0,
+/wp-admin,0,
+/ftp,1,directory listing
+/ftp/legal.md,0,
+/ftp/acquisitions.md,1,confidential document
+/ftp/package.json.bak,1,blocked backup file exists
+/ftp/coupons_2013.md.bak,1,blocked backup file exists
+/ftp/eastere.gg,1,blocked hidden file exists
+/ftp/incident-support.kdbx,1,password database exposed
+/ftp/announcement_encrypted.md,1,encrypted document exposed
+/ftp/suspicious_errors.yml,1,blocked log rule file exists
+/encryptionkeys,1,key directory listing
+/encryptionkeys/jwt.pub,1,signing public key
+/encryptionkeys/premium.key,1,secret key exposed
+/support/logs,1,log directory listing
+/metrics,1,internal metrics
+/api,1,error page leaks details
+/api-docs/,1,API documentation
+/api/Products,0,
+/api/Challenges,0,
+/api/Users,0,
+/api/Feedbacks,1,user identifiers
+/api/Quantitys,0,
+/api/SecurityQuestions,0,
+/api/Complaints,0,
+/rest/languages,0,
+/rest/products/search?q=,0,
+/rest/captcha,1,answer sent with captcha
+/rest/memories,1,user records
+/rest/user/whoami,0,
+/rest/basket/1,0,
+/rest/admin/application-version,1,version disclosure
+/rest/admin/application-configuration,1,configuration disclosure
+/rest/track-order/1,0,
+/rest/repeat-notification,0,
+/rest/saveLoginIp,0,
+/video,0,
+/redirect,1,unhandled error leaks details
+/promotion,0,
+/snippets,0,
+/snippets/fixes,0,
+/assets/i18n/en.json,0,
+/assets/public/images/JuiceShop_Logo.png,0,
+/main.js,0,
+/runtime.js,0,
+/vendor.js,0,
+/styles.css,0,
+/favicon.ico,0,
+/does-not-exist,0,
+/old,0,
+/test,0,
+/debug,0,
+/logs,0,
+/uploads,0,
+/static,0,
+/graphql,0,
+/swagger.json,0,

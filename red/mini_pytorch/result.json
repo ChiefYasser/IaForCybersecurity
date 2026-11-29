@@ -1,0 +1,11 @@
+{
+  "framework": "PyTorch 2.15.0+cpu",
+  "data": "UNSW-NB15, unsw_suricata profile",
+  "epochs": 30,
+  "threshold": 0.38,
+  "precision": 0.5846,
+  "recall": 0.9956,
+  "f1": 0.7367,
+  "roc_auc": 0.9162,
+  "false_positive_rate": 0.4254
+}
