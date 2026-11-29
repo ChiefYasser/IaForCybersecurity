@@ -56,7 +56,12 @@ from sklearn.linear_model import LogisticRegression  # noqa: E402
 from sklearn.metrics import f1_score, precision_score, recall_score  # noqa: E402
 from sklearn.model_selection import train_test_split  # noqa: E402
 
-from art.attacks.evasion import FastGradientMethod, HopSkipJump, ProjectedGradientDescent  # noqa: E402
+from art.attacks.evasion import (  # noqa: E402
+    DeepFool,
+    FastGradientMethod,
+    HopSkipJump,
+    ProjectedGradientDescent,
+)
 from art.estimators.classification import SklearnClassifier  # noqa: E402
 
 REPORTS_DIR = Path("blue/soar/reports")
@@ -235,8 +240,30 @@ def benign_target(n_rows: int) -> np.ndarray:
     return target
 
 
+def project_to_domain(X_clean: np.ndarray, X_adv: np.ndarray, constraints: dict) -> np.ndarray:
+    """Force an adversarial batch back inside the valid feature domain (E3).
+
+    FGSM and PGD take an ART feature mask, so they respect the constraints natively.
+    DeepFool does not accept one and will happily rewrite the one-hot protocol columns,
+    which produces a flow claiming to be three protocols at once. Restoring the frozen
+    columns and clipping is a projection onto the valid set, which is exactly what E3
+    asks for, and it keeps the two attack families comparable.
+    """
+    out = np.array(X_adv, dtype=np.float32, copy=True)
+    frozen = constraints["mask"] == 0.0
+    out[:, frozen] = X_clean[:, frozen]
+    np.clip(out, constraints["lo"], constraints["hi"], out=out)
+    return out
+
+
 def generate_attack(classifier, X_attack: np.ndarray, constraints: dict, attack_name: str, eps: float) -> np.ndarray:
     """Produce adversarial rows with ART, respecting the domain constraints."""
+    if attack_name == "deepfool":
+        # A different norm from PGD: DeepFool searches for the minimal L2 step across
+        # the boundary rather than a bounded L-infinity push.
+        adv = DeepFool(classifier=classifier, max_iter=20, epsilon=eps, verbose=False).generate(X_attack)
+        return project_to_domain(X_attack, adv, constraints)
+
     if attack_name == "fgsm":
         attack = FastGradientMethod(estimator=classifier, eps=eps, targeted=True)
     elif attack_name == "pgd":
@@ -460,7 +487,7 @@ def run_black_box(
 def main() -> None:
     parser = argparse.ArgumentParser(description="ART adversarial evaluation and defense (cahier E5, E6).")
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--attack", choices=["fgsm", "pgd"], default="pgd", help="White-box attack for the headline run.")
+    parser.add_argument("--attack", choices=["fgsm", "pgd", "deepfool"], default="pgd", help="White-box attack for the headline run.")
     parser.add_argument("--eps", type=float, default=0.50, help="Perturbation budget for the headline run.")
     parser.add_argument("--attack-rows", type=int, default=4000, help="Attack rows used for the evaluation.")
     parser.add_argument("--train-attack-rows", type=int, default=6000, help="Attack rows used for adversarial training.")
@@ -469,6 +496,11 @@ def main() -> None:
         type=float,
         default=None,
         help="False positive budget for threshold selection, for example 0.15.",
+    )
+    parser.add_argument(
+        "--single-family",
+        action="store_true",
+        help="Train the defense on one attack family only, the behaviour that failed to transfer.",
     )
     parser.add_argument("--black-box", action="store_true", help="Also run HopSkipJump on the Random Forest (slow).")
     parser.add_argument("--black-box-rows", type=int, default=60)
@@ -506,7 +538,20 @@ def main() -> None:
 
     # Defense: adversarial training on ART examples, plus input repair at inference.
     X_train_attacks = data["X_train"][data["y_train"] == 1][: args.train_attack_rows]
-    X_train_adv = generate_attack(classifier, X_train_attacks, constraints, args.attack, args.eps)
+
+    # Train the defense on more than one attack family. Adversarial training on PGD
+    # alone left the model evaded on 100 percent of rows by a decision-based attack,
+    # worse than no defense at all, because every training example came from the same
+    # L-infinity geometry. DeepFool contributes minimal-L2 examples, so the defense
+    # sees two different notions of "close to the boundary".
+    families = [args.attack] + ([] if args.single_family else ["deepfool"])
+    adv_batches = []
+    for family in families:
+        batch = generate_attack(classifier, X_train_attacks, constraints, family, args.eps)
+        adv_batches.append(batch)
+        print(f"[defense] {len(batch)} adversarial training rows from {family}")
+
+    X_train_adv = np.vstack(adv_batches)
     X_train_aug = np.vstack([data["X_train"], X_train_adv])
     y_train_aug = np.concatenate([data["y_train"], np.ones(len(X_train_adv), dtype=int)])
 
@@ -564,8 +609,31 @@ def main() -> None:
         f"FNR {generalisation['before_defense']['fnr']:.3f} -> {generalisation['after_defense']['fnr']:.3f}"
     )
 
+    # The false positive rate is a choice, so show the choice rather than one number.
+    # Re-thresholding the already-trained model is free, so both operating points are
+    # always reported and nobody has to re-run anything to see the trade.
+    operating_points = {}
+    cal_probs = baseline.predict_proba(data["X_cal"])[:, 1]
+    for label, budget in (("f1_max", None), ("fpr_budget_0.15", 0.15), ("fpr_budget_0.25", 0.25)):
+        point = tune_threshold(cal_probs, data["y_cal"], budget)
+        operating_points[label] = {
+            "threshold": round(point, 3),
+            "clean": evaluate_detector(baseline, point, data["X_eval"], data["y_eval"]),
+        }
+        print(
+            f"[operating point] {label:16} thr={point:.2f} "
+            f"recall={operating_points[label]['clean']['recall']:.3f} "
+            f"FPR={operating_points[label]['clean']['fpr']:.3f}"
+        )
+
     report = {
         "requirements": ["E5 (defense)", "E6 (ART)", "E3 (domain constraints)", "E4 (before/after metrics)"],
+        "operating_points": operating_points,
+        "operating_point_note": (
+            "The default maximises F1, which on this 13-feature profile means a high false "
+            "positive rate. The budgeted alternatives are reported so the trade is visible "
+            "and selectable with --max-fpr, not hidden in the default."
+        ),
         "library": "adversarial-robustness-toolbox",
         "data_source": data["source"],
         "threat_model": "targeted evasion towards the benign class, applied to attack rows only",
@@ -579,7 +647,8 @@ def main() -> None:
             "verification_on_headline_attack": constraint_check,
         },
         "defense": {
-            "mechanism": "ART adversarial training (augmented with generated examples) + input validation and repair",
+            "mechanism": "ART adversarial training across attack families + input validation and repair",
+            "training_families": families,
             "input_repair_on_adversarial_eval": repair_stats,
             "adversarial_training_rows": int(len(X_train_adv)),
         },

@@ -40,10 +40,20 @@ REPORTS_DIR = Path("blue/soar/reports")
 SEVERITY_LEVELS = ["low", "high", "critical"]
 CONFIDENCE_LEVELS = ["low", "medium", "high"]
 
-# Confidence bucket edges on the strongest supervised probability. The same cut points
-# are used by the dashboard when it maps a live alert onto the agent's state, so a
-# fitted prior and a live lookup always agree.
-CONFIDENCE_EDGES = (0.50, 0.85)
+# "confiance" is measured as ensemble AGREEMENT, not as the strongest single
+# probability. The spread between the three supervised models (max minus min) is small
+# when they agree and large when they do not.
+#
+# This replaces an earlier definition that bucketed max_prob directly. That was wrong
+# in a structural way: severity is also computed from max_prob, so two of the three
+# state dimensions were functions of the same number and four of the nine cells could
+# never occur. Measured on the test split, max_prob buckets leave 4 of 9 cells empty;
+# agreement leaves 1. Agreement is also the more faithful reading of "confiance": three
+# models agreeing is confidence, one model shouting is not.
+#
+# The edges are the terciles of the observed spread, recorded in the output so the
+# dashboard buckets a live alert exactly the way the prior was fitted.
+AGREEMENT_QUANTILES = (0.34, 0.67)
 
 
 def compute_severity(max_prob: float, votes: int, is_attack: bool, is_anomaly: bool) -> str:
@@ -65,12 +75,19 @@ def severity_bucket(name: str) -> int:
     return 0  # "low" and "info" both map onto the agent's lowest severity
 
 
-def confidence_bucket(max_prob: float) -> int:
-    if max_prob >= CONFIDENCE_EDGES[1]:
-        return 2
-    if max_prob >= CONFIDENCE_EDGES[0]:
-        return 1
-    return 0
+def agreement_edges(spreads: np.ndarray) -> tuple[float, float]:
+    """Tercile cut points on the ensemble spread, used as the confidence buckets."""
+    low, high = np.quantile(spreads, AGREEMENT_QUANTILES)
+    return float(low), float(high)
+
+
+def confidence_bucket(spread: float, edges: tuple[float, float]) -> int:
+    """Small spread means the models agree, which is high confidence."""
+    if spread <= edges[0]:
+        return 2  # high agreement
+    if spread <= edges[1]:
+        return 1  # medium
+    return 0  # the models disagree
 
 
 def score_test_set(X: np.ndarray) -> dict:
@@ -107,7 +124,10 @@ def score_test_set(X: np.ndarray) -> dict:
 
 def build_cells(preds: dict, y_true: np.ndarray) -> dict:
     votes = preds["lr_pred"] + preds["rf_pred"] + preds["mlp_pred"]
-    max_prob = np.maximum.reduce([preds["lr_prob"], preds["rf_prob"], preds["mlp_prob"]])
+    supervised = np.vstack([preds["lr_prob"], preds["rf_prob"], preds["mlp_prob"]])
+    max_prob = supervised.max(axis=0)
+    spread = max_prob - supervised.min(axis=0)
+    edges = agreement_edges(spread)
     is_attack = (votes >= 2) | (max_prob >= 0.85)
     is_anomaly = preds["iso_pred"].astype(bool)
 
@@ -120,7 +140,7 @@ def build_cells(preds: dict, y_true: np.ndarray) -> dict:
             float(max_prob[i]), int(votes[i]), bool(is_attack[i]), bool(is_anomaly[i])
         )
         s = severity_bucket(severity)
-        c = confidence_bucket(float(max_prob[i]))
+        c = confidence_bucket(float(spread[i]), edges)
         counts[s, c] += 1
         attacks[s, c] += int(y_true[i])
 
@@ -140,6 +160,7 @@ def build_cells(preds: dict, y_true: np.ndarray) -> dict:
         "attack_prior": attack_prior,
         "total": total,
         "overall_attack_rate": overall_rate,
+        "agreement_edges": edges,
     }
 
 
@@ -176,7 +197,9 @@ def main() -> None:
         "overall_attack_rate": round(cells["overall_attack_rate"], 4),
         "severity_levels": SEVERITY_LEVELS,
         "confidence_levels": CONFIDENCE_LEVELS,
-        "confidence_edges": list(CONFIDENCE_EDGES),
+        "confidence_definition": "ensemble agreement: spread between the three supervised probabilities",
+        "agreement_edges": list(cells["agreement_edges"]),
+        "empty_cells": int((cells["counts"] == 0).sum()),
         "method": (
             "four trained detectors scored over the held-out split with the same "
             "ensemble vote rule and severity function as predict_alerts.py; attack "

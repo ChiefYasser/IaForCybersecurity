@@ -16,7 +16,7 @@ which is an audit and repair of his modules.
 | 3 | The four simulated SOAR action types | D4 | `blue/soar/playbooks.py` |
 | 4 | Learned RL policy wired into the dashboard | section 8 bonus | `dashboard/app.py` |
 | 5 | Audit and repair of the Blue pipeline | B2, B4, B5, C1, C2, C3, R2 | `blue/data/preprocess.py`, `blue/detection/` |
-| 6 | Test suite, 127 tests | quality | `tests/` |
+| 6 | Test suite, 160 tests | quality | `tests/` |
 
 ## How to run it
 
@@ -28,7 +28,7 @@ pip install -r requirements.txt
 python blue/soar/rl_triage.py                     # Q-learning triage experiment
 python blue/soar/adversarial_art.py               # ART attack and defense
 python blue/soar/adversarial_art.py --black-box   # adds the decision-based attacks, slow
-pytest tests/ -q                                  # 127 tests
+pytest tests/ -q                                  # 160 tests
 ```
 
 The full Blue pipeline, to regenerate everything from the raw dataset:
@@ -87,7 +87,7 @@ cout), des recompenses et une politique de reference".
 | Dimension | Cahier | Levels |
 |---|---|---|
 | Severity | gravite | low, high, critical |
-| Confidence | confiance | low, medium, high |
+| Confidence | confiance | low, medium, high (**ensemble agreement**, see below) |
 | Cost | cout | cheap, moderate, expensive |
 
 The cost dimension is what makes the problem sequential. An analyst shift has 6
@@ -109,44 +109,60 @@ the SOAR the project actually ships is more honest than inventing a weak baselin
 
 ### The priors are measured, not invented
 
-The first version used an attack prior and an alert mix I chose by hand.
-`fit_rl_priors.py` replaces that guess with a measurement: it runs the four trained
+The first version used an attack prior and alert mix I chose by hand.
+`fit_rl_priors.py` replaces the guess with a measurement: it runs the four trained
 detectors over the held-out test set with the same ensemble vote rule and severity
 function as `predict_alerts.py`, buckets every row into the state the agent sees, and
 records how often each cell occurs and how often it is a real attack. The labels come
 from the dataset, so the attack prior is ground truth.
 
-| severity / confidence | share of alerts | measured attack rate | rows |
+### Confidence means agreement, not loudness
+
+The first version also defined confidence as a bucket of the strongest supervised
+probability. That was wrong in a structural way, and the measurement is what exposed
+it: **severity is also computed from `max_prob`**, so two of the three state dimensions
+were functions of the same number and four of the nine cells could never occur, leaving
+12 of 27 states permanently unlearnable.
+
+Confidence is now **ensemble agreement**: the spread between the three supervised
+probabilities, bucketed at the measured terciles (0.068 and 0.225). Small spread means
+the models agree. Measured on the test split:
+
+| Second dimension | Empty cells |
+|---|---|
+| `max_prob` buckets (old) | **4 of 9** |
+| vote count | 4 of 9 |
+| isolation-forest flag | 2 of 9 |
+| **ensemble spread (chosen)** | **1 of 9** |
+
+It is also the more faithful reading of "confiance". Three models agreeing is
+confidence; one model shouting over two quiet ones is not.
+
+| severity / confidence | share | measured attack rate | rows |
 |---|---|---|---|
-| low / low | 32.2% | **0.0001** | 17333 |
-| low / medium | 10.7% | 0.1225 | 5741 |
-| high / medium | 0.5% | 0.1912 | 251 |
-| critical / medium | 25.1% | **0.2954** | 13549 |
-| critical / high | 31.6% | **0.9092** | 17041 |
-| the other four cells | 0% | never observed | 0 |
+| low / low (models disagree) | 10.7% | 0.0726 | 5744 |
+| low / medium | 9.2% | 0.0555 | 4977 |
+| low / high (models agree) | 22.9% | **0.0009** | 12353 |
+| high / low | 0.4% | 0.1403 | 221 |
+| high / medium | 0.1% | 0.5667 | 30 |
+| critical / low | 21.9% | **0.6809** | 11827 |
+| critical / medium | 23.7% | **0.4884** | 12785 |
+| critical / high | 11.1% | **0.8699** | 5978 |
+| high / high | 0% | never observed | 0 |
 
-Two findings fall straight out of this, neither visible with invented priors:
-
-- **A "critical" alert at medium confidence is only 30% likely to be a real attack.**
-  The severity label alone is a poor guide, which is exactly why the reference rule
-  over-escalates.
-- **Four of the nine cells never occur.** Severity and confidence are both functions of
-  the same model score, so combinations like "high severity, low confidence" are
-  impossible by construction. 12 of the 27 states can never be learned, however long
-  the agent trains.
-
-The joint cell distribution is kept rather than two marginals, because severity and
-confidence are strongly correlated and pretending otherwise would misrepresent the
-stream.
+The finding that survives from the earlier version, now sharper: among alerts the
+ensemble calls **critical**, the real attack rate runs from **48.8%** at medium
+agreement to **87.0%** at high agreement. The severity label on its own is a poor
+guide, which is why the reference rule over-escalates, and the agent has somewhere
+useful to improve on it.
 
 ### Unlearnable states defer to the rule
 
-A state visited fewer than 30 times has a Q-row that is mostly noise. The agent falls
-back to the reference rule there, and the policy file records `fell_back_to_rule` and
-`training_visits` per state so a reader can see which rows are evidence and which are
-deference. **13 of 27 states defer**, and in 10 of them the agent's own unreliable
-preference would have differed from the rule. The fallback is doing real work, not
-decorating the output.
+One cell still never occurs, so 3 of the 27 states cannot be learned, down from 12. A
+state visited fewer than 30 times has a Q-row that is mostly noise, so the agent falls
+back to the reference rule there and the policy file records `training_visits`,
+`learned_action` and `fell_back_to_rule` per state. **4 of 27 states defer**, down from
+13, and the agent now has real evidence in the other 23.
 
 ### Results
 
@@ -155,22 +171,20 @@ episodes with the same alert stream for every policy.
 
 | Policy | Reward / alert | Missed attacks | False escalations | Analyst load |
 |---|---|---|---|---|
-| **Q-learning** | **+2.787** | **2.7%** | **11.9%** | 61.6% |
-| Reference rule | +1.878 | 15.2% | 29.3% | 50.5% |
-| Always analyze | +0.877 | 0.0% | 0.0% | 100.0% |
-| Always escalate | -1.811 | 44.6% | 54.7% | 55.0% |
-| Always ignore | -3.130 | 100.0% | 0.0% | 0.0% |
+| **Q-learning** | **+2.352** | **1.8%** | **12.9%** | 67.9% |
+| Reference rule | +1.870 | 15.2% | 29.3% | 50.5% |
+| Always analyze | +0.875 | 0.0% | 0.0% | 100.0% |
+| Always escalate | -1.852 | 45.0% | 55.0% | 55.0% |
+| Always ignore | -3.125 | 100.0% | 0.0% | 0.0% |
 
 ![Learning curve](../blue/soar/reports/figures/b3_rl_learning_curve.png)
 
 ![Policy comparison](../blue/soar/reports/figures/b3_rl_policy_comparison.png)
 
-On measured priors the agent beats the rule on **both** error types at once: missed
-attacks 15.2% to 2.7%, false escalations 29.3% to 11.9%, for 1.2x the analyst load.
-That is a better result than invented priors produced, and it is believable for a
-specific reason: the rule escalates everything marked critical, but a quarter of the
-stream is `critical / medium` where only 30% are real attacks. The agent learned to
-investigate that cell instead of escalating it.
+The agent beats the rule on **both** error types at once: missed attacks 15.2% to 1.8%,
+false escalations 29.3% to 12.9%, for 1.3x the analyst load. It differs from the rule in
+11 of 27 states, up from 5 under the old state representation, because far more of the
+table is now reachable.
 
 Two things still worth saying at the defense:
 
@@ -203,64 +217,72 @@ is bounded by eps. The run confirms **0 categorical values modified, 0 out of ra
 ### Results
 
 Logistic regression on the Suricata profile, trained on the full corrected pipeline,
-PGD at eps=0.5 over 4000 attack rows.
+PGD at eps=0.5 over 4000 attack rows. The defense is adversarially trained on **two**
+attack families, PGD (bounded L-infinity) and DeepFool (minimal L2), plus input repair.
 
 | | Clean recall | Clean F1 | Clean FPR | Recall under attack | FNR under attack |
 |---|---|---|---|---|---|
 | Before defense | 0.958 | 0.696 | 0.478 | **0.004** | **99.7%** |
-| After defense | 0.924 | 0.676 | 0.523 | **0.859** | **14.1%** |
+| After defense | 0.923 | 0.675 | 0.523 | **0.901** | **9.9%** |
 
 ![Before and after](../blue/soar/reports/figures/e6_art_before_after.png)
 
 ![Budget sweep](../blue/soar/reports/figures/e6_art_eps_sweep.png)
 
 A bounded, domain-valid perturbation of ten numeric features takes recall from 96% to
-0.4%. ART adversarial training plus input repair brings it back to 86% for 3.4 points
-of clean recall. The sweep shows the defense degrading as the budget grows: at eps=1.0
-the defended FNR is back to 42%, so this buys robustness within a budget, not in
-general.
+0.4%. The defense brings it back to 90% for 3.5 points of clean recall. Training on two
+families rather than one improved the in-family result from 14.1% FNR to 9.9%. The
+sweep still shows degradation with budget: at eps=1.0 the defended FNR is 47.6%.
 
-### The defense does not survive a different attack family
+DeepFool does not accept ART's feature mask and will rewrite the one-hot protocol
+columns, so its output is projected back onto the valid domain (frozen columns restored,
+values clipped) before use. That projection is what E3 asks for anyway, and it keeps the
+two families comparable.
 
-This is the most important result in my part, and it is negative.
+### The defense still does not survive a different attack family
 
-The defense was trained on PGD, an L-infinity gradient attack. Two transfer tests:
+This is the most important result in my part, it is negative, and **the standard remedy
+did not fix it**.
+
+The defense is trained on two gradient-based families. HopSkipJump is decision-based: it
+sees only the predicted label and walks the boundary geometrically.
 
 | Test | Attack | Relationship to training | Baseline | Defended |
 |---|---|---|---|---|
-| Easy | FGSM | same L-infinity family as PGD | 99.7% FNR | **14.1% FNR** |
-| **Hard** | **HopSkipJump** | **decision-based, no gradients, different family** | **87.2% evaded** | **100.0% evaded** |
+| Easy | FGSM | same L-infinity family as PGD | 99.7% FNR | **9.9% FNR** |
+| **Hard** | **HopSkipJump** | **decision-based, gradient-free** | **48.7% evaded** | **100.0% evaded** |
 
 Against FGSM the defense looks excellent, because FGSM and PGD share a threat model, so
-that test was never going to be informative. Against HopSkipJump, which sees only the
-predicted label and searches the boundary geometrically, **the defended model is evaded
-on every row it previously detected, 38 of 38, worse than the undefended baseline at 34
-of 39.**
+that test was never informative. Against HopSkipJump the defended model is evaded on
+**every row it previously detected, 38 of 38**, while the undefended baseline is evaded
+on 48.7%. The defended model is *more* evadable than the undefended one.
 
-PGD adversarial training bought a false sense of security here. It fixed the attack it
-was shown and left the model no better, arguably slightly worse, against an attack
-built on a different principle. Anyone reading the before-and-after table without this
-test would draw the wrong conclusion.
+I attempted the textbook fix, multi-norm adversarial training, by adding DeepFool's L2
+examples. It improved the in-family numbers and changed nothing here. The honest
+conclusion is that adversarial training against gradient attacks does not buy robustness
+against a decision-based attack on this model, and may reshape the boundary in a way
+that helps a boundary-walking search. Anyone reading the before-and-after table without
+this test would draw the wrong conclusion.
 
 Evasion is counted only on rows the model classified correctly before the attack.
-Without that, a failed attack shows up as recall going *up*, which looks like the
-attack helped the detector and means nothing. The report records
-`rows_detected_before_attack`, `rows_successfully_evaded` and `attack_failed` for
-exactly this reason.
+Without that, a failed attack shows up as recall going *up*, which looks like the attack
+helped the detector. The report records `rows_detected_before_attack`,
+`rows_successfully_evaded` and `attack_failed` for exactly this reason.
 
-### The Random Forest resists this budget
+### The Random Forest resists, at three times the budget
 
 | Model | Attack | Access | Evaded, of rows detected |
 |---|---|---|---|
 | Logistic regression | PGD | gradients, white box | ~100% |
-| Logistic regression | HopSkipJump | labels only, black box | 87.2% |
-| Random Forest | HopSkipJump | labels only, black box | **2.6%** |
+| Logistic regression | HopSkipJump | labels only, black box | 100% (defended), 48.7% (baseline) |
+| Random Forest | HopSkipJump | labels only, black box | **0 of 38** |
 
-Trained on the full corrected data, the Random Forest resisted HopSkipJump at
-`max_iter=4`, with 1 of 38 detected rows evaded. I would not read that as "the Random
-Forest is robust", only as "this attack at this budget failed against it". A larger
-iteration budget is the obvious next experiment, and it is slow: 96 seconds for 40 rows,
-which is why it sits behind a flag.
+Re-run at `max_iter=12` and `max_eval=600`, three times the earlier budget and 229
+seconds for 40 rows, HopSkipJump evaded the Random Forest on **zero** rows. That is a
+much better established floor than the earlier 2.6% at `max_iter=4`, but it is still a
+floor: it says this attack at this budget failed, not that the model is robust. The
+contrast is the useful part. The same attack that defeats the defended logistic
+regression completely cannot touch the forest.
 
 ---
 
@@ -366,15 +388,22 @@ reader auditing for leakage will look at.
 ### 5.5 The threshold had no stated operating point (C1, C2)
 
 Threshold selection maximised F1, which at this class balance pushes hard towards
-recall. Both `train_baselines.py` and `adversarial_art.py` now accept `--max-fpr`, with
-the default unchanged so earlier numbers stay reproducible. Measured trade:
+recall. Both `train_baselines.py` and `adversarial_art.py` now accept `--max-fpr`, and
+`adversarial_art.py` **always reports all three operating points** so the trade is
+visible without re-running anything:
+
+| Rule | Threshold | Recall | FPR |
+|---|---|---|---|
+| F1-max (default) | 0.45 | 0.958 | **0.478** |
+| FPR budget 0.25 | 0.62 | 0.895 | 0.432 |
+| FPR budget 0.15 | 0.72 | 0.573 | **0.183** |
+
+And for the S3 baselines:
 
 | Model | Rule | Recall | Precision | FPR |
 |---|---|---|---|---|
-| suricata / logistic (S3) | F1-max | 0.956 | 0.546 | **0.479** |
-| suricata / logistic (S3) | FPR budget 0.15 | 0.583 | 0.635 | **0.201** |
-| suricata / logistic (ART baseline) | F1-max | 0.958 | — | **0.478** |
-| suricata / logistic (ART baseline) | FPR budget 0.15 | 0.573 | — | **0.183** |
+| suricata / logistic | F1-max | 0.956 | 0.546 | 0.479 |
+| suricata / logistic | FPR budget 0.15 | 0.583 | 0.635 | 0.201 |
 | suricata / random forest | F1-max | 0.952 | 0.680 | 0.270 |
 | suricata / random forest | FPR budget 0.15 | 0.952 | 0.680 | 0.270 |
 
@@ -384,10 +413,10 @@ cannot be brought under the budget by moving the threshold alone. And the budget
 enforced on validation, so the test FPR lands above it, which is ordinary
 generalisation gap.
 
-The high false positive rate is a property of the Suricata feature profile, which has
-only 10 numeric and 3 categorical features, not something the defense introduced. The
-honest framing is that we **chose** recall over precision, and the knob to choose
-differently now exists and is measured.
+The high false positive rate is a property of the 13-feature Suricata profile, matching
+the S3 baseline, not something the defense introduced. It is now an explicit, measured
+choice rather than an invisible default: we take recall over precision, and the numbers
+for choosing otherwise are in the report.
 
 ### 5.6 The data dictionary the project linked to was the blank template (B2)
 
@@ -423,7 +452,7 @@ the two are consistent rather than separately invented.
 
 ## 6. Tests
 
-127 tests, `pytest tests/ -q`, about 13 seconds.
+160 tests, `pytest tests/ -q`, about 11 seconds.
 
 | File | Covers |
 |---|---|
@@ -443,27 +472,44 @@ test built from the exact 2016-against-2 split that produced the F1 0.9995 artef
 
 ## Limitations, honestly
 
-- **The defense does not generalise across attack families.** Measured in section 2, not
-  merely suspected: against a decision-based attack the defended model is evaded on 100%
-  of rows, worse than the undefended baseline. Adversarial training here is a patch for
-  one attack, not robustness.
-- **The false positive rate at the default operating point is high**, 47.8% before the
-  defense. This is a property of the 13-feature Suricata profile, matching the S3
-  baseline, and `--max-fpr` now exists with the trade measured in section 5.5. It is a
-  stated choice rather than a defect, but it is still a lot of analyst time.
-- **The RL environment is still a simulator.** The attack priors and alert mix are now
-  measured from the real detectors on the real test set, which answers the previous and
-  fairer version of this criticism. But the capacity model (6 tokens, 1 regenerating per
-  alert) and the reward values remain declared policy choices. The reward table in
-  particular encodes a judgement about how much a missed attack costs.
-- **Twelve of the 27 states can never be learned**, because four of the nine
-  (severity, confidence) cells never occur. The agent defers to the rule there and the
-  policy file flags it, but that is a mitigation, not a fix. The real fix is a state
-  representation whose dimensions are not all derived from the same model score.
-- **The Random Forest black-box result is a floor, not a ceiling.** HopSkipJump at
-  `max_iter=4` evaded only 2.6%. That says the attack failed at that budget, not that
-  the model is robust.
+Split into what I tried and could not fix, what is inherent to the approach, and what
+is not mine.
+
+### Tried to fix, did not work
+
+- **Adversarial training does not generalise across attack families.** The defended
+  model is evaded on 100% of rows by a decision-based attack, against 48.7% for the
+  undefended baseline, so the defense makes this case *worse*. I attempted the textbook
+  remedy, multi-norm adversarial training with PGD plus DeepFool: it improved the
+  in-family FNR from 14.1% to 9.9% and changed the cross-family result not at all.
+  Measured, not assumed, and the negative result is the finding. The next thing to try
+  is including decision-based examples in training, which is slow enough that it needs
+  planning rather than a flag.
+
+### Inherent to the approach, not defects
+
+- **The reward table is a policy judgement.** Ignoring an attack costs -10 and a wasted
+  investigation costs -1. No measurement can produce those numbers; they encode how much
+  the team thinks a miss is worth, and every RL formulation has to declare something
+  like them. Same for the capacity model, 6 tokens regenerating at 1 per alert, which
+  stands in for one analyst's throughput. The attack priors and alert mix, which *were*
+  a fair criticism, are now measured from the real detectors.
+- **The false positive rate is a chosen operating point.** 47.8% at the default. The
+  13-feature Suricata profile cannot do much better without more features, which is
+  module B territory, and the S3 baseline shows the same trade. All three operating
+  points are now reported so the choice is explicit and reversible with `--max-fpr`.
+- **One state cell still never occurs**, so 3 of 27 states are unlearnable, down from 12
+  after changing confidence from "loudest model" to "ensemble agreement". The remaining
+  gap is `high severity / high agreement`, which is close to a contradiction in how
+  severity is defined. The agent defers to the rule there and the policy file flags it.
+- **The Random Forest black-box result is a floor.** 0 of 38 evaded at `max_iter=12`
+  means the attack failed at that budget, not that the model is robust. Establishing a
+  ceiling would need a much longer run.
+
+### Not mine to close
+
 - **E1 to E4 belong to the Red Team** and are not done, so the defense has never faced a
-  human adversary, only ART. R3 asks for a documented improvement loop, Red attacks, Blue
-  measures and fixes, Red retries. That loop cannot close until the Red side exists, and
-  S5 cannot be re-run without it either.
+  human adversary, only ART. R3 asks for a documented improvement loop, Red attacks,
+  Blue measures and fixes, Red retries. That loop cannot close until the Red side
+  exists, and **S5 cannot be re-run without it either**, because a valid unseen-trace
+  evaluation needs a lab trace with known attack windows.

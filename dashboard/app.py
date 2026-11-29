@@ -14,6 +14,9 @@ AI_ALERTS_LOG = Path(os.environ.get("AICYBER_AI_ALERTS_LOG", "/logs/ai_alerts.js
 
 # Learned Q-learning policy produced by blue/soar/rl_triage.py. Optional: when it is
 # absent the dashboard simply hides the reinforcement learning panel.
+# Fallback cut points if the policy file does not carry measured ones.
+DEFAULT_AGREEMENT_EDGES = (0.07, 0.23)
+
 RL_POLICY_CANDIDATES = [
     Path(os.environ.get("AICYBER_RL_POLICY", "/soar_reports/b3_rl_policy.json")),
     Path("/logs/b3_rl_policy.json"),
@@ -188,7 +191,7 @@ def rl_cost_level(audit_rows: list[dict]) -> str:
     return "expensive"
 
 
-def alert_to_rl_state(rec: dict, audit_rows: list[dict]) -> dict:
+def alert_to_rl_state(rec: dict, audit_rows: list[dict], agreement_edges: tuple | None = None) -> dict:
     """Project a live alert onto the discrete state the Q-learning agent was trained on."""
     det = rec.get("detection") if isinstance(rec.get("detection"), dict) else {}
     sev = str(det.get("severity", "low")).strip().lower()
@@ -199,11 +202,18 @@ def alert_to_rl_state(rec: dict, audit_rows: list[dict]) -> dict:
     else:
         severity = "low"
 
+    # "confiance" is ensemble agreement: how far apart the three supervised models are.
+    # Bucketing the strongest probability instead would make this dimension a function
+    # of the same number severity is built from, which is what left four of the nine
+    # state cells permanently empty. The cut points come from the fitted priors so a
+    # live alert is bucketed exactly the way the prior was measured.
     probs = _model_probs(rec.get("detection") or {})
-    max_sup = max(probs["logreg"], probs["rf"], probs["mlp"])
-    if max_sup >= 0.85:
+    supervised = [probs["logreg"], probs["rf"], probs["mlp"]]
+    spread = max(supervised) - min(supervised)
+    low_edge, high_edge = agreement_edges or DEFAULT_AGREEMENT_EDGES
+    if spread <= low_edge:
         confidence = "high"
-    elif max_sup >= 0.50:
+    elif spread <= high_edge:
         confidence = "medium"
     else:
         confidence = "low"
@@ -212,7 +222,8 @@ def alert_to_rl_state(rec: dict, audit_rows: list[dict]) -> dict:
         "severity": severity,
         "confidence": confidence,
         "cost": rl_cost_level(audit_rows),
-        "max_supervised_prob": max_sup,
+        "ensemble_spread": spread,
+        "max_supervised_prob": max(supervised),
     }
 
 
@@ -478,7 +489,12 @@ if actionable_rows:
             f"{prio_preview['justification']}"
         )
 
-        rl_state = alert_to_rl_state(selected_rec, audit_rows)
+        policy_edges = None
+        if rl_policy and isinstance(rl_policy.get("agreement_edges"), list):
+            edges = rl_policy["agreement_edges"]
+            if len(edges) == 2:
+                policy_edges = (float(edges[0]), float(edges[1]))
+        rl_state = alert_to_rl_state(selected_rec, audit_rows, policy_edges)
         rl_row = rl_recommendation(rl_policy, rl_state)
         if rl_row is not None:
             q_values = rl_row.get("q_values", {})

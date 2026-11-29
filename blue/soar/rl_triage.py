@@ -37,7 +37,9 @@ FIGURES_DIR = REPORTS_DIR / "figures"
 
 # "gravite": the severity the detection module attached to the alert.
 SEVERITY_LEVELS = ["low", "high", "critical"]
-# "confiance": how much the model ensemble agrees, bucketed into three levels.
+# "confiance": how much the model ensemble AGREES, measured as the spread between
+# the three supervised probabilities. Deliberately not a function of max_prob, which
+# severity already uses: see fit_rl_priors.py for why that mattered.
 CONFIDENCE_LEVELS = ["low", "medium", "high"]
 # "cout": how expensive an analyst action is right now, given the remaining capacity.
 COST_LEVELS = ["cheap", "moderate", "expensive"]
@@ -68,6 +70,7 @@ CELL_MIX = np.outer(SEVERITY_MIX, CONFIDENCE_MIX)
 
 PRIORS_PATH = REPORTS_DIR / "b3_rl_priors.json"
 PRIORS_SOURCE = "declared defaults (not measured)"
+FITTED_AGREEMENT_EDGES: list | None = None
 
 # Rewards, split by the hidden ground truth. A missed attack costs far more than a
 # wasted investigation, which is requirement C1 ("expliquer le cout des faux negatifs
@@ -105,7 +108,7 @@ def load_fitted_priors(path: Path = PRIORS_PATH) -> bool:
     the experiment still runs from a clean clone, with the source recorded in the report
     so nobody mistakes a guess for a measurement.
     """
-    global ATTACK_PRIOR, CELL_MIX, SEVERITY_MIX, CONFIDENCE_MIX, PRIORS_SOURCE
+    global ATTACK_PRIOR, CELL_MIX, SEVERITY_MIX, CONFIDENCE_MIX, PRIORS_SOURCE, FITTED_AGREEMENT_EDGES
 
     if not path.exists():
         return False
@@ -127,6 +130,7 @@ def load_fitted_priors(path: Path = PRIORS_PATH) -> bool:
     SEVERITY_MIX = CELL_MIX.sum(axis=1)
     CONFIDENCE_MIX = CELL_MIX.sum(axis=0)
     PRIORS_SOURCE = payload.get("source", str(path))
+    FITTED_AGREEMENT_EDGES = payload.get("agreement_edges")
     return True
 
 
@@ -678,6 +682,7 @@ def main() -> None:
         json.dumps(
             {
                 "actions": ACTIONS,
+                "agreement_edges": FITTED_AGREEMENT_EDGES,
                 "state_dimensions": {
                     "severity": SEVERITY_LEVELS,
                     "confidence": CONFIDENCE_LEVELS,

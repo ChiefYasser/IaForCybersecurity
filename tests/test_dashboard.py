@@ -76,13 +76,36 @@ class TestRlStateMapping:
         assert state["severity"] == expected
 
     @pytest.mark.parametrize(
-        "prob,expected",
-        [(0.95, "high"), (0.85, "high"), (0.6, "medium"), (0.5, "medium"), (0.2, "low")],
+        "scores,expected",
+        [
+            ({"logreg_prob": 0.90, "rf_prob": 0.90, "mlp_prob": 0.90}, "high"),
+            ({"logreg_prob": 0.90, "rf_prob": 0.88, "mlp_prob": 0.87}, "high"),
+            ({"logreg_prob": 0.90, "rf_prob": 0.80, "mlp_prob": 0.78}, "medium"),
+            ({"logreg_prob": 0.90, "rf_prob": 0.30, "mlp_prob": 0.10}, "low"),
+            ({"logreg_prob": 0.20, "rf_prob": 0.19, "mlp_prob": 0.18}, "high"),
+        ],
     )
-    def test_confidence_buckets_follow_the_strongest_supervised_model(self, app, alert_record, prob, expected):
-        alert_record["detection"]["scores"] = {"logreg_prob": prob, "rf_prob": 0.0, "mlp_prob": 0.0}
-        state = app.alert_to_rl_state(alert_record, [])
+    def test_confidence_is_ensemble_agreement(self, app, alert_record, scores, expected):
+        """Agreement, not loudness: three models at 0.19 are confident, one at 0.90
+        shouting over two quiet ones is not."""
+        alert_record["detection"]["scores"] = scores
+        state = app.alert_to_rl_state(alert_record, [], (0.07, 0.22))
         assert state["confidence"] == expected
+
+    def test_confidence_is_independent_of_max_prob(self, app, alert_record):
+        """This is the defect that left four of nine state cells permanently empty."""
+        alert_record["detection"]["scores"] = {"logreg_prob": 0.95, "rf_prob": 0.94, "mlp_prob": 0.93}
+        agreeing = app.alert_to_rl_state(alert_record, [], (0.07, 0.22))["confidence"]
+        alert_record["detection"]["scores"] = {"logreg_prob": 0.95, "rf_prob": 0.30, "mlp_prob": 0.10}
+        arguing = app.alert_to_rl_state(alert_record, [], (0.07, 0.22))["confidence"]
+        assert agreeing != arguing
+
+    def test_fitted_edges_override_the_defaults(self, app, alert_record):
+        alert_record["detection"]["scores"] = {"logreg_prob": 0.9, "rf_prob": 0.75, "mlp_prob": 0.75}
+        wide = app.alert_to_rl_state(alert_record, [], (0.50, 0.80))["confidence"]
+        narrow = app.alert_to_rl_state(alert_record, [], (0.01, 0.05))["confidence"]
+        assert wide == "high"
+        assert narrow == "low"
 
     @pytest.mark.parametrize("deferred,expected", [(0, "cheap"), (2, "cheap"), (3, "moderate"), (6, "moderate"), (7, "expensive")])
     def test_cost_tracks_the_deferred_backlog(self, app, deferred, expected):
@@ -97,7 +120,9 @@ class TestRlStateMapping:
     def test_a_malformed_alert_still_maps_to_a_valid_state(self, app):
         state = app.alert_to_rl_state({}, [])
         assert state["severity"] == "low"
-        assert state["confidence"] == "low"
+        # No scores means zero spread, which reads as full agreement.
+        assert state["confidence"] in {"low", "medium", "high"}
+        assert state["cost"] in {"cheap", "moderate", "expensive"}
 
 
 class TestRlRecommendation:
