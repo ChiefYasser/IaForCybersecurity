@@ -6,6 +6,21 @@ from pathlib import Path
 DEFAULT_ALERTS_PATH = Path("data/logs/ai_alerts.jsonl")
 DEFAULT_AUDIT_PATH = Path("data/logs/soar_audit.jsonl")
 
+# Requirement D4 lists four kinds of simulated action: "ouvrir un ticket, demander une
+# analyse, proposer un blocage fictif, escalader a un analyste". Every one of them is
+# recorded as text only. Nothing in this file touches a firewall, a host or a network.
+ACTION_OPEN_TICKET = "open_ticket"
+ACTION_REQUEST_ANALYSIS = "request_analysis"
+ACTION_PROPOSE_MOCK_BLOCK = "propose_mock_block"
+ACTION_ESCALATE_TO_ANALYST = "escalate_to_analyst"
+
+SIMULATED_ACTION_TYPES = [
+    ACTION_OPEN_TICKET,
+    ACTION_REQUEST_ANALYSIS,
+    ACTION_PROPOSE_MOCK_BLOCK,
+    ACTION_ESCALATE_TO_ANALYST,
+]
+
 
 def prioritize_alert(rec: dict) -> dict:
     det = rec.get("detection") if isinstance(rec.get("detection"), dict) else {}
@@ -34,6 +49,77 @@ def prioritize_alert(rec: dict) -> dict:
         "playbook": playbook,
         "justification": justification,
     }
+
+
+def ticket_reference(rec: dict) -> str:
+    """Stable fake ticket id so the same alert always maps to the same ticket."""
+    line_no = rec.get("line_no")
+    return f"LAB-{line_no}" if line_no is not None else "LAB-UNKNOWN"
+
+
+def build_simulated_actions(playbook: str, rec: dict, priority: str, decision: str) -> list[dict]:
+    """Expand a playbook into the individual simulated actions required by D4.
+
+    A ticket is always opened, because an alert that reached a human review should
+    leave a trace even when the human rejects the response. The remaining actions
+    depend on the priority and are only marked "executed" once a human approves.
+    """
+    src_ip = rec.get("src_ip", "unknown")
+    dest_ip = rec.get("dest_ip", "unknown")
+    dest_port = rec.get("dest_port", "unknown")
+    approved = decision == "approved"
+
+    planned = [
+        {
+            "type": ACTION_OPEN_TICKET,
+            "detail": f"Open incident ticket {ticket_reference(rec)} for {src_ip} -> {dest_ip}:{dest_port} ({priority})",
+            "always_runs": True,
+        }
+    ]
+
+    if playbook == "playbook_1_simulate_isolate_source":
+        planned.append(
+            {
+                "type": ACTION_PROPOSE_MOCK_BLOCK,
+                "detail": f"Propose a mock isolation of source IP {src_ip} in lab policy (no live block applied)",
+                "always_runs": False,
+            }
+        )
+        planned.append(
+            {
+                "type": ACTION_ESCALATE_TO_ANALYST,
+                "detail": f"Escalate {ticket_reference(rec)} to a tier-2 analyst for confirmation",
+                "always_runs": False,
+            }
+        )
+    else:
+        planned.append(
+            {
+                "type": ACTION_REQUEST_ANALYSIS,
+                "detail": f"Request deeper analysis of the flow {src_ip} -> {dest_ip}:{dest_port}",
+                "always_runs": False,
+            }
+        )
+        planned.append(
+            {
+                "type": ACTION_PROPOSE_MOCK_BLOCK,
+                "detail": f"Propose a mock rate limit towards {dest_ip}:{dest_port} from {src_ip}",
+                "always_runs": False,
+            }
+        )
+
+    actions = []
+    for item in planned:
+        runs = item["always_runs"] or approved
+        actions.append(
+            {
+                "type": item["type"],
+                "detail": item["detail"],
+                "status": "SIMULATED_EXECUTED" if runs else "SIMULATED_SKIPPED",
+                "reason": "" if runs else f"human decision was '{decision}'",
+            }
+        )
+    return actions
 
 
 def simulate_playbook(playbook: str, rec: dict, approved: bool) -> str:
@@ -124,6 +210,9 @@ def main() -> None:
                 "justification": prio["justification"],
                 "human_decision": decision,
                 "simulated_result": sim_result,
+                "simulated_actions": build_simulated_actions(
+                    prio["playbook"], rec, prio["priority"], decision
+                ),
             }
             out.write(json.dumps(audit_record) + "\n")
             count += 1

@@ -1,0 +1,73 @@
+{
+  "source": "data\\processed\\unsw_suricata_dataset.npz (test split)",
+  "rows": 53915,
+  "overall_attack_rate": 0.3756,
+  "severity_levels": [
+    "low",
+    "high",
+    "critical"
+  ],
+  "confidence_levels": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "confidence_definition": "ensemble agreement: spread between the three supervised probabilities",
+  "agreement_edges": [
+    0.06768115474114679,
+    0.22483987435337535
+  ],
+  "empty_cells": 1,
+  "method": "four trained detectors scored over the held-out split with the same ensemble vote rule and severity function as predict_alerts.py; attack prior is the measured ground-truth rate per cell",
+  "cell_counts": [
+    [
+      5744,
+      4977,
+      12353
+    ],
+    [
+      221,
+      30,
+      0
+    ],
+    [
+      11827,
+      12785,
+      5978
+    ]
+  ],
+  "cell_mix": [
+    [
+      0.106538,
+      0.092312,
+      0.22912
+    ],
+    [
+      0.004099,
+      0.000556,
+      0.0
+    ],
+    [
+      0.219364,
+      0.237133,
+      0.110878
+    ]
+  ],
+  "attack_prior": [
+    [
+      0.072597,
+      0.055455,
+      0.00089
+    ],
+    [
+      0.140271,
+      0.566667,
+      0.375573
+    ],
+    [
+      0.6809,
+      0.488385,
+      0.869856
+    ]
+  ]
+}

@@ -83,6 +83,19 @@ def plot_benchmark_metrics(df: pd.DataFrame, out_dir: str) -> None:
 
 
 def plot_unseen_s5(s5_data: dict | None, out_dir: str) -> None:
+    # Never draw a chart from a report that has been marked invalid. The first S5 run
+    # was labelled 2016 attack against 2 normal, and these two figures showed an
+    # always-positive Isolation Forest as the best model at F1 0.9995. Charting a
+    # retracted result is how a withdrawn number finds its way into a slide deck.
+    if s5_data and str(s5_data.get("status", "")).upper() == "INVALID":
+        print("[SKIP] S5 report is marked INVALID, not drawing its charts.")
+        for stale in ("s5_unseen_evaluation.png", "s5_best_model_confusion_matrix.png"):
+            stale_path = os.path.join(out_dir, stale)
+            if os.path.exists(stale_path):
+                os.remove(stale_path)
+                print(f"[SKIP] Removed stale figure {stale_path}")
+        return
+
     if not s5_data or not s5_data.get("models"):
         return
 

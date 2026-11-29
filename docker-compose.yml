@@ -33,6 +33,8 @@ services:
       - "127.0.0.1:8501:8501"
     volumes:
       - ./data/logs:/logs:ro
+      # Learned Q-learning policy for the advisory RL panel (cahier 7.6 / section 8 bonus).
+      - ./blue/soar/reports:/soar_reports:ro
     restart: unless-stopped
 
 networks:

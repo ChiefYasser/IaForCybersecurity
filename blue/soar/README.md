@@ -72,3 +72,60 @@ python blue/soar/playbooks.py --alerts-path data/logs/ai_alerts.jsonl --audit-pa
 
 # Non-interactive smoke test (auto-approve)
 python blue/soar/playbooks.py --alerts-path data/logs/ai_alerts.jsonl --audit-path data/logs/soar_audit.jsonl --auto-decision approve
+---
+
+# Added by Abdellah Lagrini
+
+Full write-up with figures and screenshots: [docs/contribution-abdellah.md](../../docs/contribution-abdellah.md).
+
+## `rl_triage.py` — Q-learning triage mini-experiment (cahier 7.6)
+
+Simulated environment where an agent chooses between **ignore**, **analyze** and
+**escalate**. 27 discrete states over the three dimensions the cahier names, gravite,
+confiance and cout; rewards that make a missed attack cost far more than a wasted
+investigation; and the P1/P2/P3 rule of `playbooks.py` used as the reference policy.
+
+```bash
+python blue/soar/rl_triage.py
+```
+
+Writes `reports/b3_rl_triage.json` (metrics, policy table, per-state training visit
+counts), `reports/b3_rl_policy.json` (consumed by the dashboard) and two figures.
+
+The agent reaches 3.9% missed attacks against the reference rule's 26.5%, at roughly
+double the analyst load. It differs from the rule in 13 of 27 states.
+
+## `adversarial_art.py` — ART adversarial evaluation and defense (cahier E5, E6)
+
+`defense.py` covers E5 but uses Gaussian noise and never imports ART, so E6 was not
+met. This script generates every adversarial example with ART instead.
+
+```bash
+python blue/soar/adversarial_art.py                # white box, about 20 seconds
+python blue/soar/adversarial_art.py --black-box    # adds HopSkipJump on the RF, slow
+```
+
+- Targeted evasion towards the benign class, applied only to real attack rows.
+- E3 enforced with an ART feature mask (the 154 one-hot columns are frozen) and
+  per-feature `clip_values`. The report verifies 0 categorical values modified and
+  0 values out of range.
+- Defense: ART adversarial training plus input validation and repair.
+- Works from a clean clone: falls back to the committed D7 handover test set when
+  `data/processed/` is absent.
+
+Headline: PGD takes recall from 0.929 to 0.004, the defense restores it to 0.993 for
+2.6 points of clean recall. HopSkipJump, which sees only predicted labels, evades the
+Random Forest with a perturbation an order of magnitude smaller than the white-box attack (the exact figure varies between runs, see the write-up).
+
+## D4 simulated actions
+
+`playbooks.py` now expands each playbook into the four action types D4 asks for:
+`open_ticket`, `request_analysis`, `propose_mock_block` and `escalate_to_analyst`,
+recorded under `simulated_actions` in the audit log. The ticket always opens; every
+other action is skipped with a reason unless a human approves.
+
+## Tests
+
+```bash
+pytest tests/ -q
+```

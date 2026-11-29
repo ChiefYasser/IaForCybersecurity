@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import time
@@ -39,19 +40,48 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray, y_prob: np.ndarray) 
     }
 
 
-def find_best_threshold(y_val: np.ndarray, y_val_prob: np.ndarray) -> float:
-    best_th = 0.5
-    best_f1 = -1.0
-    for th in np.linspace(0.2, 0.8, 61):
-        preds = (y_val_prob >= th).astype(int)
-        score = f1_score(y_val, preds, zero_division=0)
-        if score > best_f1:
-            best_f1 = score
-            best_th = float(th)
-    return best_th
+def find_best_threshold(
+    y_val: np.ndarray,
+    y_val_prob: np.ndarray,
+    max_fpr: float | None = None,
+) -> float:
+    """Choose the decision threshold on the validation split.
+
+    Maximising F1 alone pushes hard towards recall on this class balance and lands the
+    Suricata profile around a 43 percent false positive rate, which is a lot of analyst
+    time. Passing max_fpr restricts the search to thresholds that stay inside a false
+    positive budget and picks the best F1 within it, which is the operating point an
+    analyst team would actually choose. The default keeps the original behaviour so
+    previously reported numbers stay reproducible.
+    """
+    grid = np.linspace(0.2, 0.8, 61)
+    negatives = y_val == 0
+    num_neg = int(np.sum(negatives))
+
+    def search(enforce_budget: bool) -> tuple[float, float]:
+        best_th, best_f1 = 0.5, -1.0
+        for th in grid:
+            preds = (y_val_prob >= th).astype(int)
+            if enforce_budget and max_fpr is not None and num_neg > 0:
+                fpr = float(np.sum(preds[negatives] == 1) / num_neg)
+                if fpr > max_fpr:
+                    continue
+            score = f1_score(y_val, preds, zero_division=0)
+            if score > best_f1:
+                best_f1, best_th = score, float(th)
+        return best_th, best_f1
+
+    if max_fpr is not None:
+        th, f1 = search(enforce_budget=True)
+        if f1 >= 0.0:
+            return th
+        # No threshold meets the budget, so fall back and let the caller see the real FPR.
+        print(f"[WARN] No threshold keeps FPR <= {max_fpr:.2f}; falling back to best F1.")
+
+    return search(enforce_budget=False)[0]
 
 
-def run_for_dataset(prefix: str) -> dict:
+def run_for_dataset(prefix: str, max_fpr: float | None = None) -> dict:
     npz_path = os.path.join(PROCESSED_DIR, f"{prefix}_dataset.npz")
     if not os.path.exists(npz_path):
         raise FileNotFoundError(f"Missing {npz_path}. Run blue/data/preprocess.py first.")
@@ -82,7 +112,7 @@ def run_for_dataset(prefix: str) -> dict:
     lr_train_sec = time.perf_counter() - t0
 
     lr_val_prob = lr.predict_proba(X_val)[:, 1]
-    lr_th = find_best_threshold(y_val_bin, lr_val_prob)
+    lr_th = find_best_threshold(y_val_bin, lr_val_prob, max_fpr)
 
     t1 = time.perf_counter()
     lr_test_prob = lr.predict_proba(X_test)[:, 1]
@@ -114,7 +144,7 @@ def run_for_dataset(prefix: str) -> dict:
     rf_train_sec = time.perf_counter() - t0
 
     rf_val_prob = rf_bin.predict_proba(X_val)[:, 1]
-    rf_th = find_best_threshold(y_val_bin, rf_val_prob)
+    rf_th = find_best_threshold(y_val_bin, rf_val_prob, max_fpr)
 
     t1 = time.perf_counter()
     rf_test_prob = rf_bin.predict_proba(X_test)[:, 1]
@@ -162,13 +192,26 @@ def run_for_dataset(prefix: str) -> dict:
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Train the S3 baseline detectors.")
+    parser.add_argument(
+        "--max-fpr",
+        type=float,
+        default=None,
+        help=(
+            "Optional false positive budget for threshold selection, for example 0.15. "
+            "Without it the threshold maximises F1, which on this data gives a high "
+            "false positive rate. The chosen operating point is always reported."
+        ),
+    )
+    args = parser.parse_args()
+
     os.makedirs(ARTIFACTS_DIR, exist_ok=True)
     os.makedirs(REPORTS_DIR, exist_ok=True)
 
     summary = {}
     for prefix in DATASETS:
         print(f"[TRAIN] Running baseline models on '{prefix}'...")
-        res = run_for_dataset(prefix)
+        res = run_for_dataset(prefix, max_fpr=args.max_fpr)
         summary[prefix] = res
         for model_name, m in res.items():
             print(

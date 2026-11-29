@@ -31,7 +31,7 @@ Stop the lab with `docker compose down`. If the target container is recreated or
 | Member | Start with | Where | Done when |
 |---|---|---|---|
 | Yassir | Y1 lab, then Y2 scenarios | `lab/`, `docs/scenarios/` | Smoke test passes; two scenario sheets are approved |
-| Soufianne | S1 dataset and dictionary | `data/raw/`, [data-dictionary.md](data-dictionary.md) | Dataset chosen, variables and classes documented |
+| Soufianne | S1 dataset and dictionary | `data/raw/`, [data-dictionary.md](../blue/data/data-dictionary.md) | Dataset chosen, variables and classes documented |
 | Abdullah | B1 sensor (from day 2) | `lab/sensor/`, `data/logs/eve.json` | Lab events are collected and the rules are understood |
 
 ## Folders
