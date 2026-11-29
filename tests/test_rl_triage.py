@@ -179,3 +179,92 @@ class TestEvaluationAndExport:
         q_table, _history, _visits = trained
         rows = rl.export_policy(q_table)
         assert all(row["training_visits"] is None for row in rows)
+
+
+class TestFittedPriors:
+    """The priors can be measured from the real detectors instead of declared."""
+
+    def test_missing_file_leaves_the_declared_defaults(self, tmp_path):
+        assert rl.load_fitted_priors(tmp_path / "absent.json") is False
+
+    def test_a_valid_file_replaces_prior_and_mix(self, tmp_path, monkeypatch):
+        import json
+
+        prior = [[0.01, 0.1, 0.4], [0.3, 0.2, 0.5], [0.4, 0.3, 0.9]]
+        mix = [[0.3, 0.1, 0.0], [0.0, 0.05, 0.0], [0.0, 0.25, 0.3]]
+        path = tmp_path / "priors.json"
+        path.write_text(json.dumps({"attack_prior": prior, "cell_mix": mix, "source": "unit test"}))
+
+        monkeypatch.setattr(rl, "ATTACK_PRIOR", rl.ATTACK_PRIOR.copy())
+        monkeypatch.setattr(rl, "CELL_MIX", np.array(rl.CELL_MIX, copy=True))
+        assert rl.load_fitted_priors(path) is True
+        np.testing.assert_allclose(rl.ATTACK_PRIOR, prior)
+        np.testing.assert_allclose(rl.CELL_MIX.sum(), 1.0)
+        assert rl.PRIORS_SOURCE == "unit test"
+
+    def test_a_wrong_shape_is_rejected(self, tmp_path):
+        import json
+
+        path = tmp_path / "bad.json"
+        path.write_text(json.dumps({"attack_prior": [[0.1, 0.2]], "cell_mix": [[1.0, 0.0]]}))
+        assert rl.load_fitted_priors(path) is False
+
+    def test_corrupt_json_is_rejected(self, tmp_path):
+        path = tmp_path / "corrupt.json"
+        path.write_text("{not json")
+        assert rl.load_fitted_priors(path) is False
+
+    def test_an_all_zero_mix_is_rejected(self, tmp_path):
+        import json
+
+        zeros = [[0.0] * 3 for _ in range(3)]
+        path = tmp_path / "zero.json"
+        path.write_text(json.dumps({"attack_prior": zeros, "cell_mix": zeros}))
+        assert rl.load_fitted_priors(path) is False
+
+
+class TestUnlearnedStateFallback:
+    """Rarely visited states must defer to the reference rule, not act on noise."""
+
+    def test_a_state_below_the_threshold_uses_the_rule(self):
+        q = np.zeros((rl.N_STATES, rl.N_ACTIONS))
+        state = rl.encode_state(2, 2, 0)  # critical, rule says escalate
+        q[state] = [99.0, 0.0, 0.0]  # Q-table would say "ignore"
+        visits = np.full(rl.N_STATES, 1000, dtype=np.int64)
+        visits[state] = 3
+
+        policy = rl.greedy_policy_from_q(q, visits, min_visits=30)
+        assert rl.ACTIONS[policy(state)] == "escalate"
+
+    def test_a_well_visited_state_uses_the_learned_action(self):
+        q = np.zeros((rl.N_STATES, rl.N_ACTIONS))
+        state = rl.encode_state(2, 2, 0)
+        q[state] = [99.0, 0.0, 0.0]
+        visits = np.full(rl.N_STATES, 1000, dtype=np.int64)
+
+        policy = rl.greedy_policy_from_q(q, visits, min_visits=30)
+        assert rl.ACTIONS[policy(state)] == "ignore"
+
+    def test_the_fallback_is_off_when_min_visits_is_zero(self):
+        q = np.zeros((rl.N_STATES, rl.N_ACTIONS))
+        state = rl.encode_state(2, 2, 0)
+        q[state] = [99.0, 0.0, 0.0]
+        visits = np.zeros(rl.N_STATES, dtype=np.int64)
+        assert rl.ACTIONS[rl.greedy_policy_from_q(q, visits, min_visits=0)(state)] == "ignore"
+
+    def test_export_flags_which_rows_are_deference(self):
+        q = np.zeros((rl.N_STATES, rl.N_ACTIONS))
+        visits = np.full(rl.N_STATES, 1000, dtype=np.int64)
+        visits[0] = 2
+        rows = rl.export_policy(q, visits, min_visits=30)
+        assert rows[0]["fell_back_to_rule"] is True
+        assert rows[0]["action"] == rows[0]["rule_action"]
+        assert rows[1]["fell_back_to_rule"] is False
+
+    def test_export_records_the_unreliable_preference_too(self):
+        q = np.zeros((rl.N_STATES, rl.N_ACTIONS))
+        q[0] = [0.0, 0.0, 5.0]  # would escalate
+        visits = np.zeros(rl.N_STATES, dtype=np.int64)
+        rows = rl.export_policy(q, visits, min_visits=30)
+        assert rows[0]["learned_action"] == "escalate"
+        assert rows[0]["action"] == rows[0]["rule_action"]

@@ -173,16 +173,36 @@ def repair_inputs(X: np.ndarray, constraints: dict) -> tuple[np.ndarray, dict]:
     return out, {"values_clipped": clipped, "rows_with_onehot_repaired": snapped}
 
 
-def tune_threshold(probs: np.ndarray, y_true: np.ndarray) -> float:
-    """Pick the decision threshold that maximises F1, as the S3 baselines do."""
-    best_threshold = 0.5
-    best_f1 = -1.0
-    for threshold in np.arange(0.05, 0.96, 0.01):
-        f1 = f1_score(y_true, (probs >= threshold).astype(int), zero_division=0)
-        if f1 > best_f1:
-            best_f1 = f1
-            best_threshold = float(threshold)
-    return best_threshold
+def tune_threshold(probs: np.ndarray, y_true: np.ndarray, max_fpr: float | None = None) -> float:
+    """Pick the decision threshold, optionally inside a false positive budget.
+
+    Maximising F1 alone lands this feature profile above a 40 percent false positive
+    rate, which is a lot of analyst time for a single analyst. Passing max_fpr keeps the
+    best F1 among thresholds that respect the budget, so the operating point is a stated
+    choice rather than a side effect.
+    """
+    negatives = y_true == 0
+    num_neg = int(np.sum(negatives))
+
+    def search(enforce: bool) -> tuple[float, float]:
+        best_threshold, best_f1 = 0.5, -1.0
+        for threshold in np.arange(0.05, 0.96, 0.01):
+            predictions = (probs >= threshold).astype(int)
+            if enforce and max_fpr is not None and num_neg > 0:
+                fpr = float(np.sum(predictions[negatives] == 1) / num_neg)
+                if fpr > max_fpr:
+                    continue
+            f1 = f1_score(y_true, predictions, zero_division=0)
+            if f1 > best_f1:
+                best_f1, best_threshold = f1, float(threshold)
+        return best_threshold, best_f1
+
+    if max_fpr is not None:
+        threshold, f1 = search(enforce=True)
+        if f1 >= 0.0:
+            return threshold
+        print(f"[WARN] No threshold keeps FPR <= {max_fpr:.2f}; falling back to best F1.")
+    return search(enforce=False)[0]
 
 
 def summarise(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
@@ -411,9 +431,23 @@ def run_black_box(
         verbose=False,
     )
     X_adv = attack.generate(X_attack, mask=constraints["mask"])
+
+    # An evasion attack is only meaningful on rows the model got right to begin with.
+    # Without this, a failed attack shows up as recall going UP, which looks like the
+    # attack helped the detector and means nothing.
+    clean_probs = model.predict_proba(X_attack)[:, 1]
+    adv_probs = model.predict_proba(X_adv)[:, 1]
+    detected_clean = clean_probs >= threshold
+    evaded = detected_clean & (adv_probs < threshold)
+    evasion_rate = float(evaded.sum() / max(int(detected_clean.sum()), 1))
+
     return {
         "attack": "HopSkipJump (decision-based, black box)",
         "rows": int(len(X_attack)),
+        "rows_detected_before_attack": int(detected_clean.sum()),
+        "rows_successfully_evaded": int(evaded.sum()),
+        "evasion_rate_on_detected_rows": round(evasion_rate, 4),
+        "attack_failed": bool(evaded.sum() == 0),
         "max_iter": max_iter,
         "max_eval": max_eval,
         "seconds": round(time.time() - started, 1),
@@ -430,6 +464,12 @@ def main() -> None:
     parser.add_argument("--eps", type=float, default=0.50, help="Perturbation budget for the headline run.")
     parser.add_argument("--attack-rows", type=int, default=4000, help="Attack rows used for the evaluation.")
     parser.add_argument("--train-attack-rows", type=int, default=6000, help="Attack rows used for adversarial training.")
+    parser.add_argument(
+        "--max-fpr",
+        type=float,
+        default=None,
+        help="False positive budget for threshold selection, for example 0.15.",
+    )
     parser.add_argument("--black-box", action="store_true", help="Also run HopSkipJump on the Random Forest (slow).")
     parser.add_argument("--black-box-rows", type=int, default=60)
     parser.add_argument("--black-box-max-iter", type=int, default=5)
@@ -450,7 +490,7 @@ def main() -> None:
     # exposes real gradients for it, which makes FGSM and PGD genuine white-box attacks.
     baseline = LogisticRegression(max_iter=1000, random_state=args.seed)
     baseline.fit(data["X_train"], data["y_train"])
-    threshold = tune_threshold(baseline.predict_proba(data["X_cal"])[:, 1], data["y_cal"])
+    threshold = tune_threshold(baseline.predict_proba(data["X_cal"])[:, 1], data["y_cal"], args.max_fpr)
     print(f"[model] logistic regression, tuned threshold={threshold:.2f}")
 
     X_eval_attacks = data["X_eval"][data["y_eval"] == 1][: args.attack_rows]
@@ -472,7 +512,7 @@ def main() -> None:
 
     defended = LogisticRegression(max_iter=1000, random_state=args.seed)
     defended.fit(X_train_aug, y_train_aug)
-    defended_threshold = tune_threshold(defended.predict_proba(data["X_cal"])[:, 1], data["y_cal"])
+    defended_threshold = tune_threshold(defended.predict_proba(data["X_cal"])[:, 1], data["y_cal"], args.max_fpr)
     print(f"[defense] adversarial training + input repair, tuned threshold={defended_threshold:.2f}")
 
     X_adv_repaired, repair_stats = repair_inputs(X_adv_eval, constraints)
@@ -549,6 +589,49 @@ def main() -> None:
     }
 
     if args.black_box:
+        # The hard transfer test. The defense was adversarially trained on PGD, an
+        # L-infinity gradient attack. HopSkipJump is decision-based: it sees only the
+        # predicted label and searches the decision boundary geometrically. Nothing
+        # about it resembles what the defense was trained on, so this is the case where
+        # adversarial training is known to fail, unlike the FGSM check above which
+        # shares PGD's threat model.
+        print("[transfer] HopSkipJump against the DEFENDED model, a family it never saw ...")
+        hsj_rows = X_eval_attacks[: args.black_box_rows]
+        defended_hsj = run_black_box(
+            defended,
+            constraints,
+            hsj_rows,
+            defended_threshold,
+            args.black_box_max_iter,
+            args.black_box_max_eval,
+            args.seed,
+        )
+        baseline_hsj = run_black_box(
+            baseline,
+            constraints,
+            hsj_rows,
+            threshold,
+            args.black_box_max_iter,
+            args.black_box_max_eval,
+            args.seed,
+        )
+        report["cross_family_transfer"] = {
+            "defense_trained_on": args.attack,
+            "evaluated_with": "HopSkipJump (decision-based, no gradients, different family)",
+            "why": (
+                "FGSM and PGD share an L-infinity threat model, so transfer between them "
+                "is the easy case. A decision-based attack is the honest test of whether "
+                "the defense generalises."
+            ),
+            "baseline": baseline_hsj,
+            "defended": defended_hsj,
+        }
+        print(
+            f"[transfer] recall under HopSkipJump: baseline "
+            f"{baseline_hsj['adversarial']['recall']:.3f} -> defended "
+            f"{defended_hsj['adversarial']['recall']:.3f}"
+        )
+
         print("[black-box] running HopSkipJump on a Random Forest, this is slow ...")
         forest = RandomForestClassifier(n_estimators=100, random_state=args.seed, n_jobs=-1)
         forest.fit(data["X_train"], data["y_train"])

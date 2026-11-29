@@ -57,10 +57,17 @@ ATTACK_PRIOR = np.array(
     ]
 )
 
-# How often each level appears in the alert stream. Most traffic is low severity,
-# which is what makes a blanket "escalate everything" policy expensive.
+# How often each (severity, confidence) cell appears in the alert stream, as a joint
+# distribution rather than two marginals: severity and confidence are both functions of
+# the same model scores, so treating them as independent would misrepresent the stream.
+# These defaults are a declared guess; blue/soar/fit_rl_priors.py replaces them with
+# values measured from the real detectors, and PRIORS_PATH is loaded when it exists.
 SEVERITY_MIX = np.array([0.70, 0.22, 0.08])
 CONFIDENCE_MIX = np.array([0.45, 0.35, 0.20])
+CELL_MIX = np.outer(SEVERITY_MIX, CONFIDENCE_MIX)
+
+PRIORS_PATH = REPORTS_DIR / "b3_rl_priors.json"
+PRIORS_SOURCE = "declared defaults (not measured)"
 
 # Rewards, split by the hidden ground truth. A missed attack costs far more than a
 # wasted investigation, which is requirement C1 ("expliquer le cout des faux negatifs
@@ -89,6 +96,38 @@ COLOR_INK = "#0b0b0b"
 COLOR_INK_SOFT = "#52514e"
 COLOR_THIRD = "#1baf7a"
 COLOR_GRID = "#d9d8d3"
+
+
+def load_fitted_priors(path: Path = PRIORS_PATH) -> bool:
+    """Replace the declared attack prior and alert mix with measured ones, if present.
+
+    Returns True when a fitted file was loaded. Keeping the defaults as a fallback means
+    the experiment still runs from a clean clone, with the source recorded in the report
+    so nobody mistakes a guess for a measurement.
+    """
+    global ATTACK_PRIOR, CELL_MIX, SEVERITY_MIX, CONFIDENCE_MIX, PRIORS_SOURCE
+
+    if not path.exists():
+        return False
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        prior = np.asarray(payload["attack_prior"], dtype=float)
+        mix = np.asarray(payload["cell_mix"], dtype=float)
+    except (OSError, json.JSONDecodeError, KeyError, ValueError):
+        return False
+
+    expected = (len(SEVERITY_LEVELS), len(CONFIDENCE_LEVELS))
+    if prior.shape != expected or mix.shape != expected:
+        return False
+    if not np.isfinite(prior).all() or not np.isfinite(mix).all() or mix.sum() <= 0:
+        return False
+
+    ATTACK_PRIOR = np.clip(prior, 0.0, 1.0)
+    CELL_MIX = mix / mix.sum()
+    SEVERITY_MIX = CELL_MIX.sum(axis=1)
+    CONFIDENCE_MIX = CELL_MIX.sum(axis=0)
+    PRIORS_SOURCE = payload.get("source", str(path))
+    return True
 
 
 def cost_level(tokens: int) -> int:
@@ -142,8 +181,11 @@ class TriageEnv:
         return self._draw_alert()
 
     def _draw_alert(self) -> int:
-        self.severity = int(self.rng.choice(len(SEVERITY_LEVELS), p=SEVERITY_MIX))
-        self.confidence = int(self.rng.choice(len(CONFIDENCE_LEVELS), p=CONFIDENCE_MIX))
+        # One draw from the joint cell distribution, so the correlation between
+        # severity and confidence is preserved.
+        flat = CELL_MIX.reshape(-1)
+        cell = int(self.rng.choice(flat.size, p=flat / flat.sum()))
+        self.severity, self.confidence = divmod(cell, len(CONFIDENCE_LEVELS))
         prior = ATTACK_PRIOR[self.severity, self.confidence]
         self.is_attack = bool(self.rng.random() < prior)
         return encode_state(self.severity, self.confidence, cost_level(self.tokens))
@@ -199,8 +241,19 @@ def rule_policy_action(state: int) -> int:
     return ACTIONS.index("ignore")
 
 
-def greedy_policy_from_q(q_table: np.ndarray):
+# A state seen fewer times than this during training has a Q-row that is mostly noise,
+# so the agent defers to the reference rule there instead of acting on it. With the
+# measured priors four of the nine (severity, confidence) cells never occur at all, so
+# a third of the table can never be learned and this fallback is doing real work.
+DEFAULT_MIN_VISITS = 30
+
+
+def greedy_policy_from_q(q_table: np.ndarray, visits: np.ndarray | None = None, min_visits: int = 0):
+    """Greedy over the Q-table, falling back to the reference rule in unlearned states."""
+
     def policy(state: int) -> int:
+        if visits is not None and min_visits > 0 and visits[state] < min_visits:
+            return rule_policy_action(state)
         return int(np.argmax(q_table[state]))
 
     return policy
@@ -310,12 +363,19 @@ def evaluate_policy(policy_fn, episodes: int = 2000, seed: int = 1042) -> dict:
     }
 
 
-def export_policy(q_table: np.ndarray, visits: np.ndarray | None = None) -> list[dict]:
+def export_policy(
+    q_table: np.ndarray,
+    visits: np.ndarray | None = None,
+    min_visits: int = 0,
+) -> list[dict]:
     """Flatten the greedy policy into rows the dashboard and the report can read."""
     rows = []
     for state in range(N_STATES):
         severity, confidence, cost = decode_state(state)
-        action = int(np.argmax(q_table[state]))
+        learned = int(np.argmax(q_table[state]))
+        seen = int(visits[state]) if visits is not None else None
+        unlearned = seen is not None and min_visits > 0 and seen < min_visits
+        action = rule_policy_action(state) if unlearned else learned
         rows.append(
             {
                 "state": state,
@@ -323,6 +383,8 @@ def export_policy(q_table: np.ndarray, visits: np.ndarray | None = None) -> list
                 "confidence": CONFIDENCE_LEVELS[confidence],
                 "cost": COST_LEVELS[cost],
                 "action": ACTIONS[action],
+                "learned_action": ACTIONS[learned],
+                "fell_back_to_rule": bool(unlearned),
                 "rule_action": ACTIONS[rule_policy_action(state)],
                 "q_values": {name: round(float(q_table[state, i]), 3) for i, name in enumerate(ACTIONS)},
                 "training_visits": int(visits[state]) if visits is not None else None,
@@ -368,8 +430,13 @@ def plot_learning_curve(history: list[float], rule_reward: float, greedy_reward:
     )
     ax.axhline(rule_reward, color=COLOR_RULE, linewidth=2.0, linestyle="--", label="Reference rule policy (P1/P2/P3)")
 
+    gap = greedy_reward - rule_reward
+    verdict = (
+        "and clears it once exploration stops" if gap > 0.05
+        else "and does not clearly beat it"
+    )
     ax.set_title(
-        "Training converges just above the reference rule, and clears it once exploration stops",
+        f"Training converges against the reference rule, {verdict}",
         fontsize=12.5,
         color=COLOR_INK,
         pad=14,
@@ -447,10 +514,19 @@ def plot_policy_comparison(results: dict, out_path: Path) -> None:
                 color=color,
             )
 
-    agent_missed = results["Q-learning"]["missed_attack_rate"] * 100
-    rule_missed = results["Reference rule"]["missed_attack_rate"] * 100
+    agent = results["Q-learning"]
+    rule = results["Reference rule"]
+    agent_missed = agent["missed_attack_rate"] * 100
+    rule_missed = rule["missed_attack_rate"] * 100
+    # Describe the analyst cost from the data instead of asserting a fixed multiple,
+    # which stops being true as soon as the priors change.
+    load_ratio = agent["analyst_action_rate"] / max(rule["analyst_action_rate"], 1e-9)
+    cost_phrase = (
+        f"for {load_ratio:.1f}x the analyst load" if load_ratio >= 1.05
+        else "at a comparable analyst load"
+    )
     ax.set_title(
-        f"The agent cuts missed attacks from {rule_missed:.0f}% to {agent_missed:.0f}%, at roughly twice the analyst load",
+        f"The agent cuts missed attacks from {rule_missed:.0f}% to {agent_missed:.0f}%, {cost_phrase}",
         fontsize=12.5,
         color=COLOR_INK,
         pad=14,
@@ -471,7 +547,7 @@ def plot_policy_comparison(results: dict, out_path: Path) -> None:
 
 
 def build_report(args, q_table: np.ndarray, history: list[float], results: dict, visits: np.ndarray) -> dict:
-    policy_rows = export_policy(q_table, visits)
+    policy_rows = export_policy(q_table, visits, args.min_visits)
     disagreements = [row for row in policy_rows if row["action"] != row["rule_action"]]
     return {
         "experiment": "tabular Q-learning on simulated SOAR alert triage",
@@ -486,6 +562,11 @@ def build_report(args, q_table: np.ndarray, history: list[float], results: dict,
             "seed": args.seed,
         },
         "environment": {
+            "priors_source": PRIORS_SOURCE,
+            "priors_are_measured": PRIORS_SOURCE != "declared defaults (not measured)",
+            "min_visits_before_trusting_a_state": args.min_visits,
+            "states_deferring_to_the_rule": sum(1 for r in policy_rows if r["fell_back_to_rule"]),
+            "unreachable_cells": int(np.sum(np.asarray(CELL_MIX) == 0.0)),
             "states": N_STATES,
             "state_dimensions": {
                 "severity_gravite": SEVERITY_LEVELS,
@@ -495,8 +576,9 @@ def build_report(args, q_table: np.ndarray, history: list[float], results: dict,
             "actions": ACTIONS,
             "alerts_per_episode": ALERTS_PER_EPISODE,
             "attack_prior": ATTACK_PRIOR.tolist(),
-            "severity_mix": SEVERITY_MIX.tolist(),
-            "confidence_mix": CONFIDENCE_MIX.tolist(),
+            "cell_mix": np.asarray(CELL_MIX).tolist(),
+            "severity_mix": np.asarray(SEVERITY_MIX).tolist(),
+            "confidence_mix": np.asarray(CONFIDENCE_MIX).tolist(),
             "reward_attack": REWARD_ATTACK,
             "reward_benign": REWARD_BENIGN,
             "action_cost": ACTION_COST,
@@ -537,10 +619,26 @@ def main() -> None:
     parser.add_argument("--epsilon-start", type=float, default=1.0)
     parser.add_argument("--epsilon-end", type=float, default=0.05)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--min-visits",
+        type=int,
+        default=DEFAULT_MIN_VISITS,
+        help="States visited fewer times than this defer to the reference rule. 0 disables.",
+    )
+    parser.add_argument(
+        "--ignore-fitted-priors",
+        action="store_true",
+        help="Use the declared defaults even when b3_rl_priors.json exists.",
+    )
     parser.add_argument("--out-report", default=str(REPORTS_DIR / "b3_rl_triage.json"))
     parser.add_argument("--out-policy", default=str(REPORTS_DIR / "b3_rl_policy.json"))
     parser.add_argument("--no-figures", action="store_true", help="Skip chart rendering.")
     args = parser.parse_args()
+
+    fitted = False if args.ignore_fitted_priors else load_fitted_priors()
+    print(f"[priors] {PRIORS_SOURCE}")
+    if not fitted:
+        print("[priors] run blue/soar/fit_rl_priors.py to measure these from the real detectors")
 
     q_table, history, visits = train_q_learning(
         episodes=args.episodes,
@@ -553,7 +651,7 @@ def main() -> None:
 
     eval_seed = args.seed + 1000
     policies = {
-        "Q-learning": greedy_policy_from_q(q_table),
+        "Q-learning": greedy_policy_from_q(q_table, visits, args.min_visits),
         "Reference rule": rule_policy_action,
         "Always escalate": constant_policy("escalate"),
         "Always analyze": constant_policy("analyze"),
@@ -585,7 +683,7 @@ def main() -> None:
                     "confidence": CONFIDENCE_LEVELS,
                     "cost": COST_LEVELS,
                 },
-                "policy": export_policy(q_table, visits),
+                "policy": export_policy(q_table, visits, args.min_visits),
             },
             indent=2,
         ),

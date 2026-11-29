@@ -483,13 +483,29 @@ if actionable_rows:
         if rl_row is not None:
             q_values = rl_row.get("q_values", {})
             q_summary = ", ".join(f"{name}={value:+.2f}" for name, value in q_values.items())
-            agrees = "agrees with" if rl_row["action"] == rl_row.get("rule_action") else "differs from"
-            st.info(
-                f"**Q-learning agent (advisory):** `{rl_row['action'].upper()}` for state "
-                f"`{rl_state['severity']}/{rl_state['confidence']}/{rl_state['cost']}` "
-                f"(gravite/confiance/cout). It {agrees} the P1/P2/P3 reference rule, which says "
-                f"`{str(rl_row.get('rule_action', 'n/a')).upper()}`. Q-values: {q_summary}."
-            )
+            state_label = f"{rl_state['severity']}/{rl_state['confidence']}/{rl_state['cost']}"
+            visits = rl_row.get("training_visits")
+
+            if rl_row.get("fell_back_to_rule"):
+                # The agent saw this state too rarely during training to be trusted, so
+                # it defers. Saying so is the point: a confident-looking recommendation
+                # backed by an all-zero Q-row would be worse than no recommendation.
+                st.warning(
+                    f"**Q-learning agent: deferring to the rule** for state `{state_label}` "
+                    f"(gravite/confiance/cout). It saw this state only {visits} times in "
+                    f"training, below the trust threshold, so it falls back to the P1/P2/P3 "
+                    f"rule: `{str(rl_row.get('rule_action', 'n/a')).upper()}`. Its own "
+                    f"unreliable preference would have been "
+                    f"`{str(rl_row.get('learned_action', 'n/a')).upper()}`."
+                )
+            else:
+                agrees = "agrees with" if rl_row["action"] == rl_row.get("rule_action") else "differs from"
+                st.info(
+                    f"**Q-learning agent (advisory):** `{rl_row['action'].upper()}` for state "
+                    f"`{state_label}` (gravite/confiance/cout), learned over {visits} visits. "
+                    f"It {agrees} the P1/P2/P3 reference rule, which says "
+                    f"`{str(rl_row.get('rule_action', 'n/a')).upper()}`. Q-values: {q_summary}."
+                )
             st.caption(
                 "The agent only advises. The decision written to the audit log is the human one. "
                 "Learned by blue/soar/rl_triage.py, cahier section 7.6."
@@ -571,15 +587,21 @@ else:
     if not policy_df.empty:
         policy_df["agrees_with_rule"] = policy_df["action"] == policy_df["rule_action"]
         disagreements = int((~policy_df["agrees_with_rule"]).sum())
-        c1, c2, c3 = st.columns(3)
+        deferred = int(policy_df["fell_back_to_rule"].sum()) if "fell_back_to_rule" in policy_df else 0
+        c1, c2, c3, c4 = st.columns(4)
         c1.metric("States in the policy", len(policy_df))
         c2.metric("States where the agent differs", disagreements)
-        c3.metric("Actions", len(rl_policy.get("actions", [])))
+        c3.metric("States deferring to the rule", deferred)
+        c4.metric("Actions", len(rl_policy.get("actions", [])))
         st.caption(f"Reading from: `{rl_policy_path}`")
         show_only_diff = st.checkbox("Show only states where the agent differs from the rule", value=False)
         view = policy_df[~policy_df["agrees_with_rule"]] if show_only_diff else policy_df
+        columns = ["severity", "confidence", "cost", "action", "rule_action", "agrees_with_rule"]
+        for extra in ("training_visits", "fell_back_to_rule"):
+            if extra in view.columns:
+                columns.append(extra)
         st.dataframe(
-            view[["severity", "confidence", "cost", "action", "rule_action", "agrees_with_rule"]],
+            view[columns],
             use_container_width=True,
             hide_index=True,
         )
