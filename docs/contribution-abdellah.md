@@ -17,17 +17,59 @@ version of the SOAR, the dashboard and `defense.py` were written by Soufiane.
 | 5 | Audit and repair of the Blue pipeline | B2, B4, B5, C1, C2, C3, R2 | `blue/data/preprocess.py`, `blue/detection/` |
 | 6 | Test suite, 127 tests | quality | `tests/` |
 
-Run everything:
+## How to run it
+
+My two experiments need nothing but a clean clone. They do not need the `data/` folder
+or the 300 MB model artifacts, because they fall back to the D7 handover test set that
+is committed to the repository.
 
 ```bash
 pip install -r requirements.txt
-python blue/soar/rl_triage.py
-python blue/soar/adversarial_art.py
-pytest tests/ -q
+python blue/soar/rl_triage.py            # Q-learning triage experiment, about 20 s
+python blue/soar/adversarial_art.py      # ART attack and defense, about 20 s
+python blue/soar/adversarial_art.py --black-box   # adds HopSkipJump on the RF, slow
+pytest tests/ -q                         # 127 tests, about 13 s
 ```
 
-Neither script needs the 300 MB model artifacts or the `data/` folder. They work from
-a clean clone.
+The full Blue pipeline, if you want to regenerate everything from the raw dataset:
+
+```bash
+python blue/data/download_dataset.py        # UNSW-NB15 into data/raw/
+python blue/data/preprocess.py              # splits + data quality report
+python blue/detection/train_baselines.py    # Logistic Regression + Random Forest
+python blue/detection/train_deep_anomaly.py # Isolation Forest + Keras MLP
+```
+
+## Where the Blue column stands
+
+| Task | Status | Note |
+|---|---|---|
+| S1 dataset and data dictionary | done | dictionary is `blue/data/data-dictionary.md` |
+| S2 preparation pipeline | done | leakage and imputation defects repaired, see section 5 |
+| S3 Logistic Regression + Random Forest | done | regenerated on the corrected split |
+| S4 Isolation Forest + TensorFlow MLP | done | see section 5 for the state of its metrics file |
+| S5 test on unseen traces, compare | **blocked** | the labelling bug is fixed, but a valid run needs a lab trace with known attack windows, which depends on the Red scenarios (R1) |
+| B2 alert priority and playbooks | done | D4 action types added |
+| B3 Q-learning mini-experiment | done | this document, section 1 |
+| B4 dashboard and audit log | done | RL advisory panel added, section 4 |
+| B5 adversarial defense | done | E5 and E6, section 2 |
+
+## Documents and generated reports
+
+| Document | Contents |
+|---|---|
+| [Data dictionary](../blue/data/data-dictionary.md) | dataset, targets, attack classes, every feature and its Suricata `eve.json` mapping (B1, B2) |
+| [Cost of errors](cost-of-errors.md) | why a false negative costs more than a false positive here, and what follows for thresholds (C1, C2, C3) |
+| [S5 withdrawal notice](../blue/detection/reports/s5_unseen_comparison.md) | why the first unseen-trace evaluation was invalid and how to produce a valid one |
+| [Progress journal](journal.md) | daily log including abandoned approaches (L2) |
+
+| Generated report | Produced by |
+|---|---|
+| `blue/detection/reports/s2_data_quality.json` | `blue/data/preprocess.py` |
+| `blue/detection/reports/s3_baselines_metrics.json` | `blue/detection/train_baselines.py` |
+| `blue/detection/reports/s4_deep_anomaly_metrics.json` | `blue/detection/train_deep_anomaly.py` |
+| `blue/soar/reports/b3_rl_triage.json` | `blue/soar/rl_triage.py` |
+| `blue/soar/reports/e6_art_adversarial.json` | `blue/soar/adversarial_art.py` |
 
 ---
 
