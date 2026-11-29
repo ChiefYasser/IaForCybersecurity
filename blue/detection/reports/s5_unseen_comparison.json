@@ -1,4 +1,7 @@
 {
+  "status": "INVALID",
+  "withdrawn_reason": "Ground truth was degenerate: 2016 attack vs 2 normal out of 2018 flows, because Suricata 'anomaly' and 'alert' events were treated as attack labels. Isolation Forest scored F1 0.9995 purely by answering 'attack' for every row (tn=0, fn=0). Do not cite these metrics. See s5_unseen_comparison.md.",
+  "requirement_status": "R2 not satisfied until a labelled lab trace exists",
   "eve_path": "data/logs/eve.json",
   "evaluated_flows": 2018,
   "attack_flow_count": 2016,

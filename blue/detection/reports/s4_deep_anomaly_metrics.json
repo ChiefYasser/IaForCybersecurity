@@ -1,4 +1,7 @@
 {
+  "status": "STALE",
+  "stale_reason": "These Isolation Forest and Keras MLP metrics were produced before the B5 leakage fix in blue/data/preprocess.py, so they were measured on a test set that still contained 2030 rows also present in training. s3_baselines_metrics.json has been regenerated on the corrected split; this file has not, because retraining the MLP needs TensorFlow.",
+  "how_to_refresh": "pip install tensorflow && python blue/detection/train_deep_anomaly.py",
   "unsw_full": {
     "isolation_forest": {
       "accuracy": 0.4879435159531683,

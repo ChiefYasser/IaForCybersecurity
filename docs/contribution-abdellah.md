@@ -14,7 +14,8 @@ version of the SOAR, the dashboard and `defense.py` were written by Soufiane.
 | 2 | Adversarial evaluation and defense with ART | E5, E6, plus E3 and E4 | `blue/soar/adversarial_art.py` |
 | 3 | The four simulated SOAR action types | D4 | `blue/soar/playbooks.py` |
 | 4 | Learned RL policy wired into the dashboard | section 8 bonus | `dashboard/app.py` |
-| 5 | Test suite, 100 tests | quality | `tests/` |
+| 5 | Audit and repair of the Blue pipeline | B2, B4, B5, C1, C2, C3, R2 | `blue/data/preprocess.py`, `blue/detection/` |
+| 6 | Test suite, 127 tests | quality | `tests/` |
 
 Run everything:
 
@@ -220,9 +221,102 @@ the dashboard container read-only so the policy is visible inside Docker.
 
 ---
 
-## 5. Tests
+## 5. Audit and repair of the Blue pipeline
 
-100 tests, `pytest tests/ -q`, about 17 seconds.
+I went through modules B and C against the cahier and found six real defects. All are
+fixed; the measurements below come from the actual UNSW-NB15 files.
+
+### 5.1 The S5 unseen evaluation was measuring nothing (R2, C2, C3)
+
+`evaluate_unseen.py` defaulted `--attack-ips` to empty, and the fallback labelled every
+Suricata `alert` **and `anomaly`** event as a confirmed attack. Suricata `anomaly`
+events are protocol decoder notices. The trace came out labelled **2016 attack against
+2 normal** out of 2018 flows, and on that split:
+
+- Isolation Forest was reported as the best model in the project at **F1 0.9995**. It
+  is the trivial always-positive classifier: `tp=2016, fp=2, tn=0, fn=0`. Its own false
+  positive rate of 1.0000 sits in the same row of the table.
+- The three supervised models returned ROC-AUC of 0.0035, 0.0005 and **0.0000**, which
+  is below random and is the signature of inverted labels, not a result.
+
+Presenting that anomaly score as evidence of attack is precisely what C3 forbids.
+
+Fixes: the `alert`/`anomaly` fallback is gone; labels must come from `--attack-ips` or
+the new `--attack-windows` (scenario start/end from the scenario sheet); and
+`check_label_balance()` now refuses to write a report when either class falls below
+5 percent or 20 rows, naming the real counts in the error. The old report is marked
+`INVALID` rather than deleted, so the mistake stays visible.
+
+**R2 is still not satisfied**, and cannot be until there is a lab trace with known
+attack windows, which depends on the Red scenarios.
+
+### 5.2 Duplicate rows leaked between train and test (B5)
+
+`drop_duplicates()` ran on each file separately, so rows present in both survived.
+Measured: **2030 test rows also appear in training**. They are now dropped from the test
+side. Retraining without them moved the numbers very little (Suricata Random Forest F1
+0.791 to 0.793), so the leak was real but minor. Worth saying plainly rather than
+implying it rescued the results.
+
+### 5.3 Deduplication silently changed the evaluation distribution (B2, B3)
+
+```
+train 175341 -> 107740   (38.5% removed)
+test   82332 ->  53915   (32.0% internal + 2030 shared with train)
+test attack share: 55.1% -> 37.6%
+```
+
+Deduplicating is correct for B3, but it flips the test set from attack-majority to
+normal-majority, which means none of our metrics are comparable to published UNSW-NB15
+numbers. Nothing recorded this. `preprocess.py` now writes
+`blue/detection/reports/s2_data_quality.json` with the counts, the class balance at
+every stage, and the unseen-category list.
+
+### 5.4 Imputation was fitted on the wrong data (B4)
+
+Medians were computed on the test file itself, and on train plus validation before the
+split. B4 says transformations are fitted on training only. **Practical impact is zero**:
+UNSW-NB15 contains no missing values and no infinities, so the imputation never fired.
+Fixed anyway, because it is the first thing a reader auditing for leakage will look at.
+
+### 5.5 The threshold had no stated operating point (C1, C2)
+
+`find_best_threshold()` maximised F1, which on this class balance pushes hard towards
+recall. It now accepts `--max-fpr`. The default is unchanged so earlier numbers stay
+reproducible. Measured trade:
+
+| Model | Rule | F1 | Recall | Precision | FPR |
+|---|---|---|---|---|---|
+| suricata / logistic | F1-max (default) | 0.695 | 0.956 | 0.546 | **0.479** |
+| suricata / logistic | FPR budget 0.15 | 0.608 | 0.583 | 0.635 | **0.201** |
+| suricata / random forest | F1-max (default) | 0.793 | 0.952 | 0.680 | 0.270 |
+| suricata / random forest | FPR budget 0.15 | 0.793 | 0.952 | 0.680 | 0.270 |
+
+Two honest notes. The Random Forest rows are identical because **no threshold in the
+grid met a 15 percent validation budget**, so it warned and fell back to best F1: you
+cannot get this model under that budget by moving the threshold alone. And the budget is
+enforced on validation, so the test FPR lands above it (0.201 rather than 0.15), which
+is ordinary generalisation gap and is worth saying rather than hiding.
+
+### 5.6 The data dictionary the project linked to was the blank template (B2)
+
+`docs/getting-started.md` pointed S1 at `docs/data-dictionary.md`, which still had empty
+tables, while the real 100-line dictionary sat in `blue/data/data-dictionary.md`.
+Anyone following the link would conclude B2 was never done. The link now points at the
+real file and the stub explains the redirect.
+
+### 5.7 C1 was never answered
+
+*"Expliquer le cout des faux negatifs et des faux positifs dans le contexte etudie."*
+Nothing in the repo argued the cost. Written up in
+[cost-of-errors.md](cost-of-errors.md), using the same numbers as the RL reward table so
+the two are consistent instead of separately invented.
+
+---
+
+## 6. Tests
+
+127 tests, `pytest tests/ -q`, about 13 seconds.
 
 | File | Covers |
 |---|---|
@@ -230,6 +324,7 @@ the dashboard container read-only so the policy is visible inside Docker.
 | `tests/test_adversarial_art.py` | constraint construction, input repair, threshold tuning, metric arithmetic, and that every ART attack respects E3 |
 | `tests/test_playbooks.py` | prioritisation, all four D4 action types, the human-in-the-loop gate, and the D5 audit schema |
 | `tests/test_dashboard.py` | the dashboard imported against real log files with Streamlit stubbed, plus the RL state mapping |
+| `tests/test_data_quality.py` | cross-partition duplicate removal, training-only imputation, the ground-truth labelling rules and the degenerate-label guard |
 
 Two tests are worth pointing at specifically. One asserts that every reachable live
 alert maps onto a state the agent knows, so nothing falls through the advisory panel.
@@ -260,6 +355,12 @@ the prioritisation rule is duplicated in both files and would otherwise drift ap
   directly comparable with the S3 and S4 metrics, and the report says so. Running
   `blue/data/preprocess.py` first makes the script use the real processed dataset
   instead, automatically.
+- **The S4 metrics are stale.** `s3_baselines_metrics.json` was regenerated on the
+  corrected, leak-free split, but `s4_deep_anomaly_metrics.json` (Isolation Forest and
+  the Keras MLP) still reflects the old split, because retraining the MLP needs
+  TensorFlow, which I did not have installed. The file is marked `STALE` with the
+  command to refresh it. Someone should rerun `train_deep_anomaly.py` before the report
+  is written.
 - **E1 to E4 belong to the Red Team** and are still not done, so the defense has never
   been tested against a human adversary, only against ART. R3 asks for a documented
   improvement loop, Red attacks, Blue measures and fixes, Red retries. That loop cannot

@@ -1,0 +1,83 @@
+{
+  "raw": {
+    "train_rows": 175341,
+    "test_rows": 82332,
+    "train_balance": {
+      "normal": 56000,
+      "attack": 119341,
+      "attack_share": 0.6806
+    },
+    "test_balance": {
+      "normal": 37000,
+      "attack": 45332,
+      "attack_share": 0.5506
+    }
+  },
+  "deduplicated": {
+    "train_rows": 107740,
+    "test_rows": 53915,
+    "train_duplicates_removed": 67601,
+    "test_duplicates_removed": 26387,
+    "test_rows_also_present_in_train_removed": 2030,
+    "train_balance": {
+      "normal": 51890,
+      "attack": 55850,
+      "attack_share": 0.5184
+    },
+    "test_balance": {
+      "normal": 33666,
+      "attack": 20249,
+      "attack_share": 0.3756
+    },
+    "note": "Deduplication removes roughly a third of each file and moves the test set from attack-majority to normal-majority. Metrics below are therefore not directly comparable with published UNSW-NB15 results."
+  },
+  "split": {
+    "train_rows": 91579,
+    "val_rows": 16161,
+    "test_rows": 53915,
+    "train_balance": {
+      "normal": 44106,
+      "attack": 47473,
+      "attack_share": 0.5184
+    },
+    "val_balance": {
+      "normal": 7784,
+      "attack": 8377,
+      "attack_share": 0.5183
+    },
+    "test_balance": {
+      "normal": 33666,
+      "attack": 20249,
+      "attack_share": 0.3756
+    },
+    "imputation": {
+      "source": "training split medians only (B4)",
+      "missing_values_filled": {
+        "train": 0,
+        "val": 0,
+        "test": 0
+      }
+    },
+    "class_imbalance_strategy": "handled at model level with class_weight in train_baselines.py and train_deep_anomaly.py, plus a decision threshold tuned on validation"
+  },
+  "features": {
+    "unsw_full": {
+      "count": 193,
+      "unseen_test_categories": {
+        "state": [
+          "ACC",
+          "CLO"
+        ]
+      }
+    },
+    "unsw_suricata": {
+      "count": 164,
+      "unseen_test_categories": {
+        "state": [
+          "ACC",
+          "CLO"
+        ]
+      }
+    }
+  }
+}

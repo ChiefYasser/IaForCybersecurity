@@ -3,6 +3,7 @@ import datetime as dt
 import json
 import os
 import time
+import re
 from collections import Counter
 import joblib
 import numpy as np
@@ -70,15 +71,98 @@ def _first_number(candidates: list, default: float) -> float:
     return default
 
 
-def infer_ground_truth(record: dict, attack_ips: set[str]) -> int:
+def parse_eve_timestamp(value: str) -> dt.datetime | None:
+    """Parse a Suricata eve.json timestamp such as 2026-11-29T10:00:00.000000+0000."""
+    text = str(value).strip()
+    if not text:
+        return None
+    # fromisoformat wants +00:00, Suricata writes +0000.
+    match = re.match(r"^(.*)([+-]\d{2})(\d{2})$", text)
+    if match:
+        text = f"{match.group(1)}{match.group(2)}:{match.group(3)}"
+    try:
+        return dt.datetime.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def parse_attack_windows(spec: str) -> list[tuple[dt.datetime, dt.datetime]]:
+    """Parse "start/end,start/end" into datetime ranges used to label attack traffic."""
+    windows = []
+    for chunk in spec.split(","):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        if "/" not in chunk:
+            raise ValueError(f"Attack window '{chunk}' must look like START/END.")
+        start_text, end_text = chunk.split("/", 1)
+        start, end = parse_eve_timestamp(start_text), parse_eve_timestamp(end_text)
+        if start is None or end is None:
+            raise ValueError(f"Could not parse attack window '{chunk}'.")
+        if end < start:
+            raise ValueError(f"Attack window '{chunk}' ends before it starts.")
+        windows.append((start, end))
+    return windows
+
+
+def infer_ground_truth(
+    record: dict,
+    attack_ips: set[str],
+    attack_windows: list[tuple[dt.datetime, dt.datetime]] | None = None,
+) -> int | None:
+    """Label one unseen flow.
+
+    Ground truth has to come from something the Red Team recorded: the attacker source
+    IP, or the start and end of an approved scenario. An earlier version fell back to
+    treating every Suricata "alert" or "anomaly" event as a confirmed attack. Suricata
+    anomaly events are protocol decoder notices, not attacks, so that fallback labelled
+    2016 of 2018 lab flows as attacks and made every S5 metric meaningless. It is gone
+    on purpose: with no labelling source the caller is told to supply one.
+    """
     if "label" in record and record["label"] in (0, 1, True, False):
         return int(record["label"])
-    src_ip = str(record.get("src_ip", "")).strip()
+
     if attack_ips:
+        src_ip = str(record.get("src_ip", "")).strip()
         return 1 if (src_ip and src_ip in attack_ips) else 0
-    if record.get("event_type") in {"alert", "anomaly"}:
-        return 1
-    return 0
+
+    if attack_windows:
+        stamp = parse_eve_timestamp(record.get("timestamp", ""))
+        if stamp is None:
+            return 0
+        for start, end in attack_windows:
+            if start <= stamp <= end:
+                return 1
+        return 0
+
+    # No labelling source. Return None so callers that do not need a label, such as
+    # predict_alerts.py, keep working; load_eve_flows turns this into a clear error.
+    return None
+
+
+def check_label_balance(y_true: np.ndarray, min_share: float = 0.05, min_rows: int = 20) -> None:
+    """Refuse to report metrics on a degenerate label distribution.
+
+    This is the guard that would have caught the original S5 run, where the trace was
+    labelled 2016 attack against 2 normal and Isolation Forest scored F1 0.9995 purely
+    by predicting "attack" for every single row.
+    """
+    total = int(len(y_true))
+    attacks = int(np.sum(y_true == 1))
+    normals = total - attacks
+    if total == 0:
+        raise ValueError("No flows to evaluate.")
+
+    smaller = min(attacks, normals)
+    share = smaller / total
+    if smaller < min_rows or share < min_share:
+        raise ValueError(
+            f"Degenerate ground truth: {attacks} attack / {normals} normal out of {total} "
+            f"flows (minority share {share:.2%}). Precision, recall, F1 and ROC-AUC are "
+            f"not meaningful on this split, and a classifier that always answers with the "
+            f"majority class would look near perfect. Fix the labelling before reporting: "
+            f"check --attack-ips / --attack-windows against the scenario sheet."
+        )
 
 
 def inspect_eve_summary(eve_path: str) -> dict:
@@ -109,7 +193,7 @@ def inspect_eve_summary(eve_path: str) -> dict:
     }
 
 
-def extract_flow_row(rec: dict, attack_ips: set[str]) -> dict:
+def extract_flow_row(rec: dict, attack_ips: set[str], attack_windows=None) -> dict:
     flow = rec.get("flow") if isinstance(rec.get("flow"), dict) else {}
     netflow = rec.get("netflow") if isinstance(rec.get("netflow"), dict) else {}
     tcp = rec.get("tcp") if isinstance(rec.get("tcp"), dict) else {}
@@ -238,11 +322,11 @@ def extract_flow_row(rec: dict, attack_ips: set[str]) -> dict:
         "proto": proto,
         "service": service,
         "state": state,
-        "_y_true": infer_ground_truth(rec, attack_ips),
+        "_y_true": infer_ground_truth(rec, attack_ips, attack_windows),
     }
 
 
-def load_eve_flows(eve_path: str, attack_ips: set[str]) -> tuple[pd.DataFrame, np.ndarray]:
+def load_eve_flows(eve_path: str, attack_ips: set[str], attack_windows=None) -> tuple[pd.DataFrame, np.ndarray]:
     if not os.path.exists(eve_path):
         raise FileNotFoundError(
             f"Suricata log not found at '{eve_path}'. Pass --eve-path <path/to/eve.json>."
@@ -260,7 +344,7 @@ def load_eve_flows(eve_path: str, attack_ips: set[str]) -> tuple[pd.DataFrame, n
                 continue
 
             if rec.get("event_type") in SUPPORTED_EVENT_TYPES:
-                rows.append(extract_flow_row(rec, attack_ips))
+                rows.append(extract_flow_row(rec, attack_ips, attack_windows))
 
     if not rows:
         diag = inspect_eve_summary(eve_path)
@@ -271,7 +355,15 @@ def load_eve_flows(eve_path: str, attack_ips: set[str]) -> tuple[pd.DataFrame, n
         )
 
     df = pd.DataFrame(rows)
-    y_true = df.pop("_y_true").to_numpy(dtype=np.int64)
+    labels = df.pop("_y_true")
+    if labels.isna().any():
+        raise ValueError(
+            "No ground-truth source for the unseen trace. Pass --attack-ips with the "
+            "attacker container address, or --attack-windows with the start and end of "
+            "each approved scenario from the scenario sheet. Suricata alert and anomaly "
+            "events are decoder notices, not attack labels."
+        )
+    y_true = labels.to_numpy(dtype=np.int64)
 
     for col in SURICATA_NUM_COLS:
         df[col] = (
@@ -414,6 +506,20 @@ def main():
         help="Comma-separated attacker source IPs used to label positive ground-truth flows.",
     )
     parser.add_argument(
+        "--attack-windows",
+        default="",
+        help=(
+            "Comma-separated scenario windows START/END in ISO time, used to label attack "
+            "flows when the attacker address is not fixed. Example: "
+            "2026-11-29T10:00:00+0000/2026-11-29T10:12:00+0000"
+        ),
+    )
+    parser.add_argument(
+        "--allow-degenerate-labels",
+        action="store_true",
+        help="Report metrics even when one class is nearly empty. Only for debugging.",
+    )
+    parser.add_argument(
         "--inspect-only",
         action="store_true",
         help="Print event_type counts and sample keys in eve.json without running model inference.",
@@ -426,14 +532,19 @@ def main():
         return
 
     attack_ips = {ip.strip() for ip in args.attack_ips.split(",") if ip.strip()}
+    attack_windows = parse_attack_windows(args.attack_windows)
 
     prep_path = os.path.join(ARTIFACTS_DIR, "unsw_suricata_preprocessor.joblib")
     if not os.path.exists(prep_path):
         raise FileNotFoundError(f"Missing {prep_path}. Run blue/data/preprocess.py first.")
 
     prep_bundle = joblib.load(prep_path)
-    df_flows, y_true = load_eve_flows(args.eve_path, attack_ips)
+    df_flows, y_true = load_eve_flows(args.eve_path, attack_ips, attack_windows)
     X_unseen = transform_for_model(df_flows, prep_bundle)
+
+    # Refuse to produce a report on a degenerate split (see check_label_balance).
+    if not args.allow_degenerate_labels:
+        check_label_balance(y_true)
 
     comparison = evaluate_models(X_unseen, y_true)
 
@@ -443,6 +554,9 @@ def main():
 
     payload = {
         "eve_path": args.eve_path,
+        "ground_truth_source": (
+            "attack_ips" if attack_ips else "attack_windows" if attack_windows else "trace labels"
+        ),
         "evaluated_flows": int(len(df_flows)),
         "attack_flow_count": int(np.sum(y_true == 1)),
         "normal_flow_count": int(np.sum(y_true == 0)),

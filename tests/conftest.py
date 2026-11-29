@@ -132,3 +132,20 @@ def fake_streamlit(monkeypatch):
 
     monkeypatch.setitem(sys.modules, "streamlit", stub)
     return stub
+
+
+def _stub_tensorflow() -> None:
+    """Let modules that import Keras be tested without installing TensorFlow.
+
+    blue/detection/evaluate_unseen.py imports keras at module level but only uses it to
+    load a saved MLP. The pure functions under test here never touch it, so a stub keeps
+    the suite fast instead of pulling in a 500 MB dependency.
+    """
+    if "tensorflow" in sys.modules:
+        return
+    tensorflow = MagicMock()
+    sys.modules["tensorflow"] = tensorflow
+    sys.modules["tensorflow.keras"] = tensorflow.keras
+
+
+_stub_tensorflow()
