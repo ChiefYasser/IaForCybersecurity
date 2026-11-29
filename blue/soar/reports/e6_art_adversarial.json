@@ -1,0 +1,302 @@
+{
+  "requirements": [
+    "E5 (defense)",
+    "E6 (ART)",
+    "E3 (domain constraints)",
+    "E4 (before/after metrics)"
+  ],
+  "library": "adversarial-robustness-toolbox",
+  "data_source": "blue\\detection\\handover_d7\\test_set\\unsw_suricata_test_set.npz (split 50/20/30 for train/calibration/eval)",
+  "threat_model": "targeted evasion towards the benign class, applied to attack rows only",
+  "baseline_model": "LogisticRegression (ART exposes gradients, so FGSM and PGD are true white-box attacks)",
+  "headline_attack": {
+    "name": "pgd",
+    "eps": 0.5,
+    "rows": 4000
+  },
+  "thresholds": {
+    "baseline": 0.38000000000000006,
+    "defended": 0.35000000000000003
+  },
+  "domain_constraints": {
+    "perturbable_features": [
+      "dur",
+      "spkts",
+      "dpkts",
+      "sbytes",
+      "dbytes",
+      "rate",
+      "sload",
+      "dload",
+      "smean",
+      "dmean"
+    ],
+    "frozen_feature_count": 154,
+    "onehot_groups": {
+      "proto": 132,
+      "service": 13,
+      "state": 9
+    },
+    "verification_on_headline_attack": {
+      "categorical_values_modified": 0,
+      "values_below_training_min": 0,
+      "values_above_training_max": 0,
+      "constraints_respected": true,
+      "mean_absolute_perturbation": 0.018155835568904877,
+      "max_absolute_perturbation": 0.5000002384185791
+    }
+  },
+  "defense": {
+    "mechanism": "ART adversarial training (augmented with generated examples) + input validation and repair",
+    "input_repair_on_adversarial_eval": {
+      "values_clipped": 279,
+      "rows_with_onehot_repaired": 1
+    },
+    "adversarial_training_rows": 6000
+  },
+  "results": {
+    "before": {
+      "clean": {
+        "precision": 0.5769120868654157,
+        "recall": 0.9287028518859246,
+        "fnr": 0.07129714811407539,
+        "f1": 0.7117090652723107,
+        "fpr": 0.43285909179497173,
+        "tp": 6057,
+        "fp": 4442,
+        "tn": 5820,
+        "fn": 465
+      },
+      "adversarial": {
+        "precision": 1.0,
+        "recall": 0.0035,
+        "fnr": 0.9965,
+        "f1": 0.006975585450921774,
+        "fpr": 0.0,
+        "tp": 14,
+        "fp": 0,
+        "tn": 0,
+        "fn": 3986
+      }
+    },
+    "after": {
+      "clean": {
+        "precision": 0.5485192773328367,
+        "recall": 0.9030972094449555,
+        "fnr": 0.09690279055504447,
+        "f1": 0.6825028968713789,
+        "fpr": 0.4724225297213019,
+        "tp": 5890,
+        "fp": 4848,
+        "tn": 5414,
+        "fn": 632
+      },
+      "adversarial": {
+        "precision": 1.0,
+        "recall": 0.99275,
+        "fnr": 0.007249999999999979,
+        "f1": 0.9963618115669302,
+        "fpr": 0.0,
+        "tp": 3971,
+        "fp": 0,
+        "tn": 0,
+        "fn": 29
+      }
+    }
+  },
+  "generalisation_to_unseen_attack": {
+    "trained_on": "pgd",
+    "evaluated_on": "fgsm",
+    "eps": 0.5,
+    "before_defense": {
+      "precision": 1.0,
+      "recall": 0.0035,
+      "fnr": 0.9965,
+      "f1": 0.006975585450921774,
+      "fpr": 0.0,
+      "tp": 14,
+      "fp": 0,
+      "tn": 0,
+      "fn": 3986
+    },
+    "after_defense": {
+      "precision": 1.0,
+      "recall": 0.99275,
+      "fnr": 0.007249999999999979,
+      "f1": 0.9963618115669302,
+      "fpr": 0.0,
+      "tp": 3971,
+      "fp": 0,
+      "tn": 0,
+      "fn": 29
+    }
+  },
+  "eps_sweep": [
+    {
+      "eps": 0.05,
+      "before_defense": {
+        "precision": 1.0,
+        "recall": 0.40275,
+        "fnr": 0.5972500000000001,
+        "f1": 0.5742291926572803,
+        "fpr": 0.0,
+        "tp": 1611,
+        "fp": 0,
+        "tn": 0,
+        "fn": 2389
+      },
+      "after_defense": {
+        "precision": 1.0,
+        "recall": 0.9745,
+        "fnr": 0.025499999999999967,
+        "f1": 0.9870853380602684,
+        "fpr": 0.0,
+        "tp": 3898,
+        "fp": 0,
+        "tn": 0,
+        "fn": 102
+      }
+    },
+    {
+      "eps": 0.1,
+      "before_defense": {
+        "precision": 1.0,
+        "recall": 0.301,
+        "fnr": 0.6990000000000001,
+        "f1": 0.46272098385857036,
+        "fpr": 0.0,
+        "tp": 1204,
+        "fp": 0,
+        "tn": 0,
+        "fn": 2796
+      },
+      "after_defense": {
+        "precision": 1.0,
+        "recall": 0.97975,
+        "fnr": 0.02024999999999999,
+        "f1": 0.9897714357873469,
+        "fpr": 0.0,
+        "tp": 3919,
+        "fp": 0,
+        "tn": 0,
+        "fn": 81
+      }
+    },
+    {
+      "eps": 0.25,
+      "before_defense": {
+        "precision": 1.0,
+        "recall": 0.25675,
+        "fnr": 0.74325,
+        "f1": 0.40859359458921823,
+        "fpr": 0.0,
+        "tp": 1027,
+        "fp": 0,
+        "tn": 0,
+        "fn": 2973
+      },
+      "after_defense": {
+        "precision": 1.0,
+        "recall": 0.9895,
+        "fnr": 0.010499999999999954,
+        "f1": 0.9947222920331742,
+        "fpr": 0.0,
+        "tp": 3958,
+        "fp": 0,
+        "tn": 0,
+        "fn": 42
+      }
+    },
+    {
+      "eps": 0.5,
+      "before_defense": {
+        "precision": 1.0,
+        "recall": 0.0035,
+        "fnr": 0.9965,
+        "f1": 0.006975585450921774,
+        "fpr": 0.0,
+        "tp": 14,
+        "fp": 0,
+        "tn": 0,
+        "fn": 3986
+      },
+      "after_defense": {
+        "precision": 1.0,
+        "recall": 0.99275,
+        "fnr": 0.007249999999999979,
+        "f1": 0.9963618115669302,
+        "fpr": 0.0,
+        "tp": 3971,
+        "fp": 0,
+        "tn": 0,
+        "fn": 29
+      }
+    },
+    {
+      "eps": 1.0,
+      "before_defense": {
+        "precision": 1.0,
+        "recall": 0.00125,
+        "fnr": 0.99875,
+        "f1": 0.0024968789013732834,
+        "fpr": 0.0,
+        "tp": 5,
+        "fp": 0,
+        "tn": 0,
+        "fn": 3995
+      },
+      "after_defense": {
+        "precision": 1.0,
+        "recall": 0.994,
+        "fnr": 0.006000000000000005,
+        "f1": 0.9969909729187563,
+        "fpr": 0.0,
+        "tp": 3976,
+        "fp": 0,
+        "tn": 0,
+        "fn": 24
+      }
+    }
+  ],
+  "black_box": {
+    "attack": "HopSkipJump (decision-based, black box)",
+    "rows": 40,
+    "max_iter": 4,
+    "max_eval": 200,
+    "seconds": 93.2,
+    "clean": {
+      "precision": 1.0,
+      "recall": 0.925,
+      "fnr": 0.07499999999999996,
+      "f1": 0.961038961038961,
+      "fpr": 0.0,
+      "tp": 37,
+      "fp": 0,
+      "tn": 0,
+      "fn": 3
+    },
+    "adversarial": {
+      "precision": 1.0,
+      "recall": 0.075,
+      "fnr": 0.925,
+      "f1": 0.13953488372093023,
+      "fpr": 0.0,
+      "tp": 3,
+      "fp": 0,
+      "tn": 0,
+      "fn": 37
+    },
+    "constraint_check": {
+      "categorical_values_modified": 0,
+      "values_below_training_min": 0,
+      "values_above_training_max": 0,
+      "constraints_respected": true,
+      "mean_absolute_perturbation": 0.030695632100105286,
+      "max_absolute_perturbation": 31.610862731933594
+    }
+  },
+  "figures": [
+    "blue/soar/reports/figures/e6_art_eps_sweep.png",
+    "blue/soar/reports/figures/e6_art_before_after.png"
+  ]
+}

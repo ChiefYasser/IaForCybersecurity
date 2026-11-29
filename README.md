@@ -51,9 +51,11 @@ Then open http://127.0.0.1:8501. Full instructions: [Getting started](docs/getti
 |---|---|---|---|
 | ☐ | B1 | Suricata sensor and log collection | D2 to D3 |
 | ☐ | B2 | Alert priority + 2 playbooks (D1-D5) | D4 to D6 |
-| ☐ | B3 | Q-learning mini-experiment | D7 |
+| ☑ | B3 | Q-learning mini-experiment | D7 |
 | ☐ | B4 | Streamlit dashboard and audit log | D8 to D9 |
 | ☐ | B5 | Adversarial defense (E5, E6) | D10 to D11 |
+
+Write-up of this column: [contribution-abdellah.md](docs/contribution-abdellah.md).
 
 ### Whole team
 

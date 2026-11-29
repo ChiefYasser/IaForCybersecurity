@@ -15,3 +15,6 @@ blue/detection/handover_d7/
 *.zip
 blue/detection/artifacts/
 blue/detection/handover_d7/models/
+
+# Test runner cache
+.pytest_cache/

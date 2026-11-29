@@ -1,23 +1,34 @@
 import datetime as dt
 import json
+import os
 from collections import deque
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-EVE_LOG = Path("/logs/eve.json")
-AI_ALERTS_LOG = Path("/logs/ai_alerts.jsonl")
+# The defaults are the paths inside the container. The environment overrides let the
+# same app run straight from a clone for local checks and screenshots.
+EVE_LOG = Path(os.environ.get("AICYBER_EVE_LOG", "/logs/eve.json"))
+AI_ALERTS_LOG = Path(os.environ.get("AICYBER_AI_ALERTS_LOG", "/logs/ai_alerts.jsonl"))
+
+# Learned Q-learning policy produced by blue/soar/rl_triage.py. Optional: when it is
+# absent the dashboard simply hides the reinforcement learning panel.
+RL_POLICY_CANDIDATES = [
+    Path(os.environ.get("AICYBER_RL_POLICY", "/soar_reports/b3_rl_policy.json")),
+    Path("/logs/b3_rl_policy.json"),
+    Path("blue/soar/reports/b3_rl_policy.json"),
+]
 
 AUDIT_READ_CANDIDATES = [
-    Path("/logs/soar_audit.jsonl"),
+    Path(os.environ.get("AICYBER_AUDIT_LOG", "/logs/soar_audit.jsonl")),
     Path("/logs/audit_log.jsonl"),
     Path("/audit/soar_audit.jsonl"),
     Path("/tmp/soar_audit.jsonl"),
 ]
 
 AUDIT_WRITE_CANDIDATES = [
-    Path("/logs/soar_audit.jsonl"),
+    Path(os.environ.get("AICYBER_AUDIT_LOG", "/logs/soar_audit.jsonl")),
     Path("/audit/soar_audit.jsonl"),
     Path("/tmp/soar_audit.jsonl"),
 ]
@@ -145,6 +156,78 @@ def prioritize_alert(rec: dict) -> dict:
         "is_attack": is_attack,
         "justification": justification,
     }
+
+
+def load_rl_policy() -> tuple[dict | None, Path | None]:
+    """Load the Q-learning policy produced by blue/soar/rl_triage.py, if it exists.
+
+    This is the section 8 bonus, "agent RL integre au simulateur de decision". The
+    agent only ever advises: the human decision is still what gets written to the
+    audit log.
+    """
+    for candidate in RL_POLICY_CANDIDATES:
+        try:
+            if candidate.exists():
+                return json.loads(candidate.read_text(encoding="utf-8")), candidate
+        except (OSError, json.JSONDecodeError):
+            continue
+    return None, None
+
+
+def rl_cost_level(audit_rows: list[dict]) -> str:
+    """Map the current review backlog onto the "cout" dimension of the RL state.
+
+    Deferred alerts are the ones still waiting on an analyst, so they stand in for
+    how expensive it is to spend analyst time on the next alert.
+    """
+    deferred = sum(1 for r in audit_rows if str(r.get("human_decision", "")).strip().lower() == "deferred")
+    if deferred <= 2:
+        return "cheap"
+    if deferred <= 6:
+        return "moderate"
+    return "expensive"
+
+
+def alert_to_rl_state(rec: dict, audit_rows: list[dict]) -> dict:
+    """Project a live alert onto the discrete state the Q-learning agent was trained on."""
+    det = rec.get("detection") if isinstance(rec.get("detection"), dict) else {}
+    sev = str(det.get("severity", "low")).strip().lower()
+    if sev == "critical":
+        severity = "critical"
+    elif sev in {"high", "medium"}:
+        severity = "high"
+    else:
+        severity = "low"
+
+    probs = _model_probs(rec.get("detection") or {})
+    max_sup = max(probs["logreg"], probs["rf"], probs["mlp"])
+    if max_sup >= 0.85:
+        confidence = "high"
+    elif max_sup >= 0.50:
+        confidence = "medium"
+    else:
+        confidence = "low"
+
+    return {
+        "severity": severity,
+        "confidence": confidence,
+        "cost": rl_cost_level(audit_rows),
+        "max_supervised_prob": max_sup,
+    }
+
+
+def rl_recommendation(policy: dict | None, state: dict) -> dict | None:
+    """Look the state up in the learned policy table."""
+    if not policy:
+        return None
+    for row in policy.get("policy", []):
+        if (
+            row.get("severity") == state["severity"]
+            and row.get("confidence") == state["confidence"]
+            and row.get("cost") == state["cost"]
+        ):
+            return row
+    return None
 
 
 def _learned_stats(matches: list[dict]) -> dict | None:
@@ -318,6 +401,7 @@ actionable_rows = [r for r in ai_rows if is_attack_or_suspicious(r)]
 
 audit_read_path = resolve_audit_read_path()
 audit_rows = load_jsonl(audit_read_path) if audit_read_path else []
+rl_policy, rl_policy_path = load_rl_policy()
 audit_df = pd.json_normalize(audit_rows) if audit_rows else pd.DataFrame()
 
 m1, m2, m3, m4 = st.columns(4)
@@ -394,6 +478,25 @@ if actionable_rows:
             f"{prio_preview['justification']}"
         )
 
+        rl_state = alert_to_rl_state(selected_rec, audit_rows)
+        rl_row = rl_recommendation(rl_policy, rl_state)
+        if rl_row is not None:
+            q_values = rl_row.get("q_values", {})
+            q_summary = ", ".join(f"{name}={value:+.2f}" for name, value in q_values.items())
+            agrees = "agrees with" if rl_row["action"] == rl_row.get("rule_action") else "differs from"
+            st.info(
+                f"**Q-learning agent (advisory):** `{rl_row['action'].upper()}` for state "
+                f"`{rl_state['severity']}/{rl_state['confidence']}/{rl_state['cost']}` "
+                f"(gravite/confiance/cout). It {agrees} the P1/P2/P3 reference rule, which says "
+                f"`{str(rl_row.get('rule_action', 'n/a')).upper()}`. Q-values: {q_summary}."
+            )
+            st.caption(
+                "The agent only advises. The decision written to the audit log is the human one. "
+                "Learned by blue/soar/rl_triage.py, cahier section 7.6."
+            )
+        elif rl_policy is None:
+            st.caption("Q-learning policy not found. Run `python blue/soar/rl_triage.py` to enable the RL panel.")
+
         if suggestion["allow_quick_approve"]:
             b1, b2, b3, b4 = st.columns(4)
             if b1.button(f"Accept Suggestion ({suggestion['suggested_action'].title()})", type="primary"):
@@ -459,3 +562,24 @@ else:
         if c in audit_df.columns
     ]
     st.dataframe(audit_df[audit_cols or audit_df.columns].iloc[::-1], use_container_width=True, hide_index=True)
+st.subheader("Q-learning triage policy (cahier 7.6, advisory only)")
+if rl_policy is None:
+    st.info("No learned policy found. Run `python blue/soar/rl_triage.py` to generate it.")
+else:
+    policy_rows = rl_policy.get("policy", [])
+    policy_df = pd.DataFrame(policy_rows)
+    if not policy_df.empty:
+        policy_df["agrees_with_rule"] = policy_df["action"] == policy_df["rule_action"]
+        disagreements = int((~policy_df["agrees_with_rule"]).sum())
+        c1, c2, c3 = st.columns(3)
+        c1.metric("States in the policy", len(policy_df))
+        c2.metric("States where the agent differs", disagreements)
+        c3.metric("Actions", len(rl_policy.get("actions", [])))
+        st.caption(f"Reading from: `{rl_policy_path}`")
+        show_only_diff = st.checkbox("Show only states where the agent differs from the rule", value=False)
+        view = policy_df[~policy_df["agrees_with_rule"]] if show_only_diff else policy_df
+        st.dataframe(
+            view[["severity", "confidence", "cost", "action", "rule_action", "agrees_with_rule"]],
+            use_container_width=True,
+            hide_index=True,
+        )

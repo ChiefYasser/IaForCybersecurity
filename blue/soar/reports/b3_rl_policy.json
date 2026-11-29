@@ -1,0 +1,404 @@
+{
+  "actions": [
+    "ignore",
+    "analyze",
+    "escalate"
+  ],
+  "state_dimensions": {
+    "severity": [
+      "low",
+      "high",
+      "critical"
+    ],
+    "confidence": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "cost": [
+      "cheap",
+      "moderate",
+      "expensive"
+    ]
+  },
+  "policy": [
+    {
+      "state": 0,
+      "severity": "low",
+      "confidence": "low",
+      "cost": "cheap",
+      "action": "ignore",
+      "rule_action": "ignore",
+      "q_values": {
+        "ignore": 7.837,
+        "analyze": 5.368,
+        "escalate": 0.537
+      },
+      "training_visits": 42565
+    },
+    {
+      "state": 1,
+      "severity": "low",
+      "confidence": "low",
+      "cost": "moderate",
+      "action": "ignore",
+      "rule_action": "ignore",
+      "q_values": {
+        "ignore": 7.872,
+        "analyze": 5.386,
+        "escalate": 0.272
+      },
+      "training_visits": 7567
+    },
+    {
+      "state": 2,
+      "severity": "low",
+      "confidence": "low",
+      "cost": "expensive",
+      "action": "ignore",
+      "rule_action": "ignore",
+      "q_values": {
+        "ignore": 7.356,
+        "analyze": 4.033,
+        "escalate": 6.538
+      },
+      "training_visits": 377
+    },
+    {
+      "state": 3,
+      "severity": "low",
+      "confidence": "medium",
+      "cost": "cheap",
+      "action": "analyze",
+      "rule_action": "ignore",
+      "q_values": {
+        "ignore": 3.616,
+        "analyze": 5.122,
+        "escalate": 3.195
+      },
+      "training_visits": 32756
+    },
+    {
+      "state": 4,
+      "severity": "low",
+      "confidence": "medium",
+      "cost": "moderate",
+      "action": "ignore",
+      "rule_action": "ignore",
+      "q_values": {
+        "ignore": 6.023,
+        "analyze": 4.569,
+        "escalate": 2.195
+      },
+      "training_visits": 6017
+    },
+    {
+      "state": 5,
+      "severity": "low",
+      "confidence": "medium",
+      "cost": "expensive",
+      "action": "escalate",
+      "rule_action": "ignore",
+      "q_values": {
+        "ignore": 6.056,
+        "analyze": 3.827,
+        "escalate": 7.107
+      },
+      "training_visits": 315
+    },
+    {
+      "state": 6,
+      "severity": "low",
+      "confidence": "high",
+      "cost": "cheap",
+      "action": "analyze",
+      "rule_action": "ignore",
+      "q_values": {
+        "ignore": 3.072,
+        "analyze": 6.098,
+        "escalate": 1.775
+      },
+      "training_visits": 19004
+    },
+    {
+      "state": 7,
+      "severity": "low",
+      "confidence": "high",
+      "cost": "moderate",
+      "action": "analyze",
+      "rule_action": "ignore",
+      "q_values": {
+        "ignore": 4.558,
+        "analyze": 5.862,
+        "escalate": 3.665
+      },
+      "training_visits": 3360
+    },
+    {
+      "state": 8,
+      "severity": "low",
+      "confidence": "high",
+      "cost": "expensive",
+      "action": "ignore",
+      "rule_action": "ignore",
+      "q_values": {
+        "ignore": 5.51,
+        "analyze": 4.389,
+        "escalate": 4.046
+      },
+      "training_visits": 174
+    },
+    {
+      "state": 9,
+      "severity": "high",
+      "confidence": "low",
+      "cost": "cheap",
+      "action": "analyze",
+      "rule_action": "analyze",
+      "q_values": {
+        "ignore": 4.174,
+        "analyze": 8.134,
+        "escalate": 4.789
+      },
+      "training_visits": 13377
+    },
+    {
+      "state": 10,
+      "severity": "high",
+      "confidence": "low",
+      "cost": "moderate",
+      "action": "analyze",
+      "rule_action": "analyze",
+      "q_values": {
+        "ignore": 5.178,
+        "analyze": 6.729,
+        "escalate": 5.607
+      },
+      "training_visits": 2463
+    },
+    {
+      "state": 11,
+      "severity": "high",
+      "confidence": "low",
+      "cost": "expensive",
+      "action": "ignore",
+      "rule_action": "analyze",
+      "q_values": {
+        "ignore": 6.189,
+        "analyze": 2.893,
+        "escalate": 2.854
+      },
+      "training_visits": 127
+    },
+    {
+      "state": 12,
+      "severity": "high",
+      "confidence": "medium",
+      "cost": "cheap",
+      "action": "escalate",
+      "rule_action": "analyze",
+      "q_values": {
+        "ignore": 5.241,
+        "analyze": 6.383,
+        "escalate": 7.698
+      },
+      "training_visits": 10330
+    },
+    {
+      "state": 13,
+      "severity": "high",
+      "confidence": "medium",
+      "cost": "moderate",
+      "action": "analyze",
+      "rule_action": "analyze",
+      "q_values": {
+        "ignore": 4.055,
+        "analyze": 7.761,
+        "escalate": 5.987
+      },
+      "training_visits": 1821
+    },
+    {
+      "state": 14,
+      "severity": "high",
+      "confidence": "medium",
+      "cost": "expensive",
+      "action": "analyze",
+      "rule_action": "analyze",
+      "q_values": {
+        "ignore": 2.936,
+        "analyze": 4.369,
+        "escalate": 2.047
+      },
+      "training_visits": 103
+    },
+    {
+      "state": 15,
+      "severity": "high",
+      "confidence": "high",
+      "cost": "cheap",
+      "action": "escalate",
+      "rule_action": "analyze",
+      "q_values": {
+        "ignore": 1.742,
+        "analyze": 8.356,
+        "escalate": 13.667
+      },
+      "training_visits": 5886
+    },
+    {
+      "state": 16,
+      "severity": "high",
+      "confidence": "high",
+      "cost": "moderate",
+      "action": "escalate",
+      "rule_action": "analyze",
+      "q_values": {
+        "ignore": 0.089,
+        "analyze": 8.45,
+        "escalate": 15.303
+      },
+      "training_visits": 1071
+    },
+    {
+      "state": 17,
+      "severity": "high",
+      "confidence": "high",
+      "cost": "expensive",
+      "action": "analyze",
+      "rule_action": "analyze",
+      "q_values": {
+        "ignore": -0.092,
+        "analyze": 8.102,
+        "escalate": -1.357
+      },
+      "training_visits": 62
+    },
+    {
+      "state": 18,
+      "severity": "critical",
+      "confidence": "low",
+      "cost": "cheap",
+      "action": "analyze",
+      "rule_action": "escalate",
+      "q_values": {
+        "ignore": 0.64,
+        "analyze": 8.284,
+        "escalate": 5.35
+      },
+      "training_visits": 4718
+    },
+    {
+      "state": 19,
+      "severity": "critical",
+      "confidence": "low",
+      "cost": "moderate",
+      "action": "analyze",
+      "rule_action": "escalate",
+      "q_values": {
+        "ignore": 2.741,
+        "analyze": 7.714,
+        "escalate": 5.268
+      },
+      "training_visits": 856
+    },
+    {
+      "state": 20,
+      "severity": "critical",
+      "confidence": "low",
+      "cost": "expensive",
+      "action": "ignore",
+      "rule_action": "escalate",
+      "q_values": {
+        "ignore": 4.787,
+        "analyze": 1.669,
+        "escalate": 1.909
+      },
+      "training_visits": 41
+    },
+    {
+      "state": 21,
+      "severity": "critical",
+      "confidence": "medium",
+      "cost": "cheap",
+      "action": "escalate",
+      "rule_action": "escalate",
+      "q_values": {
+        "ignore": -2.107,
+        "analyze": 8.733,
+        "escalate": 12.309
+      },
+      "training_visits": 3633
+    },
+    {
+      "state": 22,
+      "severity": "critical",
+      "confidence": "medium",
+      "cost": "moderate",
+      "action": "escalate",
+      "rule_action": "escalate",
+      "q_values": {
+        "ignore": 0.191,
+        "analyze": 9.694,
+        "escalate": 13.398
+      },
+      "training_visits": 696
+    },
+    {
+      "state": 23,
+      "severity": "critical",
+      "confidence": "medium",
+      "cost": "expensive",
+      "action": "analyze",
+      "rule_action": "escalate",
+      "q_values": {
+        "ignore": 1.62,
+        "analyze": 6.147,
+        "escalate": -1.05
+      },
+      "training_visits": 29
+    },
+    {
+      "state": 24,
+      "severity": "critical",
+      "confidence": "high",
+      "cost": "cheap",
+      "action": "escalate",
+      "rule_action": "escalate",
+      "q_values": {
+        "ignore": -1.462,
+        "analyze": 11.962,
+        "escalate": 15.994
+      },
+      "training_visits": 2249
+    },
+    {
+      "state": 25,
+      "severity": "critical",
+      "confidence": "high",
+      "cost": "moderate",
+      "action": "escalate",
+      "rule_action": "escalate",
+      "q_values": {
+        "ignore": -3.064,
+        "analyze": 10.523,
+        "escalate": 16.251
+      },
+      "training_visits": 386
+    },
+    {
+      "state": 26,
+      "severity": "critical",
+      "confidence": "high",
+      "cost": "expensive",
+      "action": "analyze",
+      "rule_action": "escalate",
+      "q_values": {
+        "ignore": -2.147,
+        "analyze": 4.435,
+        "escalate": -1.488
+      },
+      "training_visits": 17
+    }
+  ]
+}

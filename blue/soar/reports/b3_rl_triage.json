@@ -1,0 +1,256 @@
+{
+  "experiment": "tabular Q-learning on simulated SOAR alert triage",
+  "requirement": "cahier des charges section 7.6, binome Blue Team",
+  "hyperparameters": {
+    "episodes": 4000,
+    "eval_episodes": 2000,
+    "alpha": 0.1,
+    "gamma": 0.9,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "seed": 42
+  },
+  "environment": {
+    "states": 27,
+    "state_dimensions": {
+      "severity_gravite": [
+        "low",
+        "high",
+        "critical"
+      ],
+      "confidence_confiance": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "cost_cout": [
+        "cheap",
+        "moderate",
+        "expensive"
+      ]
+    },
+    "actions": [
+      "ignore",
+      "analyze",
+      "escalate"
+    ],
+    "alerts_per_episode": 40,
+    "attack_prior": [
+      [
+        0.02,
+        0.08,
+        0.2
+      ],
+      [
+        0.25,
+        0.5,
+        0.75
+      ],
+      [
+        0.45,
+        0.8,
+        0.95
+      ]
+    ],
+    "severity_mix": [
+      0.7,
+      0.22,
+      0.08
+    ],
+    "confidence_mix": [
+      0.45,
+      0.35,
+      0.2
+    ],
+    "reward_attack": {
+      "ignore": -10.0,
+      "analyze": 4.0,
+      "escalate": 10.0
+    },
+    "reward_benign": {
+      "ignore": 1.0,
+      "analyze": -1.0,
+      "escalate": -6.0
+    },
+    "action_cost": {
+      "ignore": 0,
+      "analyze": 1,
+      "escalate": 2
+    },
+    "expensive_surcharge": {
+      "ignore": 0.0,
+      "analyze": -1.0,
+      "escalate": -2.0
+    },
+    "capacity": 6,
+    "capacity_regen_per_alert": 1,
+    "overload_penalty": -1.0
+  },
+  "results": {
+    "Q-learning": {
+      "mean_reward_per_alert": 0.955125,
+      "missed_attack_rate": 0.03949190295587261,
+      "false_escalation_rate": 0.06655728911956334,
+      "analyst_action_rate": 0.6630375,
+      "overload_rate": 0.0001,
+      "alerts": 80000,
+      "attacks": 16611,
+      "benign": 63389
+    },
+    "Reference rule": {
+      "mean_reward_per_alert": 0.755025,
+      "missed_attack_rate": 0.2652459213774005,
+      "false_escalation_rate": 0.03271861048446891,
+      "analyst_action_rate": 0.3024,
+      "overload_rate": 0.0,
+      "alerts": 80000,
+      "attacks": 16611,
+      "benign": 63389
+    },
+    "Always escalate": {
+      "mean_reward_per_alert": -2.50365,
+      "missed_attack_rate": 0.45054481969779064,
+      "false_escalation_rate": 0.5501427692501853,
+      "analyst_action_rate": 0.55,
+      "overload_rate": 0.45,
+      "alerts": 80000,
+      "attacks": 16611,
+      "benign": 63389
+    },
+    "Always analyze": {
+      "mean_reward_per_alert": 0.0381875,
+      "missed_attack_rate": 0.0,
+      "false_escalation_rate": 0.0,
+      "analyst_action_rate": 1.0,
+      "overload_rate": 0.0,
+      "alerts": 80000,
+      "attacks": 16611,
+      "benign": 63389
+    },
+    "Always ignore": {
+      "mean_reward_per_alert": -1.2840125,
+      "missed_attack_rate": 1.0,
+      "false_escalation_rate": 0.0,
+      "analyst_action_rate": 0.0,
+      "overload_rate": 0.0,
+      "alerts": 80000,
+      "attacks": 16611,
+      "benign": 63389
+    }
+  },
+  "mean_reward_last_100_training_episodes": 0.77125,
+  "states_where_agent_differs_from_rule": 13,
+  "least_visited_states": [
+    {
+      "state": "critical/high/expensive",
+      "action": "analyze",
+      "visits": 17
+    },
+    {
+      "state": "critical/medium/expensive",
+      "action": "analyze",
+      "visits": 29
+    },
+    {
+      "state": "critical/low/expensive",
+      "action": "ignore",
+      "visits": 41
+    },
+    {
+      "state": "high/high/expensive",
+      "action": "analyze",
+      "visits": 62
+    },
+    {
+      "state": "high/medium/expensive",
+      "action": "analyze",
+      "visits": 103
+    }
+  ],
+  "example_disagreements": [
+    {
+      "state": "low/medium/cheap",
+      "agent": "analyze",
+      "rule": "ignore",
+      "q_values": {
+        "ignore": 3.616,
+        "analyze": 5.122,
+        "escalate": 3.195
+      }
+    },
+    {
+      "state": "low/medium/expensive",
+      "agent": "escalate",
+      "rule": "ignore",
+      "q_values": {
+        "ignore": 6.056,
+        "analyze": 3.827,
+        "escalate": 7.107
+      }
+    },
+    {
+      "state": "low/high/cheap",
+      "agent": "analyze",
+      "rule": "ignore",
+      "q_values": {
+        "ignore": 3.072,
+        "analyze": 6.098,
+        "escalate": 1.775
+      }
+    },
+    {
+      "state": "low/high/moderate",
+      "agent": "analyze",
+      "rule": "ignore",
+      "q_values": {
+        "ignore": 4.558,
+        "analyze": 5.862,
+        "escalate": 3.665
+      }
+    },
+    {
+      "state": "high/low/expensive",
+      "agent": "ignore",
+      "rule": "analyze",
+      "q_values": {
+        "ignore": 6.189,
+        "analyze": 2.893,
+        "escalate": 2.854
+      }
+    },
+    {
+      "state": "high/medium/cheap",
+      "agent": "escalate",
+      "rule": "analyze",
+      "q_values": {
+        "ignore": 5.241,
+        "analyze": 6.383,
+        "escalate": 7.698
+      }
+    },
+    {
+      "state": "high/high/cheap",
+      "agent": "escalate",
+      "rule": "analyze",
+      "q_values": {
+        "ignore": 1.742,
+        "analyze": 8.356,
+        "escalate": 13.667
+      }
+    },
+    {
+      "state": "high/high/moderate",
+      "agent": "escalate",
+      "rule": "analyze",
+      "q_values": {
+        "ignore": 0.089,
+        "analyze": 8.45,
+        "escalate": 15.303
+      }
+    }
+  ],
+  "figures": [
+    "blue/soar/reports/figures/b3_rl_learning_curve.png",
+    "blue/soar/reports/figures/b3_rl_policy_comparison.png"
+  ]
+}
