@@ -10,7 +10,7 @@ Implements 2 simulated playbooks (no destructive host actions—strictly simulat
 
 
 
-Prompts for or accepts human-in-the-loop validation (approve / reject / defer) and appends a timestamped audit entry (timestamp, event, prediction, justification, human_decision, simulated_result) to data/logs/soar_audit.jsonl.
+Prompts for or accepts human-in-the-loop validation (approve / reject / defer) and appends a timestamped audit entry (timestamp, event, prediction, justification, human_decision, simulated_result) to data/soar/soar_audit.jsonl.
 
 
 
@@ -35,7 +35,7 @@ Covered Requirements: **D1–D5** (Alert Prioritization, Simulated Playbooks & H
 
 | File | Role | Key Inputs / Outputs |
 | :--- | :--- | :--- |
-| `blue/soar/playbooks.py` | Prioritizes AI/Suricata detections (`P1-Critical`, `P2-High`, `P3-Low`), maps alerts to **2 simulated SOAR playbooks**, prompts for (or records) **human-in-the-loop validation**, and writes a timestamped audit log. | Reads `data/logs/ai_alerts.jsonl` → writes `data/logs/soar_audit.jsonl` |
+| `blue/soar/playbooks.py` | Prioritizes AI/Suricata detections (`P1-Critical`, `P2-High`, `P3-Low`), maps alerts to **2 simulated SOAR playbooks**, prompts for (or records) **human-in-the-loop validation**, and writes a timestamped audit log. | Reads `data/logs/ai_alerts.jsonl` → writes `data/soar/soar_audit.jsonl` |
 | `blue/soar/defense.py` | Implements domain-constrained flow feature validation/repair (`E5`) and perturbation-hardened retraining (`E6`) on `unsw_suricata`, outputting before/after clean and adversarial evaluation metrics. | Reads `data/processed/unsw_suricata_dataset.npz` & `unsw_suricata_rf.joblib` → writes `unsw_suricata_defended_rf.joblib` & `reports/b5_adversarial_defense.json` |
 | `dashboard/app.py` | Streamlit operator interface reading `/logs/eve.json`, `/logs/ai_alerts.jsonl`, and `/logs/soar_audit.jsonl` to review sensor events, AI consensus attacks, human decisions, and simulated containment results. | Served on `http://127.0.0.1:8501` (`monitor` network) |
 
@@ -55,7 +55,7 @@ Covered Requirements: **D1–D5** (Alert Prioritization, Simulated Playbooks & H
    * **Trigger:** Lower-vote attacks, medium/high severity alerts, or anomaly-only triage items.
    * **Simulated Action:** Logs a simulated rate-limit/WAF throttle toward `dest_ip:dest_port` from `src_ip` when approved.
 
-### Audit Log Schema (`data/logs/soar_audit.jsonl`)
+### Audit Log Schema (`data/soar/soar_audit.jsonl`)
 Each line in `soar_audit.jsonl` records:
 * `timestamp`: UTC ISO-8601 timestamp of the operator review.
 * `event`: `line_no`, `event_timestamp`, `event_type`, `src_ip`, `dest_ip`, `dest_port`, and `suricata_signature`.
@@ -68,10 +68,10 @@ Each line in `soar_audit.jsonl` records:
 
 ```powershell
 # Interactive human-in-the-loop review of consensus attacks
-python blue/soar/playbooks.py --alerts-path data/logs/ai_alerts.jsonl --audit-path data/logs/soar_audit.jsonl
+python blue/soar/playbooks.py --alerts-path data/logs/ai_alerts.jsonl --audit-path data/soar/soar_audit.jsonl
 
 # Non-interactive smoke test (auto-approve)
-python blue/soar/playbooks.py --alerts-path data/logs/ai_alerts.jsonl --audit-path data/logs/soar_audit.jsonl --auto-decision approve
+python blue/soar/playbooks.py --alerts-path data/logs/ai_alerts.jsonl --audit-path data/soar/soar_audit.jsonl --auto-decision approve
 ---
 
 # Added by Abdellah Lagrini

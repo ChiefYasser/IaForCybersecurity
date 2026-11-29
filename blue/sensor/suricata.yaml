@@ -1,5 +1,8 @@
 %YAML 1.1
 ---
+# Reference only: the lab does NOT load this file (see docker-compose.yml, which uses
+# the image defaults plus lab/sensor/local.rules). Loading it as is would replace the
+# default outputs and log every connection twice (flow and netflow).
 vars:
   address-groups:
     HOME_NET: "[172.16.0.0/12,10.0.0.0/8,192.168.0.0/16]"

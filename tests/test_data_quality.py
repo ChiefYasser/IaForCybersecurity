@@ -149,6 +149,21 @@ class TestGroundTruthLabelling:
         assert self.ev.infer_ground_truth(inside, set(), windows) == 1
         assert self.ev.infer_ground_truth(outside, set(), windows) == 0
 
+    def test_flow_is_labelled_by_start_not_log_time(self):
+        windows = self.ev.parse_attack_windows(
+            "2026-11-29T10:00:00+0000/2026-11-29T10:10:00+0000"
+        )
+        started_inside = {
+            "timestamp": "2026-11-29T10:11:00.000000+0000",
+            "flow": {"start": "2026-11-29T10:09:59.000000+0000"},
+        }
+        logged_inside = {
+            "timestamp": "2026-11-29T10:00:30.000000+0000",
+            "flow": {"start": "2026-11-29T09:59:00.000000+0000"},
+        }
+        assert self.ev.infer_ground_truth(started_inside, set(), windows) == 1
+        assert self.ev.infer_ground_truth(logged_inside, set(), windows) == 0
+
     def test_malformed_window_is_rejected(self):
         with pytest.raises(ValueError):
             self.ev.parse_attack_windows("not-a-window")

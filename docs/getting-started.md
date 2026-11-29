@@ -26,6 +26,8 @@ pip install -r requirements.txt
 Stop the lab with `docker compose down`. If the target container is recreated or restarted, run
 `docker compose up -d --force-recreate sensor` so the sensor attaches to it again.
 
+To run the scenarios and record labelled traces, see [traces.md](traces.md).
+
 ## First task per member
 
 | Member | Start with | Where | Done when |

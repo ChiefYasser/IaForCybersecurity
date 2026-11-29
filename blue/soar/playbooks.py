@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 DEFAULT_ALERTS_PATH = Path("data/logs/ai_alerts.jsonl")
-DEFAULT_AUDIT_PATH = Path("data/logs/soar_audit.jsonl")
+DEFAULT_AUDIT_PATH = Path("data/soar/soar_audit.jsonl")
 
 # Requirement D4 lists four kinds of simulated action: "ouvrir un ticket, demander une
 # analyse, proposer un blocage fictif, escalader a un analyste". Every one of them is

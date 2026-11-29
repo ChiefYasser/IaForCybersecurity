@@ -127,7 +127,9 @@ def infer_ground_truth(
         return 1 if (src_ip and src_ip in attack_ips) else 0
 
     if attack_windows:
-        stamp = parse_eve_timestamp(record.get("timestamp", ""))
+        # Flow records are written after a connection closes, so use its start time.
+        flow = record.get("flow") or record.get("netflow") or {}
+        stamp = parse_eve_timestamp(flow.get("start") or record.get("timestamp", ""))
         if stamp is None:
             return 0
         for start, end in attack_windows:
