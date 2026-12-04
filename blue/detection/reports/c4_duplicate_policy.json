@@ -1,0 +1,1740 @@
+{
+  "experiment": "Experiment 7, duplicate frequency and sample weighting",
+  "changes_adopted": "none; preprocess.py untouched",
+  "random_seed": 42,
+  "result_status": {
+    "status": "GROUP-DISJOINT development measurement",
+    "reason": "All partitions come from the training file, group-disjoint on the raw predictor fingerprint. The official test file has been inspected in earlier experiments and is used here only after configurations are frozen."
+  },
+  "design": {
+    "what_varies": "training data only",
+    "evaluation_set": "identical final_eval rows for every policy",
+    "isolation_forest_note": "IsolationForest does not accept sample_weight. Its unsupervised analogue is used: policy C fits it on one benign row per fingerprint, cap policies on the capped benign rows."
+  },
+  "partitions": {
+    "fingerprints_shared_between_partitions": {
+      "calibration & final_eval": 0,
+      "calibration & selection": 0,
+      "calibration & train": 0,
+      "final_eval & selection": 0,
+      "final_eval & train": 0,
+      "selection & train": 0
+    },
+    "group_separation_verified": true,
+    "partitions": {
+      "calibration": {
+        "rows": 17534,
+        "unique_fingerprints": 10101,
+        "attack_rate": 0.6806,
+        "int_share": 0.4692,
+        "benign_int_rows": 571
+      },
+      "final_eval": {
+        "rows": 35068,
+        "unique_fingerprints": 20210,
+        "attack_rate": 0.6806,
+        "int_share": 0.4692,
+        "benign_int_rows": 1142
+      },
+      "selection": {
+        "rows": 17534,
+        "unique_fingerprints": 10102,
+        "attack_rate": 0.6806,
+        "int_share": 0.4693,
+        "benign_int_rows": 572
+      },
+      "train": {
+        "rows": 105205,
+        "unique_fingerprints": 60627,
+        "attack_rate": 0.6806,
+        "int_share": 0.4692,
+        "benign_int_rows": 3430
+      }
+    }
+  },
+  "contradictory_labels": {
+    "fingerprints_with_conflicting_labels": 229,
+    "rows_involved": 940,
+    "share_of_rows": 0.00536,
+    "benign_rows_involved": 396,
+    "attack_rows_involved": 544,
+    "irreducible_error_rows": 321,
+    "irreducible_error_share": 0.00183,
+    "by_state": {
+      "INT": 940
+    },
+    "policy": "preserved, never deleted; a deterministic model cannot answer one input two ways"
+  },
+  "policies": {
+    "A_dedup_current": {
+      "training_rows": 64659,
+      "training_attack_rate": 0.5184,
+      "unique_training_fingerprints": 60627,
+      "models": {
+        "logistic_regression": {
+          "recall": 0.9904,
+          "precision": 0.8678,
+          "f1": 0.925,
+          "fpr": 0.3215,
+          "roc_auc": 0.9444,
+          "pr_auc": 0.9729,
+          "threshold_from_calibration": 0.3245,
+          "train_seconds": 3.1,
+          "inference_ms_per_row": 0.00131,
+          "fingerprint_weighted": {
+            "recall": 0.9806,
+            "precision": 0.7454,
+            "f1": 0.847,
+            "fpr": 0.3189,
+            "roc_auc": 0.8875,
+            "pr_auc": 0.8629
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.7289,
+              "fpr": 0.0474
+            },
+            "0.10": {
+              "recall": 0.7833,
+              "fpr": 0.0989
+            },
+            "0.15": {
+              "recall": 0.8018,
+              "fpr": 0.1475
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.999,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9824,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9989,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9796,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.9906,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9997,
+              "fpr": 0.5359
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9863,
+              "fpr": 0.4009
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.6596,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 0.8454,
+              "fpr": 0.0368
+            }
+          }
+        },
+        "random_forest": {
+          "recall": 0.9697,
+          "precision": 0.949,
+          "f1": 0.9592,
+          "fpr": 0.1111,
+          "roc_auc": 0.9899,
+          "pr_auc": 0.9952,
+          "threshold_from_calibration": 0.5127,
+          "train_seconds": 20.2,
+          "inference_ms_per_row": 0.01367,
+          "fingerprint_weighted": {
+            "recall": 0.9361,
+            "precision": 0.8938,
+            "f1": 0.9145,
+            "fpr": 0.1059,
+            "roc_auc": 0.9794,
+            "pr_auc": 0.9772
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.9271,
+              "fpr": 0.0461
+            },
+            "0.10": {
+              "recall": 0.9627,
+              "fpr": 0.0974
+            },
+            "0.15": {
+              "recall": 0.9847,
+              "fpr": 0.1497
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9998,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9928,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9989,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9853,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.851,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9933,
+              "fpr": 0.352
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9246,
+              "fpr": 0.1132
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.9872,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        },
+        "isolation_forest": {
+          "recall": 0.8449,
+          "precision": 0.794,
+          "f1": 0.8186,
+          "fpr": 0.4671,
+          "roc_auc": 0.8103,
+          "pr_auc": 0.9204,
+          "threshold_from_calibration": 0.3768,
+          "train_seconds": 5.3,
+          "inference_ms_per_row": 0.43548,
+          "fingerprint_weighted": {
+            "recall": 0.6405,
+            "precision": 0.5839,
+            "f1": 0.6108,
+            "fpr": 0.4346,
+            "roc_auc": 0.6028,
+            "pr_auc": 0.6759
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.6684,
+              "fpr": 0.0529
+            },
+            "0.10": {
+              "recall": 0.6719,
+              "fpr": 0.0572
+            },
+            "0.15": {
+              "recall": 0.7021,
+              "fpr": 0.1458
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9975,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9395,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.6096,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.8922,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.4956,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 1.0,
+              "fpr": 1.0
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.5441,
+              "fpr": 0.2944
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 1.0,
+              "fpr": 0.7013
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 1.0
+            }
+          },
+          "benign_rows_fitted_on": 31140,
+          "anomaly_ranking": {
+            "precision_at_25": 1.0,
+            "precision_at_100": 1.0,
+            "precision_at_500": 0.994,
+            "precision_at_1000": 0.994
+          }
+        },
+        "keras_mlp": {
+          "recall": 0.9841,
+          "precision": 0.9222,
+          "f1": 0.9521,
+          "fpr": 0.177,
+          "roc_auc": 0.984,
+          "pr_auc": 0.9923,
+          "threshold_from_calibration": 0.5387,
+          "train_seconds": 24.6,
+          "inference_ms_per_row": 0.00992,
+          "fingerprint_weighted": {
+            "recall": 0.966,
+            "precision": 0.8469,
+            "f1": 0.9025,
+            "fpr": 0.1663,
+            "roc_auc": 0.9661,
+            "pr_auc": 0.9616
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.8899,
+              "fpr": 0.0521
+            },
+            "0.10": {
+              "recall": 0.939,
+              "fpr": 0.1071
+            },
+            "0.15": {
+              "recall": 0.9728,
+              "fpr": 0.1578
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9996,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9928,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9995,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9909,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.9225,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9954,
+              "fpr": 0.4483
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9632,
+              "fpr": 0.1976
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.9787,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    },
+    "B_keep_all": {
+      "training_rows": 105205,
+      "training_attack_rate": 0.6806,
+      "unique_training_fingerprints": 60627,
+      "models": {
+        "logistic_regression": {
+          "recall": 0.9854,
+          "precision": 0.8747,
+          "f1": 0.9268,
+          "fpr": 0.3007,
+          "roc_auc": 0.9489,
+          "pr_auc": 0.9753,
+          "threshold_from_calibration": 0.2926,
+          "train_seconds": 4.6,
+          "inference_ms_per_row": 0.00126,
+          "fingerprint_weighted": {
+            "recall": 0.9673,
+            "precision": 0.7563,
+            "f1": 0.8489,
+            "fpr": 0.2968,
+            "roc_auc": 0.8931,
+            "pr_auc": 0.869
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.7315,
+              "fpr": 0.0455
+            },
+            "0.10": {
+              "recall": 0.8062,
+              "fpr": 0.0966
+            },
+            "0.15": {
+              "recall": 0.8361,
+              "fpr": 0.147
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9988,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.978,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9989,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9646,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.9894,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9986,
+              "fpr": 0.5359
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9727,
+              "fpr": 0.3696
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.6383,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 0.9175,
+              "fpr": 0.0368
+            }
+          }
+        },
+        "random_forest": {
+          "recall": 0.9601,
+          "precision": 0.9573,
+          "f1": 0.9587,
+          "fpr": 0.0913,
+          "roc_auc": 0.9899,
+          "pr_auc": 0.9952,
+          "threshold_from_calibration": 0.3934,
+          "train_seconds": 35.0,
+          "inference_ms_per_row": 0.01333,
+          "fingerprint_weighted": {
+            "recall": 0.9183,
+            "precision": 0.9063,
+            "f1": 0.9123,
+            "fpr": 0.0904,
+            "roc_auc": 0.979,
+            "pr_auc": 0.9766
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.9274,
+              "fpr": 0.0471
+            },
+            "0.10": {
+              "recall": 0.9612,
+              "fpr": 0.0928
+            },
+            "0.15": {
+              "recall": 0.9842,
+              "fpr": 0.1452
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9999,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9912,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9995,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.985,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.7949,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9859,
+              "fpr": 0.2583
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9104,
+              "fpr": 0.0975
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.9915,
+              "fpr": 0.0004
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 0.9897,
+              "fpr": 0.0
+            }
+          }
+        },
+        "isolation_forest": {
+          "recall": 0.8368,
+          "precision": 0.7819,
+          "f1": 0.8084,
+          "fpr": 0.4974,
+          "roc_auc": 0.8076,
+          "pr_auc": 0.9207,
+          "threshold_from_calibration": 0.3787,
+          "train_seconds": 5.7,
+          "inference_ms_per_row": 0.44361,
+          "fingerprint_weighted": {
+            "recall": 0.622,
+            "precision": 0.5589,
+            "f1": 0.5888,
+            "fpr": 0.4674,
+            "roc_auc": 0.5895,
+            "pr_auc": 0.6695
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.666,
+              "fpr": 0.0467
+            },
+            "0.10": {
+              "recall": 0.6996,
+              "fpr": 0.0953
+            },
+            "0.15": {
+              "recall": 0.7162,
+              "fpr": 0.1487
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9973,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9259,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.6101,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.8721,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.4911,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 1.0,
+              "fpr": 1.0
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.5204,
+              "fpr": 0.3236
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 1.0,
+              "fpr": 0.7518
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 1.0
+            }
+          },
+          "benign_rows_fitted_on": 33600,
+          "anomaly_ranking": {
+            "precision_at_25": 1.0,
+            "precision_at_100": 0.99,
+            "precision_at_500": 0.994,
+            "precision_at_1000": 0.996
+          }
+        },
+        "keras_mlp": {
+          "recall": 0.9722,
+          "precision": 0.9343,
+          "f1": 0.9529,
+          "fpr": 0.1456,
+          "roc_auc": 0.985,
+          "pr_auc": 0.9929,
+          "threshold_from_calibration": 0.4041,
+          "train_seconds": 34.6,
+          "inference_ms_per_row": 0.01278,
+          "fingerprint_weighted": {
+            "recall": 0.9409,
+            "precision": 0.8598,
+            "f1": 0.8985,
+            "fpr": 0.1461,
+            "roc_auc": 0.9672,
+            "pr_auc": 0.9631
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.894,
+              "fpr": 0.0531
+            },
+            "0.10": {
+              "recall": 0.9445,
+              "fpr": 0.1031
+            },
+            "0.15": {
+              "recall": 0.9765,
+              "fpr": 0.1512
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9994,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9908,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9995,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9875,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.8569,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.982,
+              "fpr": 0.2408
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9533,
+              "fpr": 0.1824
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.9745,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    },
+    "C_inverse_frequency": {
+      "training_rows": 105205,
+      "training_attack_rate": 0.6806,
+      "unique_training_fingerprints": 60627,
+      "models": {
+        "logistic_regression": {
+          "recall": 0.9871,
+          "precision": 0.8673,
+          "f1": 0.9233,
+          "fpr": 0.3219,
+          "roc_auc": 0.9418,
+          "pr_auc": 0.9714,
+          "threshold_from_calibration": 0.3533,
+          "train_seconds": 5.3,
+          "inference_ms_per_row": 0.00127,
+          "fingerprint_weighted": {
+            "recall": 0.98,
+            "precision": 0.745,
+            "f1": 0.8465,
+            "fpr": 0.3193,
+            "roc_auc": 0.8866,
+            "pr_auc": 0.8606
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.7166,
+              "fpr": 0.0483
+            },
+            "0.10": {
+              "recall": 0.7744,
+              "fpr": 0.0983
+            },
+            "0.15": {
+              "recall": 0.7977,
+              "fpr": 0.149
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9986,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9716,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9957,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9752,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.9892,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9997,
+              "fpr": 0.5359
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9868,
+              "fpr": 0.4015
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.6596,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 0.433,
+              "fpr": 0.0368
+            }
+          }
+        },
+        "random_forest": {
+          "recall": 0.9793,
+          "precision": 0.9393,
+          "f1": 0.9589,
+          "fpr": 0.1348,
+          "roc_auc": 0.9899,
+          "pr_auc": 0.9952,
+          "threshold_from_calibration": 0.322,
+          "train_seconds": 37.2,
+          "inference_ms_per_row": 0.01252,
+          "fingerprint_weighted": {
+            "recall": 0.9572,
+            "precision": 0.8765,
+            "f1": 0.9151,
+            "fpr": 0.1284,
+            "roc_auc": 0.9795,
+            "pr_auc": 0.9773
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.9282,
+              "fpr": 0.0448
+            },
+            "0.10": {
+              "recall": 0.9624,
+              "fpr": 0.0977
+            },
+            "0.15": {
+              "recall": 0.9835,
+              "fpr": 0.1458
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 1.0,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.996,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9995,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9905,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.8958,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9949,
+              "fpr": 0.3949
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9495,
+              "fpr": 0.1422
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.9915,
+              "fpr": 0.0004
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        },
+        "isolation_forest": {
+          "recall": 0.849,
+          "precision": 0.7818,
+          "f1": 0.814,
+          "fpr": 0.5051,
+          "roc_auc": 0.8086,
+          "pr_auc": 0.9206,
+          "threshold_from_calibration": 0.3724,
+          "train_seconds": 5.2,
+          "inference_ms_per_row": 0.44813,
+          "fingerprint_weighted": {
+            "recall": 0.6509,
+            "precision": 0.5659,
+            "f1": 0.6054,
+            "fpr": 0.4755,
+            "roc_auc": 0.5967,
+            "pr_auc": 0.6738
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.6668,
+              "fpr": 0.0514
+            },
+            "0.10": {
+              "recall": 0.6721,
+              "fpr": 0.0554
+            },
+            "0.15": {
+              "recall": 0.7022,
+              "fpr": 0.1448
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9977,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9423,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.6187,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.8979,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.5036,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 1.0,
+              "fpr": 1.0
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.5564,
+              "fpr": 0.3315
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 1.0,
+              "fpr": 0.7629
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 1.0
+            }
+          },
+          "benign_rows_fitted_on": 31140,
+          "anomaly_ranking": {
+            "precision_at_25": 1.0,
+            "precision_at_100": 1.0,
+            "precision_at_500": 0.996,
+            "precision_at_1000": 0.996
+          }
+        },
+        "keras_mlp": {
+          "recall": 0.9887,
+          "precision": 0.9207,
+          "f1": 0.9535,
+          "fpr": 0.1814,
+          "roc_auc": 0.9852,
+          "pr_auc": 0.9929,
+          "threshold_from_calibration": 0.5152,
+          "train_seconds": 37.4,
+          "inference_ms_per_row": 0.00995,
+          "fingerprint_weighted": {
+            "recall": 0.9754,
+            "precision": 0.8418,
+            "f1": 0.9037,
+            "fpr": 0.1745,
+            "roc_auc": 0.9684,
+            "pr_auc": 0.9643
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.8949,
+              "fpr": 0.0516
+            },
+            "0.10": {
+              "recall": 0.9474,
+              "fpr": 0.105
+            },
+            "0.15": {
+              "recall": 0.9775,
+              "fpr": 0.1569
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9998,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9952,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9995,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9943,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.9439,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9966,
+              "fpr": 0.4317
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9746,
+              "fpr": 0.207
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.966,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    },
+    "D3_cap_3": {
+      "training_rows": 69573,
+      "training_attack_rate": 0.5337,
+      "unique_training_fingerprints": 60627,
+      "models": {
+        "logistic_regression": {
+          "recall": 0.9865,
+          "precision": 0.8754,
+          "f1": 0.9276,
+          "fpr": 0.2992,
+          "roc_auc": 0.9456,
+          "pr_auc": 0.9734,
+          "threshold_from_calibration": 0.4542,
+          "train_seconds": 3.4,
+          "inference_ms_per_row": 0.00123,
+          "fingerprint_weighted": {
+            "recall": 0.97,
+            "precision": 0.7578,
+            "f1": 0.8509,
+            "fpr": 0.2952,
+            "roc_auc": 0.8883,
+            "pr_auc": 0.8628
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.7277,
+              "fpr": 0.0481
+            },
+            "0.10": {
+              "recall": 0.7895,
+              "fpr": 0.0996
+            },
+            "0.15": {
+              "recall": 0.8101,
+              "fpr": 0.1469
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9988,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.978,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9989,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9665,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.9933,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9997,
+              "fpr": 0.5359
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9737,
+              "fpr": 0.3673
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.6596,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 0.9072,
+              "fpr": 0.0368
+            }
+          }
+        },
+        "random_forest": {
+          "recall": 0.977,
+          "precision": 0.9422,
+          "f1": 0.9593,
+          "fpr": 0.1278,
+          "roc_auc": 0.9899,
+          "pr_auc": 0.9952,
+          "threshold_from_calibration": 0.4661,
+          "train_seconds": 21.9,
+          "inference_ms_per_row": 0.01231,
+          "fingerprint_weighted": {
+            "recall": 0.9522,
+            "precision": 0.8811,
+            "f1": 0.9153,
+            "fpr": 0.1224,
+            "roc_auc": 0.9794,
+            "pr_auc": 0.9771
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.9285,
+              "fpr": 0.0473
+            },
+            "0.10": {
+              "recall": 0.9629,
+              "fpr": 0.0968
+            },
+            "0.15": {
+              "recall": 0.9826,
+              "fpr": 0.1423
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9999,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9952,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9989,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.991,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.8791,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9941,
+              "fpr": 0.3643
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9443,
+              "fpr": 0.1362
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.9957,
+              "fpr": 0.0004
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        },
+        "isolation_forest": {
+          "recall": 0.8438,
+          "precision": 0.7819,
+          "f1": 0.8117,
+          "fpr": 0.5016,
+          "roc_auc": 0.8066,
+          "pr_auc": 0.92,
+          "threshold_from_calibration": 0.3749,
+          "train_seconds": 5.4,
+          "inference_ms_per_row": 0.44386,
+          "fingerprint_weighted": {
+            "recall": 0.6386,
+            "precision": 0.5631,
+            "f1": 0.5985,
+            "fpr": 0.4718,
+            "roc_auc": 0.5902,
+            "pr_auc": 0.6702
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.6672,
+              "fpr": 0.0452
+            },
+            "0.10": {
+              "recall": 0.6906,
+              "fpr": 0.0865
+            },
+            "0.15": {
+              "recall": 0.7009,
+              "fpr": 0.1409
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9975,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9363,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.6187,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.8887,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.4914,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 1.0,
+              "fpr": 1.0
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.5411,
+              "fpr": 0.3317
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 1.0,
+              "fpr": 0.7464
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 1.0
+            }
+          },
+          "benign_rows_fitted_on": 32442,
+          "anomaly_ranking": {
+            "precision_at_25": 1.0,
+            "precision_at_100": 0.99,
+            "precision_at_500": 0.994,
+            "precision_at_1000": 0.996
+          }
+        },
+        "keras_mlp": {
+          "recall": 0.9991,
+          "precision": 0.9099,
+          "f1": 0.9524,
+          "fpr": 0.2108,
+          "roc_auc": 0.9839,
+          "pr_auc": 0.9923,
+          "threshold_from_calibration": 0.1871,
+          "train_seconds": 27.3,
+          "inference_ms_per_row": 0.00969,
+          "fingerprint_weighted": {
+            "recall": 0.9979,
+            "precision": 0.823,
+            "f1": 0.9021,
+            "fpr": 0.2043,
+            "roc_auc": 0.9657,
+            "pr_auc": 0.9613
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.8874,
+              "fpr": 0.0539
+            },
+            "0.10": {
+              "recall": 0.935,
+              "fpr": 0.1055
+            },
+            "0.15": {
+              "recall": 0.9729,
+              "fpr": 0.1518
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9999,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9996,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9995,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9975,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.9997,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 1.0,
+              "fpr": 0.4921
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9986,
+              "fpr": 0.2418
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.9702,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    },
+    "D5_cap_5": {
+      "training_rows": 74721,
+      "training_attack_rate": 0.5616,
+      "unique_training_fingerprints": 60627,
+      "models": {
+        "logistic_regression": {
+          "recall": 0.9864,
+          "precision": 0.8754,
+          "f1": 0.9276,
+          "fpr": 0.2992,
+          "roc_auc": 0.9467,
+          "pr_auc": 0.9741,
+          "threshold_from_calibration": 0.4245,
+          "train_seconds": 3.3,
+          "inference_ms_per_row": 0.00136,
+          "fingerprint_weighted": {
+            "recall": 0.9697,
+            "precision": 0.7577,
+            "f1": 0.8507,
+            "fpr": 0.2952,
+            "roc_auc": 0.8887,
+            "pr_auc": 0.8637
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.7376,
+              "fpr": 0.0477
+            },
+            "0.10": {
+              "recall": 0.7951,
+              "fpr": 0.0985
+            },
+            "0.15": {
+              "recall": 0.8117,
+              "fpr": 0.1456
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9988,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9776,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9989,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9665,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.9931,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9996,
+              "fpr": 0.5359
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9735,
+              "fpr": 0.3673
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.6596,
+              "fpr": 0.0
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 0.9072,
+              "fpr": 0.0368
+            }
+          }
+        },
+        "random_forest": {
+          "recall": 0.956,
+          "precision": 0.9602,
+          "f1": 0.9581,
+          "fpr": 0.0844,
+          "roc_auc": 0.9898,
+          "pr_auc": 0.9952,
+          "threshold_from_calibration": 0.5172,
+          "train_seconds": 23.1,
+          "inference_ms_per_row": 0.01234,
+          "fingerprint_weighted": {
+            "recall": 0.9091,
+            "precision": 0.9122,
+            "f1": 0.9106,
+            "fpr": 0.0833,
+            "roc_auc": 0.9791,
+            "pr_auc": 0.9767
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.9291,
+              "fpr": 0.0478
+            },
+            "0.10": {
+              "recall": 0.9613,
+              "fpr": 0.0952
+            },
+            "0.15": {
+              "recall": 0.9847,
+              "fpr": 0.1469
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9999,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9904,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9989,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9828,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.7749,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9845,
+              "fpr": 0.2443
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.9014,
+              "fpr": 0.0893
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.9872,
+              "fpr": 0.0004
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 0.9897,
+              "fpr": 0.0
+            }
+          }
+        },
+        "isolation_forest": {
+          "recall": 0.8415,
+          "precision": 0.7799,
+          "f1": 0.8095,
+          "fpr": 0.5061,
+          "roc_auc": 0.807,
+          "pr_auc": 0.9206,
+          "threshold_from_calibration": 0.3756,
+          "train_seconds": 5.6,
+          "inference_ms_per_row": 0.44715,
+          "fingerprint_weighted": {
+            "recall": 0.6334,
+            "precision": 0.5585,
+            "f1": 0.5936,
+            "fpr": 0.4767,
+            "roc_auc": 0.5895,
+            "pr_auc": 0.6714
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.664,
+              "fpr": 0.0441
+            },
+            "0.10": {
+              "recall": 0.7086,
+              "fpr": 0.0993
+            },
+            "0.15": {
+              "recall": 0.7113,
+              "fpr": 0.1099
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9974,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9319,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.6171,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.8843,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.4889,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 1.0,
+              "fpr": 1.0
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.5342,
+              "fpr": 0.3321
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 1.0,
+              "fpr": 0.7658
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 1.0
+            }
+          },
+          "benign_rows_fitted_on": 32755,
+          "anomaly_ranking": {
+            "precision_at_25": 1.0,
+            "precision_at_100": 0.99,
+            "precision_at_500": 0.994,
+            "precision_at_1000": 0.997
+          }
+        },
+        "keras_mlp": {
+          "recall": 0.9739,
+          "precision": 0.9324,
+          "f1": 0.9527,
+          "fpr": 0.1505,
+          "roc_auc": 0.985,
+          "pr_auc": 0.9928,
+          "threshold_from_calibration": 0.5378,
+          "train_seconds": 29.0,
+          "inference_ms_per_row": 0.00932,
+          "fingerprint_weighted": {
+            "recall": 0.9455,
+            "precision": 0.8565,
+            "f1": 0.8988,
+            "fpr": 0.1508,
+            "roc_auc": 0.9673,
+            "pr_auc": 0.9629
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.8885,
+              "fpr": 0.0493
+            },
+            "0.10": {
+              "recall": 0.9473,
+              "fpr": 0.1055
+            },
+            "0.15": {
+              "recall": 0.9752,
+              "fpr": 0.1518
+            }
+          },
+          "by_group": {
+            "attack_cat=Generic": {
+              "rows": 8103,
+              "recall": 0.9998,
+              "fpr": null
+            },
+            "attack_cat=DoS": {
+              "rows": 2497,
+              "recall": 0.9908,
+              "fpr": null
+            },
+            "attack_cat=Reconnaissance": {
+              "rows": 1857,
+              "recall": 0.9989,
+              "fpr": null
+            },
+            "attack_cat=Exploits": {
+              "rows": 6810,
+              "recall": 0.9853,
+              "fpr": null
+            },
+            "attack_cat=Fuzzers": {
+              "rows": 3598,
+              "recall": 0.8727,
+              "fpr": null
+            },
+            "state=INT": {
+              "rows": 16454,
+              "recall": 0.9858,
+              "fpr": 0.2706
+            },
+            "state=FIN": {
+              "rows": 15557,
+              "recall": 0.951,
+              "fpr": 0.1848
+            },
+            "state=CON": {
+              "rows": 2652,
+              "recall": 0.9872,
+              "fpr": 0.0012
+            },
+            "state=REQ": {
+              "rows": 384,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}
