@@ -23,6 +23,17 @@ RL_POLICY_CANDIDATES = [
     Path("blue/soar/reports/b3_rl_policy.json"),
 ]
 
+# SHAP artefacts produced by blue/detection/explain_shap.py. Optional: the Explainable
+# AI tab explains how to generate them when they are absent, rather than showing nothing.
+SHAP_REPORT_CANDIDATES = [
+    Path(os.environ.get("AICYBER_SHAP_REPORT", "/soar_reports/../detection/reports/shap/shap_report.json")),
+    Path("blue/detection/reports/shap/shap_report.json"),
+]
+SHAP_LOCAL_CANDIDATES = [
+    Path(os.environ.get("AICYBER_SHAP_LOCAL", "/soar_reports/../detection/reports/shap/local_explanations.json")),
+    Path("blue/detection/reports/shap/local_explanations.json"),
+]
+
 AUDIT_READ_CANDIDATES = [
     Path(os.environ.get("AICYBER_AUDIT_LOG", "/logs/soar_audit.jsonl")),
     Path("/logs/audit_log.jsonl"),
@@ -175,6 +186,42 @@ def load_rl_policy() -> tuple[dict | None, Path | None]:
         except (OSError, json.JSONDecodeError):
             continue
     return None, None
+
+
+def load_shap() -> tuple[dict | None, dict | None, Path | None]:
+    """Load the cached SHAP artefacts, if explain_shap.py has been run.
+
+    Explanations are read from disk rather than recomputed. SHAP on a Random Forest
+    costs seconds per batch, which would make every dashboard interaction crawl, and
+    the attributions do not change unless the model does.
+    """
+    report = local = found = None
+    for candidate in SHAP_REPORT_CANDIDATES:
+        try:
+            if candidate.exists():
+                report, found = json.loads(candidate.read_text(encoding="utf-8")), candidate
+                break
+        except (OSError, json.JSONDecodeError):
+            continue
+    for candidate in SHAP_LOCAL_CANDIDATES:
+        try:
+            if candidate.exists():
+                local = json.loads(candidate.read_text(encoding="utf-8"))
+                break
+        except (OSError, json.JSONDecodeError):
+            continue
+    return report, local, found
+
+
+def shap_figure_path(name: str) -> Path | None:
+    for base in (Path("blue/detection/reports/shap/figures"), Path("/soar_reports/../detection/reports/shap/figures")):
+        candidate = base / name
+        try:
+            if candidate.exists():
+                return candidate
+        except OSError:
+            continue
+    return None
 
 
 def rl_cost_level(audit_rows: list[dict]) -> str:
@@ -621,3 +668,117 @@ else:
             use_container_width=True,
             hide_index=True,
         )
+
+
+# ---------------------------------------------------------------------------
+# Explainable AI (cahier section 8 bonus: "interpretabilite avec SHAP")
+#
+# Everything here is read from artefacts produced by blue/detection/explain_shap.py.
+# Nothing is recomputed on page load and nothing is fabricated: if the artefacts are
+# missing the section says how to generate them instead of showing placeholder values.
+# ---------------------------------------------------------------------------
+st.subheader("Explainable AI: why did the model decide that?")
+
+shap_report, shap_local, shap_path = load_shap()
+
+if shap_report is None:
+    st.info(
+        "No SHAP artefacts found. Generate them with "
+        "`python blue/detection/explain_shap.py` (needs the tuned models from "
+        "`optimize_models.py` and the processed dataset)."
+    )
+else:
+    st.caption(f"Reading from: `{shap_path}`")
+    explained = [m for m, v in shap_report.get("models", {}).items() if "global_importance" in v]
+
+    if not explained:
+        st.warning("The SHAP report contains no successful explanations.")
+    else:
+        tab_global, tab_local, tab_fp, tab_limits = st.tabs(
+            ["Global importance", "Explain one alert", "False positives", "Limitations"]
+        )
+
+        with tab_global:
+            model_choice = st.selectbox("Model", explained, key="shap_global_model")
+            info = shap_report["models"][model_choice]
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Explainer", info.get("explainer", "?").split(" ")[0])
+            c2.metric("Rows explained", info.get("rows_explained", 0))
+            c3.metric("Compute time", f"{info.get('seconds', 0)}s")
+
+            if info.get("interpretation_warning"):
+                st.warning(info["interpretation_warning"])
+
+            importance = pd.DataFrame(info["global_importance"])
+            st.dataframe(
+                importance[["feature", "mean_abs_shap", "mean_shap", "direction",
+                            "attribution_shared_with_redundant_features"]],
+                use_container_width=True, hide_index=True,
+            )
+            for suffix, caption in (("global_bar", "Mean absolute SHAP: which features matter most"),
+                                    ("beeswarm", "Feature value against impact: direction, not just magnitude")):
+                figure = shap_figure_path(f"{model_choice}_{suffix}.png")
+                if figure is not None:
+                    st.image(str(figure), caption=caption, use_container_width=True)
+
+        with tab_local:
+            if not shap_local:
+                st.info("No cached per-alert explanations. Rerun `explain_shap.py`.")
+            else:
+                model_choice = st.selectbox("Model", list(shap_local), key="shap_local_model")
+                entries = shap_local[model_choice]
+                labels = {
+                    f"row {e['row']}  |  model output {e['model_output_estimate']:.3f}  |  "
+                    f"true label {'ATTACK' if e['true_label'] == 1 else 'benign'}": e
+                    for e in entries
+                }
+                chosen = labels[st.selectbox("Flow to explain", list(labels), key="shap_local_row")]
+
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Baseline (average output)", f"{chosen['base_value']:.3f}")
+                m2.metric("Sum of contributions", f"{chosen['shap_sum']:+.3f}")
+                m3.metric("Model output", f"{chosen['model_output_estimate']:.3f}")
+
+                st.markdown(f"**In plain terms:** {chosen['narrative']}")
+                st.caption(
+                    "Generated from this flow's actual SHAP values and feature values, "
+                    "not from a template."
+                )
+
+                contributions = pd.DataFrame(chosen["top_contributions"])
+                st.dataframe(contributions, use_container_width=True, hide_index=True)
+                # Signed bar: the closest thing to a waterfall that renders natively.
+                st.bar_chart(contributions.set_index("feature")["shap"])
+                st.caption(
+                    "Bars above zero pushed this flow towards 'attack', bars below towards "
+                    "'benign'. Baseline plus the sum of all contributions equals the model output."
+                )
+
+        with tab_fp:
+            with_fp = [m for m in explained if "false_positive_explanation" in shap_report["models"][m]]
+            if not with_fp:
+                st.info("No false-positive explanations in the current artefacts.")
+            else:
+                model_choice = st.selectbox("Model", with_fp, key="shap_fp_model")
+                fp = shap_report["models"][model_choice]["false_positive_explanation"]
+                c1, c2 = st.columns(2)
+                c1.metric("False positives in sample", fp["false_positives_in_sample"])
+                c2.metric("Correct benign in sample", fp["correct_benign_in_sample"])
+                st.markdown(
+                    "**What pushes legitimate traffic over the line.** Positive gap means the "
+                    "feature contributed more towards 'attack' for false positives than for "
+                    "benign traffic the model got right."
+                )
+                st.dataframe(
+                    pd.DataFrame(fp["features_pushing_benign_over_the_line"]),
+                    use_container_width=True, hide_index=True,
+                )
+
+        with tab_limits:
+            st.markdown("**What a SHAP value is, and is not.**")
+            for key, text in shap_report.get("limitations", {}).items():
+                st.markdown(f"- **{key.replace('_', ' ')}**: {text}")
+            st.caption(
+                f"Background drawn from {shap_report.get('background_rows', '?')} training rows. "
+                f"{shap_report.get('background_source', '')}"
+            )
