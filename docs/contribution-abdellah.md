@@ -16,7 +16,9 @@ which is an audit and repair of his modules.
 | 3 | The four simulated SOAR action types | D4 | `blue/soar/playbooks.py` |
 | 4 | Learned RL policy wired into the dashboard | section 8 bonus | `dashboard/app.py` |
 | 5 | Audit and repair of the Blue pipeline | B2, B4, B5, C1, C2, C3, R2 | `blue/data/preprocess.py`, `blue/detection/` |
-| 6 | Test suite, 160 tests | quality | `tests/` |
+| 6 | Controlled optimisation of the four required detectors | C4 | `blue/detection/optimize_models.py` |
+| 7 | Stacked ensemble, an additional experiment | C4 | `blue/detection/train_stacking.py` |
+| 8 | Test suite, 160 tests | quality | `tests/` |
 
 ## How to run it
 
@@ -467,6 +469,83 @@ agent knows, so nothing falls through the advisory panel. One asserts `dashboard
 and `blue/soar/playbooks.py` return the same priority for every combination of severity,
 votes and attack flag, because the rule is duplicated in both files. One is a regression
 test built from the exact 2016-against-2 split that produced the F1 0.9995 artefact.
+
+---
+
+## 7. Controlled optimisation of the four required detectors (C4)
+
+All four algorithms the cahier requires are kept. None is removed or replaced. Each was
+tuned inside the role module C assigns it, baselines preserved, and the comparison is
+reported whether or not it flatters the result.
+
+**Protocol.** Every candidate is fitted on `X_train` and scored on `X_val`. `X_test` is
+loaded once at the end. Seed 42 throughout. 57 configurations, about 40 minutes.
+
+**Selection metric follows the role.** Supervised models on validation PR-AUC, which is
+threshold-free so the search is not entangled with the separate threshold question.
+Isolation Forest on ranking quality, because its job is to queue observations for an
+analyst, not to assert an attack (C3).
+
+### What was actually untuned
+
+| Model | Original | Optimised | Moved? |
+|---|---|---|---|
+| Logistic Regression | `C=1.0` | `C=1.0` | **no** |
+| Random Forest | 200 trees, depth 24, `max_features='sqrt'` | 200 trees, depth 18, `max_features=0.3` | yes |
+| Isolation Forest | `max_samples='auto'` (**256 rows**) | `max_samples=32768`, `max_features=0.6` | yes |
+| Keras MLP | dropout (0.30, 0.25, 0.15) | dropout (0.15, 0.10, 0.05) | yes, same architecture |
+
+Isolation Forest was already fitted on normal traffic only, which is correct for an
+anomaly detector, so that was kept.
+
+### Results on the test set
+
+| Model | PR-AUC | ROC-AUC | F1 | FPR |
+|---|---|---|---|---|
+| Logistic Regression | 0.7504 to 0.7504 | 0.8199 to 0.8199 | 0.6953 to 0.6953 | 0.479 to 0.479 |
+| Random Forest | 0.9434 to **0.9464** | 0.9592 to 0.9612 | 0.7916 to 0.7902 | 0.274 to 0.281 |
+| Isolation Forest | 0.4725 to **0.6214** | 0.5820 to **0.6392** | 0.5406 to 0.5391 | n/a |
+| Keras MLP | 0.8963 to **0.9034** | 0.9309 to 0.9330 | 0.7356 to **0.7540** | 0.430 to **0.368** |
+
+**Only two changes earned their place.** The Isolation Forest gained 31% relative PR-AUC,
+and the MLP gained 1.8 points of F1 while dropping 6 points of false positive rate. The
+Random Forest moved by +0.003 PR-AUC and −0.001 F1, which is noise and is reported as
+such. Logistic Regression did not move at all: `C=1.0` was already optimal across 0.01 to
+100, so the baseline was correctly configured from the start.
+
+### Isolation Forest as a ranking queue, which is its actual role
+
+`max_samples='auto'` caps at **256 rows out of roughly 47,000 normals**. That single
+default was the largest defect found anywhere in module C.
+
+| K | Prec@K tuned | Prec@K original | Recall@K tuned | Lift tuned |
+|---|---|---|---|---|
+| 100 | **0.960** | 0.720 | 0.005 | 2.56x |
+| 500 | **0.930** | 0.412 | 0.023 | 2.48x |
+| 1000 | **0.953** | 0.468 | 0.047 | 2.54x |
+| 2500 | **0.973** | 0.534 | 0.120 | 2.59x |
+| 5000 | **0.871** | 0.554 | 0.215 | 2.32x |
+
+Base rate 37.6%. At K=2500 the analyst queue is **97% real attacks against 53% before**.
+
+This is the honest way to present the Isolation Forest. As a classifier it stays weak,
+F1 0.539, and that is exactly the point C3 makes. As a triage ranker it is strong. Two
+different claims about the same model, and the cahier asks for the second one under
+"analyse d'anomalies et inspection d'exemples". The 25 most anomalous flows with their
+features are written into the report so there are concrete examples to show.
+
+### A disclosure that belongs in the report
+
+These test numbers are **exploratory, not a clean held-out measurement**. Hyperparameters
+were selected on validation and `X_test` is loaded once per script, so the code is
+correct. But I inspected test metrics repeatedly while developing, and used what I saw to
+decide which experiments to run next. That is experimenter-in-the-loop selection and no
+amount of correct code inside one script removes it. Both reports carry this statement in
+a `result_status` field.
+
+The Red Team lab traces (SC1, SC2) were produced afterwards and have never been scored.
+They are the only uncontaminated evaluation available, which is why the next step is to
+run against them.
 
 ---
 
