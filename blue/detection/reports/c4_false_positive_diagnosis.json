@@ -1,0 +1,892 @@
+{
+  "experiment": "Experiment 1, false positive diagnosis",
+  "changes_made": "none; this script only measures",
+  "result_status": {
+    "status": "EXPLORATORY",
+    "reason": "Thresholds come from validation and nothing here selects a model, feature or threshold. Test rows are inspected as diagnostics only, and the test set has already been examined in earlier experiments."
+  },
+  "random_seed": 42,
+  "corrected_hypothesis": "An earlier claim blamed the attack-prevalence difference between validation (51.8%) and test (37.6%). That is wrong: FPR is conditional on benign rows, so prevalence cannot move it. This script tests the benign population instead.",
+  "models": {
+    "random_forest": {
+      "threshold_from_validation": 0.4839,
+      "false_positives": {
+        "validation": {
+          "count": 936,
+          "benign_rows": 7784,
+          "fpr": 0.1202
+        },
+        "test": {
+          "count": 9470,
+          "benign_rows": 33666,
+          "fpr": 0.2813
+        }
+      },
+      "benign_score_distribution": {
+        "validation": {
+          "mean": 0.1058,
+          "std": 0.2257,
+          "p25": 0.0,
+          "median": 0.0,
+          "p75": 0.0025,
+          "p90": 0.5211
+        },
+        "test": {
+          "mean": 0.2424,
+          "std": 0.2904,
+          "p25": 0.0,
+          "median": 0.0274,
+          "p75": 0.5087,
+          "p90": 0.6671
+        },
+        "mean_shift": 0.1366,
+        "ks_statistic": 0.3016
+      },
+      "false_positive_confidence_on_test": {
+        "mean": 0.6444,
+        "std": 0.1242,
+        "p25": 0.5444,
+        "median": 0.6181,
+        "p75": 0.7182,
+        "p90": 0.8388
+      },
+      "correct_benign_confidence_on_test": {
+        "mean": 0.0851,
+        "std": 0.1526,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 0.05,
+        "p90": 0.37
+      },
+      "features_separating_false_positives_from_correct_benign": [
+        {
+          "feature": "dmean",
+          "cohens_d": -0.6777,
+          "mean_false_positive": 57.8206,
+          "mean_correct_benign": 239.4207,
+          "ks_statistic": 0.4842
+        },
+        {
+          "feature": "dload",
+          "cohens_d": -0.6082,
+          "mean_false_positive": 4991.5103,
+          "mean_correct_benign": 2092424.625,
+          "ks_statistic": 0.6424
+        },
+        {
+          "feature": "sload",
+          "cohens_d": 0.5008,
+          "mean_false_positive": 99510136.0,
+          "mean_correct_benign": 8780710.0,
+          "ks_statistic": 0.3588
+        },
+        {
+          "feature": "smean",
+          "cohens_d": 0.4387,
+          "mean_false_positive": 224.0017,
+          "mean_correct_benign": 130.9132,
+          "ks_statistic": 0.2145
+        },
+        {
+          "feature": "spkts",
+          "cohens_d": -0.3577,
+          "mean_false_positive": 12.3916,
+          "mean_correct_benign": 29.299,
+          "ks_statistic": 0.3076
+        },
+        {
+          "feature": "dpkts",
+          "cohens_d": -0.3267,
+          "mean_false_positive": 7.6074,
+          "mean_correct_benign": 35.5039,
+          "ks_statistic": 0.4094
+        },
+        {
+          "feature": "rate",
+          "cohens_d": 0.2971,
+          "mean_false_positive": 42623.9648,
+          "mean_correct_benign": 15070.8994,
+          "ks_statistic": 0.4367
+        },
+        {
+          "feature": "dbytes",
+          "cohens_d": -0.2363,
+          "mean_false_positive": 1212.088,
+          "mean_correct_benign": 28019.3848,
+          "ks_statistic": 0.4472
+        }
+      ],
+      "proto_breakdown": [
+        {
+          "category": "tcp",
+          "share_of_false_positives": 0.7946,
+          "share_of_correct_benign": 0.7845,
+          "over_representation": 1.01
+        },
+        {
+          "category": "udp",
+          "share_of_false_positives": 0.205,
+          "share_of_correct_benign": 0.2084,
+          "over_representation": 0.98
+        },
+        {
+          "category": "arp",
+          "share_of_false_positives": 0.0,
+          "share_of_correct_benign": 0.0055,
+          "over_representation": 0.0
+        }
+      ],
+      "service_breakdown": [
+        {
+          "category": "none",
+          "share_of_false_positives": 0.8098,
+          "share_of_correct_benign": 0.6916,
+          "over_representation": 1.17
+        },
+        {
+          "category": "http",
+          "share_of_false_positives": 0.1579,
+          "share_of_correct_benign": 0.0927,
+          "over_representation": 1.7
+        },
+        {
+          "category": "ftp",
+          "share_of_false_positives": 0.0297,
+          "share_of_correct_benign": 0.0195,
+          "over_representation": 1.52
+        },
+        {
+          "category": "dns",
+          "share_of_false_positives": 0.0017,
+          "share_of_correct_benign": 0.123,
+          "over_representation": 0.01
+        },
+        {
+          "category": "smtp",
+          "share_of_false_positives": 0.0004,
+          "share_of_correct_benign": 0.0259,
+          "over_representation": 0.02
+        },
+        {
+          "category": "ftp-data",
+          "share_of_false_positives": 0.0003,
+          "share_of_correct_benign": 0.0391,
+          "over_representation": 0.01
+        }
+      ],
+      "state_breakdown": [
+        {
+          "category": "FIN",
+          "share_of_false_positives": 0.7909,
+          "share_of_correct_benign": 0.6584,
+          "over_representation": 1.2
+        },
+        {
+          "category": "INT",
+          "share_of_false_positives": 0.2041,
+          "share_of_correct_benign": 0.0281,
+          "over_representation": 7.25
+        },
+        {
+          "category": "CON",
+          "share_of_false_positives": 0.003,
+          "share_of_correct_benign": 0.2674,
+          "over_representation": 0.01
+        },
+        {
+          "category": "REQ",
+          "share_of_false_positives": 0.0018,
+          "share_of_correct_benign": 0.046,
+          "over_representation": 0.04
+        }
+      ]
+    },
+    "keras_mlp": {
+      "threshold_from_validation": 0.5202,
+      "false_positives": {
+        "validation": {
+          "count": 1329,
+          "benign_rows": 7784,
+          "fpr": 0.1707
+        },
+        "test": {
+          "count": 12376,
+          "benign_rows": 33666,
+          "fpr": 0.3676
+        }
+      },
+      "benign_score_distribution": {
+        "validation": {
+          "mean": 0.1259,
+          "std": 0.2565,
+          "p25": 0.0,
+          "median": 0.0,
+          "p75": 0.0006,
+          "p90": 0.5927
+        },
+        "test": {
+          "mean": 0.2744,
+          "std": 0.3285,
+          "p25": 0.0,
+          "median": 0.0001,
+          "p75": 0.5841,
+          "p90": 0.7351
+        },
+        "mean_shift": 0.1485,
+        "ks_statistic": 0.2281
+      },
+      "false_positive_confidence_on_test": {
+        "mean": 0.667,
+        "std": 0.1221,
+        "p25": 0.5654,
+        "median": 0.6281,
+        "p75": 0.7452,
+        "p90": 0.8627
+      },
+      "correct_benign_confidence_on_test": {
+        "mean": 0.0462,
+        "std": 0.1425,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 0.0,
+        "p90": 0.0335
+      },
+      "features_separating_false_positives_from_correct_benign": [
+        {
+          "feature": "dmean",
+          "cohens_d": -0.7538,
+          "mean_false_positive": 62.8349,
+          "mean_correct_benign": 261.2936,
+          "ks_statistic": 0.5793
+        },
+        {
+          "feature": "dload",
+          "cohens_d": -0.7005,
+          "mean_false_positive": 11790.0967,
+          "mean_correct_benign": 2373398.75,
+          "ks_statistic": 0.7052
+        },
+        {
+          "feature": "smean",
+          "cohens_d": 0.4658,
+          "mean_false_positive": 219.2584,
+          "mean_correct_benign": 120.9643,
+          "ks_statistic": 0.2207
+        },
+        {
+          "feature": "sload",
+          "cohens_d": 0.4272,
+          "mean_false_positive": 83435080.0,
+          "mean_correct_benign": 5741028.0,
+          "ks_statistic": 0.4491
+        },
+        {
+          "feature": "spkts",
+          "cohens_d": -0.39,
+          "mean_false_positive": 12.9375,
+          "mean_correct_benign": 31.2894,
+          "ks_statistic": 0.3282
+        },
+        {
+          "feature": "dpkts",
+          "cohens_d": -0.3719,
+          "mean_false_positive": 7.6745,
+          "mean_correct_benign": 39.2727,
+          "ks_statistic": 0.4554
+        },
+        {
+          "feature": "dbytes",
+          "cohens_d": -0.2732,
+          "mean_false_positive": 938.8343,
+          "mean_correct_benign": 31837.3164,
+          "ks_statistic": 0.5013
+        },
+        {
+          "feature": "rate",
+          "cohens_d": 0.1872,
+          "mean_false_positive": 33854.2734,
+          "mean_correct_benign": 16407.8887,
+          "ks_statistic": 0.5399
+        }
+      ],
+      "proto_breakdown": [
+        {
+          "category": "tcp",
+          "share_of_false_positives": 0.8272,
+          "share_of_correct_benign": 0.7642,
+          "over_representation": 1.08
+        },
+        {
+          "category": "udp",
+          "share_of_false_positives": 0.1724,
+          "share_of_correct_benign": 0.2278,
+          "over_representation": 0.76
+        },
+        {
+          "category": "arp",
+          "share_of_false_positives": 0.0,
+          "share_of_correct_benign": 0.0062,
+          "over_representation": 0.0
+        }
+      ],
+      "service_breakdown": [
+        {
+          "category": "none",
+          "share_of_false_positives": 0.8285,
+          "share_of_correct_benign": 0.6645,
+          "over_representation": 1.25
+        },
+        {
+          "category": "http",
+          "share_of_false_positives": 0.1385,
+          "share_of_correct_benign": 0.0951,
+          "over_representation": 1.46
+        },
+        {
+          "category": "ftp",
+          "share_of_false_positives": 0.0293,
+          "share_of_correct_benign": 0.0184,
+          "over_representation": 1.59
+        },
+        {
+          "category": "dns",
+          "share_of_false_positives": 0.0021,
+          "share_of_correct_benign": 0.1393,
+          "over_representation": 0.02
+        },
+        {
+          "category": "ftp-data",
+          "share_of_false_positives": 0.001,
+          "share_of_correct_benign": 0.044,
+          "over_representation": 0.02
+        },
+        {
+          "category": "smtp",
+          "share_of_false_positives": 0.0005,
+          "share_of_correct_benign": 0.0293,
+          "over_representation": 0.02
+        }
+      ],
+      "state_breakdown": [
+        {
+          "category": "FIN",
+          "share_of_false_positives": 0.8229,
+          "share_of_correct_benign": 0.6217,
+          "over_representation": 1.32
+        },
+        {
+          "category": "INT",
+          "share_of_false_positives": 0.166,
+          "share_of_correct_benign": 0.0263,
+          "over_representation": 6.31
+        },
+        {
+          "category": "CON",
+          "share_of_false_positives": 0.0103,
+          "share_of_correct_benign": 0.2992,
+          "over_representation": 0.03
+        },
+        {
+          "category": "REQ",
+          "share_of_false_positives": 0.0007,
+          "share_of_correct_benign": 0.0527,
+          "over_representation": 0.01
+        }
+      ]
+    },
+    "logistic_regression": {
+      "threshold_from_validation": 0.4274,
+      "false_positives": {
+        "validation": {
+          "count": 2288,
+          "benign_rows": 7784,
+          "fpr": 0.2939
+        },
+        "test": {
+          "count": 16141,
+          "benign_rows": 33666,
+          "fpr": 0.4794
+        }
+      },
+      "benign_score_distribution": {
+        "validation": {
+          "mean": 0.2391,
+          "std": 0.3024,
+          "p25": 0.0001,
+          "median": 0.036,
+          "p75": 0.6031,
+          "p90": 0.7211
+        },
+        "test": {
+          "mean": 0.3588,
+          "std": 0.33,
+          "p25": 0.0219,
+          "median": 0.2904,
+          "p75": 0.6963,
+          "p90": 0.7501
+        },
+        "mean_shift": 0.1198,
+        "ks_statistic": 0.1894
+      },
+      "false_positive_confidence_on_test": {
+        "mean": 0.6935,
+        "std": 0.068,
+        "p25": 0.6721,
+        "median": 0.6971,
+        "p75": 0.7414,
+        "p90": 0.7637
+      },
+      "correct_benign_confidence_on_test": {
+        "mean": 0.0506,
+        "std": 0.0825,
+        "p25": 0.0,
+        "median": 0.022,
+        "p75": 0.0496,
+        "p90": 0.1521
+      },
+      "features_separating_false_positives_from_correct_benign": [
+        {
+          "feature": "dload",
+          "cohens_d": -0.879,
+          "mean_false_positive": 14511.6318,
+          "mean_correct_benign": 2878250.5,
+          "ks_statistic": 0.7255
+        },
+        {
+          "feature": "dmean",
+          "cohens_d": -0.632,
+          "mean_false_positive": 100.4579,
+          "mean_correct_benign": 269.2778,
+          "ks_statistic": 0.5143
+        },
+        {
+          "feature": "smean",
+          "cohens_d": 0.4342,
+          "mean_false_positive": 204.8721,
+          "mean_correct_benign": 113.0973,
+          "ks_statistic": 0.2034
+        },
+        {
+          "feature": "spkts",
+          "cohens_d": -0.4048,
+          "mean_false_positive": 14.6538,
+          "mean_correct_benign": 33.6514,
+          "ks_statistic": 0.339
+        },
+        {
+          "feature": "dpkts",
+          "cohens_d": -0.3629,
+          "mean_false_positive": 11.615,
+          "mean_correct_benign": 42.4318,
+          "ks_statistic": 0.3442
+        },
+        {
+          "feature": "sload",
+          "cohens_d": 0.3308,
+          "mean_false_positive": 65850364.0,
+          "mean_correct_benign": 5245554.5,
+          "ks_statistic": 0.5446
+        },
+        {
+          "feature": "dbytes",
+          "cohens_d": -0.2604,
+          "mean_false_positive": 5144.9702,
+          "mean_correct_benign": 34601.457,
+          "ks_statistic": 0.3911
+        },
+        {
+          "feature": "rate",
+          "cohens_d": 0.2067,
+          "mean_false_positive": 32833.582,
+          "mean_correct_benign": 13599.8643,
+          "ks_statistic": 0.6195
+        }
+      ],
+      "proto_breakdown": [
+        {
+          "category": "tcp",
+          "share_of_false_positives": 0.8434,
+          "share_of_correct_benign": 0.7356,
+          "over_representation": 1.15
+        },
+        {
+          "category": "udp",
+          "share_of_false_positives": 0.154,
+          "share_of_correct_benign": 0.2566,
+          "over_representation": 0.6
+        },
+        {
+          "category": "arp",
+          "share_of_false_positives": 0.0,
+          "share_of_correct_benign": 0.0076,
+          "over_representation": 0.0
+        }
+      ],
+      "service_breakdown": [
+        {
+          "category": "none",
+          "share_of_false_positives": 0.7454,
+          "share_of_correct_benign": 0.7059,
+          "over_representation": 1.06
+        },
+        {
+          "category": "http",
+          "share_of_false_positives": 0.2051,
+          "share_of_correct_benign": 0.0245,
+          "over_representation": 8.38
+        },
+        {
+          "category": "ftp",
+          "share_of_false_positives": 0.0266,
+          "share_of_correct_benign": 0.0184,
+          "over_representation": 1.45
+        },
+        {
+          "category": "smtp",
+          "share_of_false_positives": 0.0217,
+          "share_of_correct_benign": 0.0159,
+          "over_representation": 1.37
+        },
+        {
+          "category": "dns",
+          "share_of_false_positives": 0.001,
+          "share_of_correct_benign": 0.1698,
+          "over_representation": 0.01
+        },
+        {
+          "category": "ftp-data",
+          "share_of_false_positives": 0.0001,
+          "share_of_correct_benign": 0.0541,
+          "over_representation": 0.0
+        }
+      ],
+      "state_breakdown": [
+        {
+          "category": "FIN",
+          "share_of_false_positives": 0.8434,
+          "share_of_correct_benign": 0.5596,
+          "over_representation": 1.51
+        },
+        {
+          "category": "INT",
+          "share_of_false_positives": 0.1554,
+          "share_of_correct_benign": 0.006,
+          "over_representation": 25.69
+        },
+        {
+          "category": "REQ",
+          "share_of_false_positives": 0.0012,
+          "share_of_correct_benign": 0.0635,
+          "over_representation": 0.02
+        },
+        {
+          "category": "CON",
+          "share_of_false_positives": 0.0,
+          "share_of_correct_benign": 0.3707,
+          "over_representation": 0.0
+        }
+      ]
+    }
+  },
+  "benign_population_shift": {
+    "question": "does the benign traffic itself differ between validation and test",
+    "numeric_features": [
+      {
+        "feature": "dmean",
+        "cohens_d": 0.299,
+        "mean_benign_val": 274.9852,
+        "mean_benign_test": 188.3379,
+        "ks_statistic": 0.2125
+      },
+      {
+        "feature": "dload",
+        "cohens_d": 0.1983,
+        "mean_benign_val": 2229593.25,
+        "mean_benign_test": 1505244.875,
+        "ks_statistic": 0.2461
+      },
+      {
+        "feature": "spkts",
+        "cohens_d": 0.1571,
+        "mean_benign_val": 32.3108,
+        "mean_benign_test": 24.5431,
+        "ks_statistic": 0.1392
+      },
+      {
+        "feature": "dpkts",
+        "cohens_d": 0.1327,
+        "mean_benign_val": 39.5506,
+        "mean_benign_test": 27.6568,
+        "ks_statistic": 0.1628
+      },
+      {
+        "feature": "rate",
+        "cohens_d": -0.1119,
+        "mean_benign_val": 12802.6182,
+        "mean_benign_test": 22821.3789,
+        "ks_statistic": 0.1683
+      },
+      {
+        "feature": "dbytes",
+        "cohens_d": 0.0934,
+        "mean_benign_val": 31557.041,
+        "mean_benign_test": 20478.6875,
+        "ks_statistic": 0.1909
+      },
+      {
+        "feature": "sload",
+        "cohens_d": -0.0758,
+        "mean_benign_val": 20821336.0,
+        "mean_benign_test": 34302236.0,
+        "ks_statistic": 0.141
+      },
+      {
+        "feature": "smean",
+        "cohens_d": -0.0624,
+        "mean_benign_val": 143.8627,
+        "mean_benign_test": 157.0983,
+        "ks_statistic": 0.0724
+      },
+      {
+        "feature": "dur",
+        "cohens_d": 0.0158,
+        "mean_benign_val": 0.9513,
+        "mean_benign_test": 0.8938,
+        "ks_statistic": 0.1409
+      },
+      {
+        "feature": "sbytes",
+        "cohens_d": -0.0047,
+        "mean_benign_val": 4337.4985,
+        "mean_benign_test": 4406.7124,
+        "ks_statistic": 0.1342
+      }
+    ],
+    "categorical": {
+      "proto": [
+        {
+          "category": "tcp",
+          "share_of_false_positives": 0.7873,
+          "share_of_correct_benign": 0.7387,
+          "over_representation": 1.07
+        },
+        {
+          "category": "udp",
+          "share_of_false_positives": 0.2074,
+          "share_of_correct_benign": 0.2469,
+          "over_representation": 0.84
+        },
+        {
+          "category": "arp",
+          "share_of_false_positives": 0.004,
+          "share_of_correct_benign": 0.0128,
+          "over_representation": 0.31
+        }
+      ],
+      "service": [
+        {
+          "category": "none",
+          "share_of_false_positives": 0.7248,
+          "share_of_correct_benign": 0.6418,
+          "over_representation": 1.13
+        },
+        {
+          "category": "http",
+          "share_of_false_positives": 0.1111,
+          "share_of_correct_benign": 0.0974,
+          "over_representation": 1.14
+        },
+        {
+          "category": "dns",
+          "share_of_false_positives": 0.0888,
+          "share_of_correct_benign": 0.1364,
+          "over_representation": 0.65
+        },
+        {
+          "category": "ftp-data",
+          "share_of_false_positives": 0.0282,
+          "share_of_correct_benign": 0.0492,
+          "over_representation": 0.57
+        },
+        {
+          "category": "ftp",
+          "share_of_false_positives": 0.0224,
+          "share_of_correct_benign": 0.0209,
+          "over_representation": 1.07
+        },
+        {
+          "category": "smtp",
+          "share_of_false_positives": 0.0187,
+          "share_of_correct_benign": 0.0301,
+          "over_representation": 0.62
+        }
+      ],
+      "state": [
+        {
+          "category": "FIN",
+          "share_of_false_positives": 0.6957,
+          "share_of_correct_benign": 0.7057,
+          "over_representation": 0.99
+        },
+        {
+          "category": "CON",
+          "share_of_false_positives": 0.193,
+          "share_of_correct_benign": 0.2256,
+          "over_representation": 0.86
+        },
+        {
+          "category": "INT",
+          "share_of_false_positives": 0.0776,
+          "share_of_correct_benign": 0.0536,
+          "over_representation": 1.45
+        },
+        {
+          "category": "REQ",
+          "share_of_false_positives": 0.0336,
+          "share_of_correct_benign": 0.0128,
+          "over_representation": 2.62
+        }
+      ]
+    }
+  },
+  "model_agreement_on_false_positives": {
+    "pairwise": {
+      "random_forest & keras_mlp": {
+        "both": 8901,
+        "only_random_forest": 569,
+        "only_keras_mlp": 3475,
+        "jaccard": 0.6876
+      },
+      "random_forest & logistic_regression": {
+        "both": 9397,
+        "only_random_forest": 73,
+        "only_logistic_regression": 6744,
+        "jaccard": 0.5796
+      },
+      "keras_mlp & logistic_regression": {
+        "both": 12202,
+        "only_keras_mlp": 174,
+        "only_logistic_regression": 3939,
+        "jaccard": 0.7479
+      }
+    },
+    "flagged_by_all_three": 8859,
+    "flagged_by_at_least_one": 16346,
+    "share_of_errors_shared_by_all": 0.542,
+    "interpretation": "A high shared share means the models fail on the same traffic, so combining them cannot fix it and the problem is in the data or the features. A low shared share means the errors are complementary and an architecture change could help."
+  },
+  "false_positive_discriminator": {
+    "method": "depth-3 tree separating RF false positives from correct benign rows",
+    "balanced_accuracy_on_its_own_sample": 0.8982,
+    "rules": "|--- dload <= -0.35\n|   |--- state_CON <= 0.50\n|   |   |--- smean <= -0.50\n|   |   |   |--- class: 0\n|   |   |--- smean >  -0.50\n|   |   |   |--- class: 1\n|   |--- state_CON >  0.50\n|   |   |--- dload <= -0.36\n|   |   |   |--- class: 0\n|   |   |--- dload >  -0.36\n|   |   |   |--- class: 0\n|--- dload >  -0.35\n|   |--- rate <= -0.33\n|   |   |--- class: 0\n|   |--- rate >  -0.33\n|   |   |--- dload <= -0.35\n|   |   |   |--- class: 0\n|   |   |--- dload >  -0.35\n|   |   |   |--- class: 0\n",
+    "note": "Features are standardised, so thresholds are in z-score units."
+  },
+  "permutation_importance_for_false_positives": [
+    {
+      "feature": "smean",
+      "importance": 0.02797,
+      "std": 0.00054
+    },
+    {
+      "feature": "sbytes",
+      "importance": 0.0191,
+      "std": 0.00031
+    },
+    {
+      "feature": "dload",
+      "importance": 0.01037,
+      "std": 0.00051
+    },
+    {
+      "feature": "sload",
+      "importance": 0.0087,
+      "std": 0.00064
+    },
+    {
+      "feature": "dbytes",
+      "importance": 0.00803,
+      "std": 0.00062
+    },
+    {
+      "feature": "service_none",
+      "importance": 0.00773,
+      "std": 0.00083
+    },
+    {
+      "feature": "spkts",
+      "importance": 0.00737,
+      "std": 0.00053
+    },
+    {
+      "feature": "dur",
+      "importance": 0.00693,
+      "std": 0.00042
+    },
+    {
+      "feature": "dmean",
+      "importance": 0.00567,
+      "std": 0.00073
+    },
+    {
+      "feature": "rate",
+      "importance": 0.00543,
+      "std": 0.00048
+    }
+  ],
+  "shap_on_random_forest_false_positives": {
+    "rows_explained": 800,
+    "reading": "positive mean_shap pushes the model TOWARDS calling the row an attack",
+    "features": [
+      {
+        "feature": "dload",
+        "mean_abs_shap": 0.06557,
+        "mean_shap": 0.06377
+      },
+      {
+        "feature": "rate",
+        "mean_abs_shap": 0.0501,
+        "mean_shap": 0.04305
+      },
+      {
+        "feature": "sload",
+        "mean_abs_shap": 0.03031,
+        "mean_shap": 0.02649
+      },
+      {
+        "feature": "dmean",
+        "mean_abs_shap": 0.02834,
+        "mean_shap": -0.00266
+      },
+      {
+        "feature": "smean",
+        "mean_abs_shap": 0.02372,
+        "mean_shap": -0.00296
+      },
+      {
+        "feature": "sbytes",
+        "mean_abs_shap": 0.02065,
+        "mean_shap": 0.00689
+      },
+      {
+        "feature": "state_INT",
+        "mean_abs_shap": 0.0201,
+        "mean_shap": -0.00641
+      },
+      {
+        "feature": "dpkts",
+        "mean_abs_shap": 0.01799,
+        "mean_shap": 0.01719
+      },
+      {
+        "feature": "service_none",
+        "mean_abs_shap": 0.0179,
+        "mean_shap": -0.01464
+      },
+      {
+        "feature": "dbytes",
+        "mean_abs_shap": 0.01784,
+        "mean_shap": 0.00422
+      }
+    ]
+  }
+}
