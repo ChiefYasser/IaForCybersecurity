@@ -74,25 +74,49 @@ META_FEATURES_NO_ISO = ["lr_prob", "rf_prob", "mlp_prob", "spread"]
 TARGET_FPR = 0.15
 
 
-def base_model_scores(X: np.ndarray) -> dict:
-    """Run the four detectors fitted on X_train and collect their raw outputs.
+def load_base_models(tuned: bool) -> dict:
+    """Load either the shipped detectors or the ones optimize_models.py selected.
 
-    The saved artifacts are loaded rather than refitted, so the base models provably
-    never saw the validation or test rows used below.
+    Both sets were fitted on X_train only, so the validation and test rows below are
+    unseen either way. Loading rather than refitting keeps that guarantee visible.
     """
     from tensorflow import keras  # imported late so the module loads without TF
 
-    lr_bundle = joblib.load(ARTIFACTS / "unsw_suricata_logreg.joblib")
-    rf_bundle = joblib.load(ARTIFACTS / "unsw_suricata_rf.joblib")
-    iso_bundle = joblib.load(ARTIFACTS / "unsw_suricata_isoforest.joblib")
-    mlp_meta = joblib.load(ARTIFACTS / "unsw_suricata_mlp_meta.joblib")
-    mlp = keras.models.load_model(mlp_meta["keras_path"])
+    if tuned:
+        lr = joblib.load(ARTIFACTS / "unsw_suricata_tuned_logreg.joblib")["model"]
+        rf = joblib.load(ARTIFACTS / "unsw_suricata_tuned_rf.joblib")["model"]
+        iso = joblib.load(ARTIFACTS / "unsw_suricata_tuned_isoforest.joblib")["model"]
+        mlp_path = ARTIFACTS / "unsw_suricata_tuned_mlp.keras"
+        if not mlp_path.exists():
+            raise FileNotFoundError(
+                f"{mlp_path} missing. Run blue/detection/optimize_models.py first so the "
+                "tuned MLP is saved alongside the other tuned models."
+            )
+        mlp = keras.models.load_model(mlp_path)
+        thresholds = {"lr": 0.5, "rf": 0.5, "mlp": 0.5, "iso": 0.0}
+    else:
+        lr_bundle = joblib.load(ARTIFACTS / "unsw_suricata_logreg.joblib")
+        rf_bundle = joblib.load(ARTIFACTS / "unsw_suricata_rf.joblib")
+        iso_bundle = joblib.load(ARTIFACTS / "unsw_suricata_isoforest.joblib")
+        mlp_meta = joblib.load(ARTIFACTS / "unsw_suricata_mlp_meta.joblib")
+        lr, rf = lr_bundle["model"], rf_bundle["binary_model"]
+        iso, mlp = iso_bundle["model"], keras.models.load_model(mlp_meta["keras_path"])
+        thresholds = {
+            "lr": float(lr_bundle.get("threshold", 0.5)),
+            "rf": float(rf_bundle.get("threshold", 0.5)),
+            "mlp": float(mlp_meta.get("threshold", 0.5)),
+            "iso": float(iso_bundle.get("threshold", 0.0)),
+        }
+    return {"lr": lr, "rf": rf, "iso": iso, "mlp": mlp, "thresholds": thresholds}
 
-    lr_prob = lr_bundle["model"].predict_proba(X)[:, 1]
-    rf_prob = rf_bundle["binary_model"].predict_proba(X)[:, 1]
-    mlp_prob = mlp.predict(X, batch_size=4096, verbose=0).ravel()
+
+def base_model_scores(X: np.ndarray, models: dict) -> dict:
+    """Collect the raw outputs of the four detectors on one split."""
+    lr_prob = models["lr"].predict_proba(X)[:, 1]
+    rf_prob = models["rf"].predict_proba(X)[:, 1]
+    mlp_prob = models["mlp"].predict(X, batch_size=4096, verbose=0).ravel()
     # Higher means more anomalous, matching predict_alerts.py.
-    iso_score = -iso_bundle["model"].score_samples(X)
+    iso_score = -models["iso"].score_samples(X)
 
     supervised = np.vstack([lr_prob, rf_prob, mlp_prob])
     return {
@@ -104,12 +128,7 @@ def base_model_scores(X: np.ndarray) -> dict:
         # RL priors: "critical" alerts are 87% real when the models agree and 49% when
         # they do not, so the spread carries information none of the three carries alone.
         "spread": supervised.max(axis=0) - supervised.min(axis=0),
-        "thresholds": {
-            "lr": float(lr_bundle.get("threshold", 0.5)),
-            "rf": float(rf_bundle.get("threshold", 0.5)),
-            "mlp": float(mlp_meta.get("threshold", 0.5)),
-            "iso": float(iso_bundle.get("threshold", 0.0)),
-        },
+        "thresholds": models["thresholds"],
     }
 
 
@@ -215,9 +234,17 @@ def main() -> None:
         default=0.5,
         help="Share of the validation split used to fit the meta-model; the rest calibrates.",
     )
+    parser.add_argument(
+        "--tuned",
+        action="store_true",
+        help="Use the optimised base models instead of the shipped ones.",
+    )
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--out-report", default=str(REPORTS_DIR / "c4_stacking_comparison.json"))
+    parser.add_argument("--out-report", default=None)
     args = parser.parse_args()
+    if args.out_report is None:
+        suffix = "_tuned" if args.tuned else ""
+        args.out_report = str(REPORTS_DIR / f"c4_stacking_comparison{suffix}.json")
 
     dataset = Path(args.dataset)
     if not dataset.exists():
@@ -239,9 +266,11 @@ def main() -> None:
         f"(threshold) | test={len(y_test)} (untouched)"
     )
 
-    print("[score] running the four base detectors ...")
-    scores_val = base_model_scores(X_val)
-    scores_test = base_model_scores(X_test)
+    models = load_base_models(args.tuned)
+    which = "tuned (optimize_models.py)" if args.tuned else "shipped (train_baselines / train_deep_anomaly)"
+    print(f"[models] base detectors: {which}")
+    scores_val = base_model_scores(X_val, models)
+    scores_test = base_model_scores(X_test, models)
 
     def subset(scores: dict, idx: np.ndarray) -> dict:
         return {k: (v[idx] if isinstance(v, np.ndarray) else v) for k, v in scores.items()}
@@ -325,6 +354,7 @@ def main() -> None:
             "unsupervised detector contribute anything once its weight is learned"
         ),
         "protocol": {
+            "base_models": which,
             "base_models_fitted_on": "X_train (loaded from artifacts, never refitted here)",
             "meta_model_fitted_on": f"{len(idx_meta)} validation rows",
             "threshold_calibrated_on": f"{len(idx_cal)} disjoint validation rows",

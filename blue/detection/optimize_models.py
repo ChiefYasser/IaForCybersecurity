@@ -364,6 +364,14 @@ def main() -> None:
     joblib.dump({"model": lr_res["best"]["model"], "params": lr_res["best"]["params"]}, ARTIFACTS / f"{TUNED_PREFIX}_logreg.joblib")
     joblib.dump({"model": rf_res["best"]["model"], "params": rf_res["best"]["params"]}, ARTIFACTS / f"{TUNED_PREFIX}_rf.joblib")
     joblib.dump({"model": iso_model, "params": iso_res["best"]["params"]}, ARTIFACTS / f"{TUNED_PREFIX}_isoforest.joblib")
+    if mlp_res is not None:
+        # Saved in Keras format so train_stacking.py --tuned can load it like the others.
+        mlp_res["best"]["model"].save(ARTIFACTS / f"{TUNED_PREFIX}_mlp.keras")
+        joblib.dump(
+            {"params": {k: str(v) for k, v in mlp_res["best"]["params"].items()},
+             "keras_path": str(ARTIFACTS / f"{TUNED_PREFIX}_mlp.keras")},
+            ARTIFACTS / f"{TUNED_PREFIX}_mlp_meta.joblib",
+        )
 
     Path(args.out_report).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out_report).write_text(json.dumps(report, indent=2), encoding="utf-8")

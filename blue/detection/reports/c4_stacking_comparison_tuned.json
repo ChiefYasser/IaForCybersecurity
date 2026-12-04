@@ -1,0 +1,166 @@
+{
+  "result_status": {
+    "status": "EXPLORATORY, not a clean held-out measurement",
+    "reason": "Selection happens on validation only, but the experimenter inspected test metrics during development and chose later experiments accordingly. Treat test numbers as optimistic; the Red Team traces are the uncontaminated set."
+  },
+  "random_seed": 42,
+  "requirement": "C4, comparison of an additional architecture beyond the minimum",
+  "question": "can a learned combiner beat the hand-written ensemble rule, and does the unsupervised detector contribute anything once its weight is learned",
+  "protocol": {
+    "base_models": "tuned (optimize_models.py)",
+    "base_models_fitted_on": "X_train (loaded from artifacts, never refitted here)",
+    "meta_model_fitted_on": "8080 validation rows",
+    "threshold_calibrated_on": "8081 disjoint validation rows",
+    "evaluated_on": "X_test, 53915 rows, untouched until final evaluation",
+    "target_fpr": 0.15,
+    "meta_features": [
+      "lr_prob",
+      "rf_prob",
+      "mlp_prob",
+      "iso_score",
+      "spread"
+    ],
+    "note": "Every tunable configuration gets its threshold chosen the same way, so the comparison is at one operating point rather than across several."
+  },
+  "results": {
+    "logistic_regression_alone": {
+      "recall": 0.5942021828238432,
+      "precision": 0.6095855709798359,
+      "f1": 0.6017955835646586,
+      "fpr": 0.2288956216954791,
+      "tp": 12032,
+      "fp": 7706,
+      "tn": 25960,
+      "fn": 8217,
+      "pr_auc": 0.7504184654967359,
+      "roc_auc": 0.8199324824869366,
+      "threshold": 0.6979,
+      "budget_met_on_calibration": true
+    },
+    "random_forest_alone": {
+      "recall": 0.9761963553755741,
+      "precision": 0.6412444040744826,
+      "f1": 0.7740381791483113,
+      "fpr": 0.32849165330006536,
+      "tp": 19767,
+      "fp": 11059,
+      "tn": 22607,
+      "fn": 482,
+      "pr_auc": 0.9463759030673374,
+      "roc_auc": 0.9612326439294223,
+      "threshold": 0.4158,
+      "budget_met_on_calibration": true
+    },
+    "keras_mlp_alone": {
+      "recall": 0.9515531631191664,
+      "precision": 0.642181042527663,
+      "f1": 0.7668397906592641,
+      "fpr": 0.3188974039089883,
+      "tp": 19268,
+      "fp": 10736,
+      "tn": 22930,
+      "fn": 981,
+      "pr_auc": 0.9033996580735222,
+      "roc_auc": 0.9330176790786233,
+      "threshold": 0.5432,
+      "budget_met_on_calibration": true
+    },
+    "isolation_forest_alone": {
+      "recall": 0.4535038767346536,
+      "precision": 0.6326994625878463,
+      "f1": 0.5283203405920087,
+      "fpr": 0.15834967029050082,
+      "tp": 9183,
+      "fp": 5331,
+      "tn": 28335,
+      "fn": 11066,
+      "pr_auc": 0.6214115727946746,
+      "roc_auc": 0.6392156153189764,
+      "threshold": 0.422,
+      "budget_met_on_calibration": true
+    },
+    "current_hand_written_rule": {
+      "recall": 0.9953084102918662,
+      "precision": 0.5954793913428867,
+      "f1": 0.7451473361186084,
+      "fpr": 0.40667141923602446,
+      "tp": 20154,
+      "fp": 13691,
+      "tn": 19975,
+      "fn": 95,
+      "threshold": "fixed rule: votes >= 2 or max_prob >= 0.85",
+      "budget_met_on_calibration": null,
+      "note": "no tunable threshold, so it cannot be held to the false positive budget"
+    },
+    "stacking_without_isolation_forest": {
+      "recall": 0.9747148007309003,
+      "precision": 0.638779209010292,
+      "f1": 0.771775470702094,
+      "fpr": 0.3315214162656686,
+      "tp": 19737,
+      "fp": 11161,
+      "tn": 22505,
+      "fn": 512,
+      "pr_auc": 0.9440343013396013,
+      "roc_auc": 0.9592882945239449,
+      "threshold": 0.3633,
+      "budget_met_on_calibration": true
+    },
+    "stacking_with_isolation_forest": {
+      "recall": 0.9747641858857228,
+      "precision": 0.6388736041430653,
+      "f1": 0.7718598467073361,
+      "fpr": 0.3314026020317234,
+      "tp": 19738,
+      "fp": 11157,
+      "tn": 22509,
+      "fn": 511,
+      "pr_auc": 0.9440546491095575,
+      "roc_auc": 0.9593142237105619,
+      "threshold": 0.3636,
+      "budget_met_on_calibration": true
+    }
+  },
+  "meta_model": {
+    "stacking_without_isolation_forest": {
+      "standardized_coefficients": {
+        "lr_prob": 1.0316,
+        "rf_prob": 2.9868,
+        "mlp_prob": 0.9443,
+        "spread": 0.4412
+      },
+      "intercept": -0.9087,
+      "ranked_by_influence": [
+        "rf_prob",
+        "lr_prob",
+        "mlp_prob",
+        "spread"
+      ]
+    },
+    "stacking_with_isolation_forest": {
+      "standardized_coefficients": {
+        "lr_prob": 1.0166,
+        "rf_prob": 2.9849,
+        "mlp_prob": 0.94,
+        "iso_score": 0.009,
+        "spread": 0.4398
+      },
+      "intercept": -0.8952,
+      "ranked_by_influence": [
+        "rf_prob",
+        "lr_prob",
+        "mlp_prob",
+        "spread",
+        "iso_score"
+      ]
+    }
+  },
+  "isolation_forest_contribution": {
+    "standardized_weight": 0.009,
+    "verdict": "negligible",
+    "f1_with": 0.7718598467073361,
+    "f1_without": 0.771775470702094,
+    "pr_auc_with": 0.9440546491095575,
+    "pr_auc_without": 0.9440343013396013
+  }
+}
