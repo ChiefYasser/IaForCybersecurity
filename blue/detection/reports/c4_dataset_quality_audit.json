@@ -1,0 +1,389 @@
+{
+  "audit": "dataset quality and preprocessing",
+  "changes_made": "none; this script only reads",
+  "files": {
+    "training": "data\\raw\\UNSW_NB15_training-set.csv",
+    "testing": "data\\raw\\UNSW_NB15_testing-set.csv"
+  },
+  "section_1_raw_files": {
+    "training": {
+      "rows": 175341,
+      "columns": 45,
+      "missing_values_total": 0,
+      "columns_with_missing": {},
+      "infinite_values": 0,
+      "exact_duplicate_rows_all_columns": 0,
+      "duplicate_rows_ignoring_id": 67601,
+      "unique_predictor_fingerprints": 101040,
+      "duplication_factor": 1.735,
+      "fingerprints_with_conflicting_labels": 229,
+      "rows_in_conflicting_groups": 940,
+      "class_distribution_pct": {
+        "1": 68.06,
+        "0": 31.94
+      },
+      "state_distribution_pct": {
+        "INT": 46.92,
+        "FIN": 44.38,
+        "CON": 7.5,
+        "REQ": 1.14,
+        "RST": 0.05,
+        "ECO": 0.01,
+        "PAR": 0.0,
+        "URN": 0.0
+      },
+      "proto_distribution_pct": {
+        "tcp": 45.59,
+        "udp": 36.09,
+        "unas": 6.89,
+        "arp": 1.63,
+        "ospf": 1.48
+      },
+      "service_distribution_pct": {
+        "-": 53.71,
+        "dns": 26.97,
+        "http": 10.68,
+        "smtp": 2.88,
+        "ftp-data": 2.28,
+        "ftp": 1.96
+      },
+      "attack_categories_pct": {
+        "Normal": 31.94,
+        "Generic": 22.81,
+        "Exploits": 19.04,
+        "Fuzzers": 10.37,
+        "DoS": 6.99,
+        "Reconnaissance": 5.98,
+        "Analysis": 1.14,
+        "Backdoor": 1.0,
+        "Shellcode": 0.65,
+        "Worms": 0.07
+      },
+      "outlier_share_by_feature": {
+        "dur": 0.0898,
+        "spkts": 0.1407,
+        "dpkts": 0.1188,
+        "sbytes": 0.1304,
+        "dbytes": 0.1604,
+        "rate": 0.0989,
+        "sload": 0.0771,
+        "dload": 0.2175,
+        "smean": 0.1182,
+        "dmean": 0.1332
+      }
+    },
+    "testing": {
+      "rows": 82332,
+      "columns": 45,
+      "missing_values_total": 0,
+      "columns_with_missing": {},
+      "infinite_values": 0,
+      "exact_duplicate_rows_all_columns": 0,
+      "duplicate_rows_ignoring_id": 26387,
+      "unique_predictor_fingerprints": 53946,
+      "duplication_factor": 1.526,
+      "fingerprints_with_conflicting_labels": 6,
+      "rows_in_conflicting_groups": 14,
+      "class_distribution_pct": {
+        "1": 55.06,
+        "0": 44.94
+      },
+      "state_distribution_pct": {
+        "FIN": 47.78,
+        "INT": 41.49,
+        "CON": 8.48,
+        "REQ": 2.24,
+        "ACC": 0.0,
+        "RST": 0.0,
+        "CLO": 0.0
+      },
+      "proto_distribution_pct": {
+        "tcp": 52.34,
+        "udp": 35.73,
+        "unas": 4.27,
+        "arp": 1.2,
+        "ospf": 0.82
+      },
+      "service_distribution_pct": {
+        "-": 57.27,
+        "dns": 25.95,
+        "http": 10.07,
+        "smtp": 2.25,
+        "ftp": 1.89,
+        "ftp-data": 1.7
+      },
+      "attack_categories_pct": {
+        "Normal": 44.94,
+        "Generic": 22.92,
+        "Exploits": 13.52,
+        "Fuzzers": 7.36,
+        "DoS": 4.97,
+        "Reconnaissance": 4.25,
+        "Analysis": 0.82,
+        "Backdoor": 0.71,
+        "Shellcode": 0.46,
+        "Worms": 0.05
+      },
+      "outlier_share_by_feature": {
+        "dur": 0.0713,
+        "spkts": 0.1238,
+        "dpkts": 0.1082,
+        "sbytes": 0.1126,
+        "dbytes": 0.1495,
+        "rate": 0.0753,
+        "sload": 0.0816,
+        "dload": 0.22,
+        "smean": 0.1449,
+        "dmean": 0.1203
+      }
+    }
+  },
+  "section_2_pipeline": {
+    "documented_sequence": [
+      {
+        "step": "0_raw",
+        "detail": "as read from CSV",
+        "train_rows": 175341,
+        "test_rows": 82332,
+        "train_attack_rate": 0.6806,
+        "test_attack_rate": 0.5506,
+        "train_INT_share": 0.4692,
+        "test_INT_share": 0.4149
+      },
+      {
+        "step": "1_clean_structure",
+        "detail": "drop id, normalise categoricals, coerce numerics, inf to NaN",
+        "train_rows": 175341,
+        "test_rows": 82332,
+        "train_attack_rate": 0.6806,
+        "test_attack_rate": 0.5506,
+        "train_INT_share": 0.4692,
+        "test_INT_share": 0.4149
+      },
+      {
+        "step": "2_drop_duplicates_per_file",
+        "detail": "pandas drop_duplicates over ALL columns INCLUDING the label",
+        "train_rows": 107740,
+        "test_rows": 55945,
+        "train_attack_rate": 0.5184,
+        "test_attack_rate": 0.3886,
+        "train_INT_share": 0.1831,
+        "test_INT_share": 0.1903
+      },
+      {
+        "step": "3_drop_cross_partition_duplicates",
+        "detail": "2030 test rows also present in train",
+        "train_rows": 107740,
+        "test_rows": 53915,
+        "train_attack_rate": 0.5184,
+        "test_attack_rate": 0.3756,
+        "train_INT_share": 0.1831,
+        "test_INT_share": 0.1615
+      }
+    ],
+    "deduplication_happens": "BEFORE the train/validation split, per file",
+    "deduplication_includes_the_label": true,
+    "consequence_of_including_the_label": "Two rows identical on every predictor but carrying different labels are NOT duplicates to pandas, so both survive. They can then land on opposite sides of the train/validation split. This is the mechanism behind the 7.6% of validation rows that have a feature-identical twin in training.",
+    "scaler_and_encoder_fitted_on": "training split only, after the split (verified in preprocess.py)",
+    "imputation_fitted_on": "training split medians only",
+    "feature_selection_uses_validation_or_test": false,
+    "rows_removed": {
+      "train_by_internal_dedup": 67601,
+      "test_by_internal_dedup": 26387,
+      "test_by_cross_partition_dedup": 2030
+    }
+  },
+  "section_3_cleaning_effect": {
+    "training": {
+      "raw_rows": 175341,
+      "cleaned_rows": 107740,
+      "removed_pct": 38.55,
+      "raw_duplication_factor": 1.735,
+      "raw_attack_rate": 0.6806,
+      "cleaned_attack_rate": 0.5184
+    },
+    "testing": {
+      "raw_rows": 82332,
+      "cleaned_rows": 53915,
+      "removed_pct": 34.52,
+      "raw_duplication_factor": 1.526,
+      "raw_attack_rate": 0.5506,
+      "cleaned_attack_rate": 0.3756
+    },
+    "question": "does the pipeline make training more homogeneous than testing"
+  },
+  "section_4_representativeness": {
+    "benign_numeric_features": {
+      "dmean": {
+        "cohens_d": 0.2663,
+        "ks_statistic": 0.2105,
+        "median_train": 89.0,
+        "median_test": 80.0
+      },
+      "dload": {
+        "cohens_d": 0.1855,
+        "ks_statistic": 0.2418,
+        "median_train": 513866.219,
+        "median_test": 12476.779
+      },
+      "spkts": {
+        "cohens_d": 0.1496,
+        "ks_statistic": 0.1343,
+        "median_train": 14.0,
+        "median_test": 10.0
+      },
+      "rate": {
+        "cohens_d": -0.1345,
+        "ks_statistic": 0.1686,
+        "median_train": 1508.296,
+        "median_test": 132.964
+      },
+      "dpkts": {
+        "cohens_d": 0.1295,
+        "ks_statistic": 0.1568,
+        "median_train": 12.0,
+        "median_test": 8.0
+      },
+      "dbytes": {
+        "cohens_d": 0.0953,
+        "ks_statistic": 0.1854,
+        "median_train": 1644.0,
+        "median_test": 354.0
+      },
+      "sload": {
+        "cohens_d": -0.0836,
+        "ks_statistic": 0.1394,
+        "median_train": 480025.875,
+        "median_test": 104280.371
+      },
+      "smean": {
+        "cohens_d": -0.0728,
+        "ks_statistic": 0.0752,
+        "median_train": 73.0,
+        "median_test": 73.0
+      },
+      "dur": {
+        "cohens_d": 0.0101,
+        "ks_statistic": 0.1393,
+        "median_train": 0.046,
+        "median_test": 0.278
+      },
+      "sbytes": {
+        "cohens_d": -0.0036,
+        "ks_statistic": 0.1283,
+        "median_train": 1540.0,
+        "median_test": 998.0
+      }
+    },
+    "state_share_pct": {
+      "train_benign": {
+        "FIN": 70.36,
+        "CON": 22.9,
+        "INT": 5.33,
+        "REQ": 1.25,
+        "RST": 0.14,
+        "ECO": 0.02
+      },
+      "test_benign": {
+        "FIN": 69.57,
+        "CON": 19.3,
+        "INT": 7.76,
+        "REQ": 3.36,
+        "ACC": 0.01,
+        "RST": 0.0
+      }
+    },
+    "service_share_pct": {
+      "train_benign": {
+        "none": 63.16,
+        "dns": 14.09,
+        "http": 9.97,
+        "ftp-data": 4.92,
+        "smtp": 3.03,
+        "ssh": 2.47
+      },
+      "test_benign": {
+        "none": 72.48,
+        "http": 11.11,
+        "dns": 8.88,
+        "ftp-data": 2.82,
+        "ftp": 2.24,
+        "smtp": 1.87
+      }
+    },
+    "proto_share_pct": {
+      "train_benign": {
+        "tcp": 73.55,
+        "udp": 25.05,
+        "arp": 1.22,
+        "ospf": 0.12,
+        "igmp": 0.03
+      },
+      "test_benign": {
+        "tcp": 78.73,
+        "udp": 20.74,
+        "arp": 0.4,
+        "igmp": 0.07,
+        "ospf": 0.06
+      }
+    },
+    "attack_categories_pct": {
+      "train": {
+        "Normal": 48.16,
+        "Exploits": 18.42,
+        "Fuzzers": 14.99,
+        "Reconnaissance": 6.98,
+        "Generic": 3.88,
+        "DoS": 3.53,
+        "Analysis": 1.48,
+        "Backdoor": 1.42,
+        "Shellcode": 1.01,
+        "Worms": 0.12
+      },
+      "test": {
+        "Normal": 62.44,
+        "Exploits": 13.71,
+        "Fuzzers": 8.58,
+        "Generic": 6.29,
+        "Reconnaissance": 4.22,
+        "DoS": 2.75,
+        "Shellcode": 0.68,
+        "Backdoor": 0.64,
+        "Analysis": 0.61,
+        "Worms": 0.08
+      }
+    },
+    "benign_prediction_scores": "Measured in Experiment 1, not recomputed here: benign test rows score +0.12 to +0.15 higher than benign training-file rows across all three supervised models, with KS 0.189 to 0.302."
+  },
+  "section_5_leakage": {
+    "target_leakage": {
+      "finding": "none found",
+      "evidence": "attack_cat is excluded from the feature set and is label-derived by construction; id is dropped; no predictor is computed from the label."
+    },
+    "preprocessing_leakage": {
+      "finding": "none in the current pipeline",
+      "evidence": "scaler, encoder and imputation medians are all fitted after the split, on training rows only"
+    },
+    "duplicate_leakage": {
+      "finding": "PRESENT",
+      "evidence": "drop_duplicates includes the label, so feature-identical rows with conflicting labels survive and can straddle the train/validation split.",
+      "severity": "7.6% of validation rows have a feature-identical twin in training"
+    },
+    "identifier_leakage": {
+      "finding": "none",
+      "evidence": "id is dropped in clean_structure"
+    },
+    "capture_artifacts": {
+      "finding": "cannot be tested directly",
+      "evidence": "UNSW-NB15 carries no capture-source column; the two published files are the only provenance signal"
+    },
+    "features_encoding_other_features": {
+      "smean == sbytes / spkts": 1.0,
+      "dmean == dbytes / dpkts": 1.0,
+      "rate == (spkts + dpkts - 1) / dur": 1.0,
+      "sload == sbytes * 8 / dur": 0.0272,
+      "dload == dbytes * 8 / dur": 0.4977,
+      "reading": "High agreement means the feature carries no independent information. This is redundancy and a source of correlated importances, NOT target leakage: all of these are derived from other predictors, never from the label."
+    }
+  }
+}
