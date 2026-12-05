@@ -27,7 +27,7 @@ stated) · **MISSING** (not done) · **NOT MINE** (another student's scope)
 | ID | Requirement | Implementation | Validation | Status |
 |---|---|---|---|---|
 | R1 | Red gives Blue documented scenarios and traces by end of week 2 | `docs/scenarios/SC1`, `SC2`, `lab/run_scenario.py` | scenario sheets and traces committed | NOT MINE, done |
-| R2 | Blue evaluates on Red scenarios **not** used for training | `blue/detection/evaluate_unseen.py`, `--attack-windows` | **no valid run exists**: the labelling bug is fixed and the guard is in place, but this needs a labelled capture with known attack windows | **MISSING** |
+| R2 | Blue evaluates on Red scenarios **not** used for training | `blue/detection/evaluate_unseen.py`, `--attack-windows` | the tool now runs end to end and produces a valid report (RF F1 0.831, AUC 0.967 on the replay), but the replay is the **same distribution** the models trained on, so this is a pipeline check and **not** R2. R2 still needs a labelled Red capture | **MISSING** |
 | R3 | At least one documented improvement loop: Red attacks, Blue measures and corrects, Red retries | [`docs/r3-improvement-loop.md`](r3-improvement-loop.md) | **closed and verified by Red's own instrument**: the inconsistent-packet-size rate on Blue's ART examples went from **100.0% to 0.0%** | **COMPLETE** |
 | R4 | Each student can explain the other pair's work | not a repository artefact | for the soutenance | n/a |
 | R5 | Work split within each pair, traced in the contribution sheet | `docs/contribution-abdellah.md` | covers one student; the team sheet is still missing | **PARTIAL** |

@@ -473,6 +473,34 @@ def evaluate_models(X: np.ndarray, y_true: np.ndarray) -> dict:
     return results
 
 
+def trace_provenance(eve_path: str) -> list[str]:
+    """Say where the trace came from, so "unseen" is never read as "generalisation".
+
+    A replay of the UNSW test split is drawn from the same distribution the models were
+    trained on. Those numbers measure that the pipeline runs end to end; they do NOT
+    measure generalisation to new traffic, and they do not satisfy R2, which asks for
+    Red scenarios that were not used for training. Without this note the table reads as
+    if it did, which is exactly the kind of mistake that got the first version of this
+    report withdrawn.
+    """
+    try:
+        with open(eve_path, encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                if '"replay"' in line and '"replay": true' in line.replace("True", "true"):
+                    return [
+                        "> **This is a replay, not an unseen capture.** The trace is built from "
+                        "UNSW-NB15 rows, the same distribution the models were trained on. These "
+                        "numbers show the pipeline works end to end. They are **not** evidence of "
+                        "generalisation to new traffic, and they do **not** satisfy R2, which "
+                        "requires Red scenarios not used for training.",
+                        "",
+                    ]
+                break
+    except OSError:
+        pass
+    return []
+
+
 def write_markdown_table(comparison: dict, eve_path: str, total_flows: int, out_md: str) -> None:
     lines = [
         "# S5 Unseen Suricata Trace Evaluation & Model Comparison",
@@ -480,6 +508,7 @@ def write_markdown_table(comparison: dict, eve_path: str, total_flows: int, out_
         f"- **Trace Source:** `{eve_path}`",
         f"- **Evaluated Flows:** `{total_flows}`",
         "",
+        *trace_provenance(eve_path),
         "| Model | Precision | Recall | F1-Score | ROC-AUC | False Positive Rate | Latency (ms/flow) |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
