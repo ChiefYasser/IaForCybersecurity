@@ -88,9 +88,8 @@ Nothing here is hidden in a footnote. These are real gaps.
    traffic.
 4. **Report, slides, video and the full contribution sheet are team deliverables.** I
    have not written them, and I will not invent my teammates' contributions.
-5. **No dashboard screenshot of the Explainable AI section.** Browser capture failed
-   repeatedly here. The section was verified running against real SHAP artefacts; the
-   generated figures are embedded in the contribution document instead.
+5. **The §9 demonstration has not been run end to end against live lab traffic**, since
+   that needs Docker. Every other part of the chain is verified against recorded traces.
 
 ---
 

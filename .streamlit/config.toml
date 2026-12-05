@@ -1,0 +1,16 @@
+# Dashboard theme. Product register: the design serves the task, so this is a
+# restrained palette with one accent reserved for primary actions and selection.
+# Severity colours live in app.py and are used for state only, never decoration.
+[theme]
+base = "dark"
+primaryColor = "#4c8dff"
+backgroundColor = "#0f1116"
+secondaryBackgroundColor = "#171a21"
+textColor = "#e6e8ee"
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

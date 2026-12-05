@@ -797,12 +797,11 @@ importance, explain one alert, false positives, and limitations. The limitations
 exists so that the caveats travel with the figures instead of being left in a document
 nobody opens.
 
-The dashboard was verified running against these artefacts, with the four tabs rendering
-real SHAP data. The screenshots above are the generated figures rather than a capture of
-that section: browser screenshot capture failed repeatedly in the environment this was
-built in, so a dashboard screenshot of the Explainable AI tabs is **not** included. The
-two existing dashboard screenshots in this document cover the RL advisory panel only.
-Anyone running `streamlit run dashboard/app.py` will see the section described here.
+![Explainable AI section](screenshots/dashboard-explainable-ai.jpg)
+
+The four tabs, the model selector and the explainer metadata, running against the real
+artefacts. `dload` leads the Random Forest at 0.0911 mean absolute SHAP, which is the
+same answer Experiment 1 reached independently.
 
 ---
 
