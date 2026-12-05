@@ -1,0 +1,180 @@
+# Requirement traceability matrix
+
+Every requirement identifier from the professor's `Projet-AI.docx`, where it is
+implemented, what validates it, and its honest status.
+
+**Rule applied: nothing is marked COMPLETE without evidence that was actually run.**
+Where a requirement belongs to a teammate, that is stated rather than claimed.
+
+Status values: **COMPLETE** (implemented and validated) · **PARTIAL** (implemented, gap
+stated) · **MISSING** (not done) · **NOT MINE** (another student's scope)
+
+---
+
+## Module A, Red Team assisted by AI
+
+| ID | Requirement | Implementation | Validation | Status |
+|---|---|---|---|---|
+| A1 | Two authorised scenarios | `docs/scenarios/SC1-reconnaissance.md`, `SC2-failed-logins.md`, `lab/attacker/scenarios/` | scenario sheets committed by Yassir | NOT MINE, done |
+| A2 | AI assistant classifying or prioritising observations | `red/assistant/assistant.py`, TF-IDF + Logistic Regression | `red/assistant/reports/assistant.json` | NOT MINE, done |
+| A3 | Record hypothesis, context, evidence, limits per scenario | `docs/scenarios/*.md` against `TEMPLATE.md` | sheets committed | NOT MINE, done |
+| A4 | Compare AI against a simple rule | `red/assistant/reports/assistant.md` | report committed | NOT MINE, done |
+
+---
+
+## Module B, data collection, preparation and quality
+
+| ID | Requirement | Implementation | Validation | Status |
+|---|---|---|---|---|
+| B1 | Use a cybersecurity dataset, lab logs if possible | UNSW-NB15 via `blue/data/download_dataset.py`; lab traces via `lab/run_scenario.py` | 175,341 + 82,332 rows downloaded and processed | **COMPLETE** |
+| B2 | Data dictionary, classes, sources | `blue/data/data-dictionary.md` (100 lines, incl. Suricata field mapping) | link repointed from the blank stub; `c4_dataset_quality_audit.json` | **COMPLETE** |
+| B3 | Missing values, duplicates, categories, normalisation, imbalance | `blue/data/preprocess.py` | 0 missing, 0 infinities confirmed; imbalance via `class_weight`; removal traced by class/state/category | **COMPLETE** |
+| B4 | Train/val/test split, transforms fitted on training only | `preprocess.py` splits then fits | audit confirms scaler, encoder and medians all post-split; imputation defect found and fixed | **COMPLETE** |
+| B5 | Avoid leakage: duplicates, identifiers, label-derived | `preprocess.py` + `blue/data/preprocess_grouped.py` | **2,030 cross-partition duplicates removed**; `id` dropped; group-aware splitting verified programmatically | **COMPLETE** |
+
+---
+
+## Module C, intelligent detection
+
+| ID | Requirement | Implementation | Validation | Status |
+|---|---|---|---|---|
+| C, supervised | Logistic Regression + Random Forest | `blue/detection/train_baselines.py` | `s3_baselines_metrics.json`, retuned in `c4_model_optimization.json` | **COMPLETE** |
+| C, unsupervised | K-Means **or** Isolation Forest | `blue/detection/train_deep_anomaly.py` | `s4_deep_anomaly_metrics.json`; `max_samples` 256 → 32768 raised Prec@1000 from 0.468 to 0.953 | **COMPLETE** |
+| C, neural | Simple MLP with TensorFlow or PyTorch | `train_deep_anomaly.py`, Keras 256-128-64 | tuned dropout; F1 0.736 → 0.754, FPR 0.430 → 0.368 | **COMPLETE** |
+| C1 | Explain the cost of false negatives and false positives | `docs/cost-of-errors.md` | written from the RL reward table so both agree | **COMPLETE** |
+| C2 | Do not rely on accuracy alone | every report | precision, recall, F1, FPR, ROC-AUC, PR-AUC, recall at fixed FPR, row- and fingerprint-weighted | **COMPLETE** |
+| C3 | Never present an anomaly score as proof of attack | ensemble keeps `is_anomaly` separate; SHAP labels the IF output as an anomaly score | **measured**: IF classification F1 0.539 against ranking Prec@1000 0.953, ROC-AUC 0.582 | **COMPLETE** |
+| C4 | Optional: other algorithms, compared | `train_stacking.py`, `optimize_models.py`, `experiment_features.py`, `experiment_duplicate_policy.py` | stacking **loses** to RF alone (F1 0.772 vs 0.774), reported as a negative result | **COMPLETE** |
+
+---
+
+## Module D, SOAR
+
+| ID | Requirement | Implementation | Validation | Status |
+|---|---|---|---|---|
+| D1 | Receive detection alerts | `blue/soar/playbooks.py` reads `ai_alerts.jsonl` | end-to-end run produces audit records | **COMPLETE** |
+| D2 | Documented priority per alert | `prioritize_alert`, P1/P2/P3 | `tests/test_playbooks.py` asserts every branch | **COMPLETE** |
+| D3 | At least two playbooks | `playbook_1_simulate_isolate_source`, `playbook_2_simulate_throttle_target` | tested both | **COMPLETE** |
+| D4 | Simulated actions: ticket, analysis, mock block, escalation | `build_simulated_actions`, all four types | tested, incl. the human-in-the-loop gate | **COMPLETE** |
+| D5 | Timestamped log: event, prediction, justification, human decision, result | `soar_audit.jsonl` | schema asserted in tests | **COMPLETE** |
+
+---
+
+## Module E, adversarial AI and robustness
+
+| ID | Requirement | Implementation | Validation | Status |
+|---|---|---|---|---|
+| E1 | Select a model, define a realistic threat | `blue/soar/adversarial_art.py`, targeted evasion towards benign on attack rows only | documented in the report | **COMPLETE** |
+| E2 | Perturbed examples on a local test set | ART FGSM, PGD, DeepFool, HopSkipJump | no action on any real system | **COMPLETE** |
+| E3 | Preserve domain constraints | ART feature mask freezes 154 one-hot columns; per-feature clipping; `enforce_feature_coherence` re-derives smean, dmean and rate | **0 categorical modified, 0 out of range, 0% coherence violation** on smean, dmean and rate | **COMPLETE** |
+| E4 | Compare before and after: recall, FNR, F1 | before/after plus an eps sweep | recall 0.958 → 0.004 under attack, 0.923 after defense | **COMPLETE** |
+| E5 | Implement at least one defense, measure it | adversarial training on PGD + DeepFool, plus input validation and repair | FNR 99.7% → 9.9% in family | **COMPLETE** |
+| E6 | Use ART or CleverHans where supported | ART throughout `adversarial_art.py` | `defense.py` used Gaussian noise and never imported ART; this closes E6 | **COMPLETE** |
+
+**E3 was PARTIAL and is now fixed.** Yassir's evasion report measured that my ART PGD
+examples broke `smean = sbytes/spkts` in **100% of rows**, which I verified
+independently. That was a fair criticism: I had enforced value ranges and categorical
+consistency but not coherence between derived features, which is what "coherence des
+caracteristiques" asks for.
+
+What the fix does. Three of the ten numeric features are exact functions of the others,
+measured at 100% agreement on the raw training file:
+
+    smean = sbytes / spkts        dmean = dbytes / dpkts        rate = (spkts + dpkts - 1) / dur
+
+`enforce_feature_coherence` inverts each adversarial row to real units with the same
+fitted scaler the models use, re-derives those three columns, and re-scales. `sload` and
+`dload` are deliberately **not** repaired: Experiment 6 measured them at 2.7% and 49.8%
+agreement with `sbytes*8/dur` and `dbytes*8/dur`, so they are not deterministic functions
+of these columns and inventing a formula would be guesswork.
+
+One subtlety cost a second iteration. The first version clipped every feature to its
+training range *after* repairing, which silently undid the repair and still left **97.8%**
+of rows incoherent. Because `(sbytes, spkts, smean)` has only two degrees of freedom, a
+derived column can never be clipped on its own. The working version clamps the *ratio* to
+its training range and back-solves the byte count, so the range constraint and the
+coherence constraint hold together. Measured after the fix: **0% violation on all three,
+0 values out of range.**
+
+**The result that matters for E5.** I expected coherence to weaken the attack and deflate
+the defense numbers. It did not: the attack still reaches **99.6% FNR** on the undefended
+model with coherence enforced. So the defense was *not* merely learning to spot physically
+impossible flows, and the earlier E5 result stands rather than being invalidated. Clean
+recall 0.958, adversarial FNR 0.996 before the defense and 0.039 after.
+
+Seven tests in `tests/test_adversarial_art.py::TestFeatureCoherence` pin this, including
+one asserting that a scaler fitted on different columns is rejected rather than used to
+invert rows into nonsense.
+
+---
+
+## Section 7.6, reinforcement learning
+
+| Requirement | Implementation | Validation | Status |
+|---|---|---|---|
+| Simulated environment, ignore/analyse/escalate | `blue/soar/rl_triage.py` | runs in ~20s | **COMPLETE** |
+| Discrete states: gravité, confiance, coût | 27 states; confidence = ensemble agreement | `b3_rl_priors.json`, measured from the real detectors | **COMPLETE** |
+| Rewards and a reference policy | reward table; P1/P2/P3 rule as reference | agent 1.8% missed attacks vs rule 15.2% | **COMPLETE** |
+| Tabular method | Q-learning, 27x3 table | 29 tests | **COMPLETE** |
+| No action on real infrastructure | advisory only | a test greps the source for `subprocess`, `socket`, `iptables` | **COMPLETE** |
+
+---
+
+## Section 7.7, TensorFlow and PyTorch
+
+| Requirement | Implementation | Status |
+|---|---|---|
+| Main MLP, Blue Team | Keras 256-128-64, `train_deep_anomaly.py` | **COMPLETE** |
+| Mini-example, second framework, Red Team | `red/mini_pytorch/mlp.py`, PyTorch 64-32-1 | NOT MINE, done |
+
+---
+
+## Section 8, mandatory baseline and bonuses
+
+| Item | Status | Evidence |
+|---|---|---|
+| Two documented offensive scenarios | NOT MINE, done | `docs/scenarios/` |
+| Reproducible preparation pipeline | **COMPLETE** | `preprocess.py` + `s2_data_quality.json` |
+| Logistic Regression + Random Forest | **COMPLETE** | `s3_baselines_metrics.json` |
+| K-Means or Isolation Forest | **COMPLETE** | `s4_deep_anomaly_metrics.json` |
+| One MLP | **COMPLETE** | same |
+| Two simulated SOAR playbooks | **COMPLETE** | `playbooks.py` |
+| One adversarial experiment and one defense | **COMPLETE** | `e6_art_adversarial.json` |
+| Dashboard, logs, end-to-end demo | **PARTIAL** | dashboard and logs work; full demo needs Docker |
+| *Bonus*: SHAP interpretability | **COMPLETE** | `explain_shap.py`, 8 figures, dashboard section |
+| *Bonus*: RL agent in the decision simulator | **COMPLETE** | advisory panel in the dashboard |
+| *Bonus*: near real-time collection | NOT MINE | `lab/run_scenario.py` |
+
+---
+
+## Section 9, demonstration scenario
+
+| Step | Status | Blocker |
+|---|---|---|
+| 1. Controlled event produced in the lab | **BLOCKED** | Docker daemon not running in this environment |
+| 2. Collector records events with timestamps | implemented, untested here | same |
+| 3. AI detector classifies, dashboard shows it | **COMPLETE** with fixtures | real traces need step 1 |
+| 4. SOAR playbook selected, action simulated and logged | **COMPLETE** | verified end to end |
+| 5. Adversarial variant, degradation, defense, comparison | **COMPLETE** | `adversarial_art.py` |
+
+---
+
+## Section 12, deliverables
+
+| Deliverable | Status | Location |
+|---|---|---|
+| Code repository with README, requirements, run instructions | **COMPLETE** | repo root |
+| Technical report, 15–25 pages | **MISSING** | team deliverable, not written |
+| Presentation, 10–15 slides | **MISSING** | team deliverable |
+| Demonstration, 5–8 minutes | **MISSING** | needs Docker and a recording |
+| Contribution sheet for all students | **PARTIAL** | `docs/contribution-abdellah.md` covers one student; I will not invent the others' |
+| Comparative tables | **COMPLETE** | `c4_*.json` reports |
+
+---
+
+## Honest summary of what is not done
+
+1. **Demonstration workflow needs Docker**, which is not running here.
+2. **S5 / R2 unseen-trace evaluation**: the labelling bug is fixed and the tooling accepts `--attack-windows`, but no valid run exists.
+3. **Report, slides, video, full contribution sheet**: team deliverables. I will not fabricate teammates' contributions.
+4. **Cross-capture threshold transfer is unsolved.** Five strategies tested; none reliably delivers a requested FPR on a different capture.

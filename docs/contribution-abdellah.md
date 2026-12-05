@@ -18,7 +18,10 @@ which is an audit and repair of his modules.
 | 5 | Audit and repair of the Blue pipeline | B2, B4, B5, C1, C2, C3, R2 | `blue/data/preprocess.py`, `blue/detection/` |
 | 6 | Controlled optimisation of the four required detectors | C4 | `blue/detection/optimize_models.py` |
 | 7 | Stacked ensemble, an additional experiment | C4 | `blue/detection/train_stacking.py` |
-| 8 | Test suite, 160 tests | quality | `tests/` |
+| 7b | Cleaning policy, duplicate frequency and threshold transfer | B3, B5, C2, C4 | `blue/detection/experiment_*.py` |
+| 8 | Explainability with SHAP, wired into the dashboard | section 8 bonus, C3 | `blue/detection/explain_shap.py` |
+| 9 | Requirement traceability matrix | section 12 | [`requirement-traceability.md`](requirement-traceability.md) |
+| 10 | Test suite, 168 tests | quality | `tests/` |
 
 ## How to run it
 
@@ -30,7 +33,7 @@ pip install -r requirements.txt
 python blue/soar/rl_triage.py                     # Q-learning triage experiment
 python blue/soar/adversarial_art.py               # ART attack and defense
 python blue/soar/adversarial_art.py --black-box   # adds the decision-based attacks, slow
-pytest tests/ -q                                  # 160 tests
+pytest tests/ -q                                  # 168 tests
 ```
 
 The full Blue pipeline, to regenerate everything from the raw dataset:
@@ -66,6 +69,7 @@ python blue/soar/rl_triage.py                # then the agent trains on measured
 | [Cost of errors](cost-of-errors.md) | why a false negative costs more than a false positive here (C1, C2, C3) |
 | [S5 withdrawal notice](../blue/detection/reports/s5_unseen_comparison.md) | why the first unseen-trace evaluation was invalid |
 | [Progress journal](journal.md) | daily log including abandoned approaches (L2) |
+| [Requirement traceability](requirement-traceability.md) | every requirement ID, where it is implemented, its evidence and honest status |
 
 | Generated report | Produced by |
 |---|---|
@@ -75,6 +79,12 @@ python blue/soar/rl_triage.py                # then the agent trains on measured
 | `blue/soar/reports/b3_rl_priors.json` | `blue/soar/fit_rl_priors.py` |
 | `blue/soar/reports/b3_rl_triage.json` | `blue/soar/rl_triage.py` |
 | `blue/soar/reports/e6_art_adversarial.json` | `blue/soar/adversarial_art.py` |
+| `blue/soar/reports/e9_cross_family_stability.json` | `blue/soar/experiment_cross_family.py` |
+| `blue/detection/reports/c4_model_optimization.json` | `blue/detection/optimize_models.py` |
+| `blue/detection/reports/c4_cleaning_redundancy.json` | `blue/detection/experiment_cleaning_redundancy.py` |
+| `blue/detection/reports/c4_duplicate_policy.json` | `blue/detection/experiment_duplicate_policy.py` |
+| `blue/detection/reports/c4_calibration_transfer.json` | `blue/detection/experiment_calibration.py` |
+| `blue/detection/reports/shap/shap_report.json` | `blue/detection/explain_shap.py` |
 
 ---
 
@@ -241,6 +251,59 @@ columns, so its output is projected back onto the valid domain (frozen columns r
 values clipped) before use. That projection is what E3 asks for anyway, and it keeps the
 two families comparable.
 
+### E3: the Red Team found a real defect in my attack, and it is now fixed
+
+Yassir's evasion report measured that my ART examples broke the identity
+`smean = sbytes/spkts` in **100% of rows**, while his own hand-built perturbations broke
+it in 0%. I reproduced it independently rather than taking it on trust, and he was right.
+
+E3 asks to "conserver les contraintes metier". I had enforced two of the three things
+that phrase covers, value ranges and categorical consistency, and missed the third:
+**coherence between features that are functions of each other**. A flow whose mean packet
+size contradicts its own byte and packet counts is traffic no sensor could ever record,
+so an attack that produces one is not demonstrating evasion.
+
+Three of the ten numeric features are exact functions of the others. I measured this on
+the raw training file rather than assuming it, and all three agree on 100% of rows:
+
+```
+smean = sbytes / spkts          dmean = dbytes / dpkts          rate = (spkts + dpkts - 1) / dur
+```
+
+`enforce_feature_coherence` inverts each adversarial row to real units using the same
+fitted scaler the models use, re-derives those three columns, and re-scales. `sload` and
+`dload` are deliberately **not** repaired: Experiment 6 measured them at **2.7%** and
+**49.8%** agreement with `sbytes*8/dur` and `dbytes*8/dur`, so they are not deterministic
+functions of these columns, and inventing a formula for them would have been guesswork
+dressed as rigour.
+
+**The mistake inside the fix, which is worth recording.** My first version repaired the
+derived columns and then clipped every feature to its training range, exactly as before.
+That silently undid the repair: **97.8% of rows were still incoherent**. The reason is
+that `(sbytes, spkts, smean)` carries only two degrees of freedom, so a derived column
+can never be clipped on its own. The working version clamps the *ratio* into its training
+range and back-solves the byte count, so the range constraint and the coherence
+constraint hold at the same time instead of fighting.
+
+| Attack path | smean | dmean | rate | values out of range |
+|---|---|---|---|---|
+| White-box PGD | **0%** | **0%** | **0%** | **0** |
+| Black-box HopSkipJump | **0%** | **0%** | **0%** | **0** |
+
+Applied to the black-box path too, not only the gradient attacks, since a constraint that
+holds only where it is convenient is not a constraint.
+
+**The result that actually mattered.** I expected this to deflate my E5 numbers, because
+a defense might look good merely by rejecting impossible flows. It did not: with coherence
+enforced the attack still reaches **99.6% FNR** against the undefended model. So the
+defense was not learning to spot physical nonsense, and the earlier E5 result stands
+rather than being invalidated. Constraining the attacker is also the harder test, so the
+numbers below are measured against a more realistic adversary than before.
+
+Seven tests in `tests/test_adversarial_art.py::TestFeatureCoherence` pin this, including
+one that asserts a scaler fitted on different columns is *rejected* rather than used to
+invert rows into nonsense.
+
 ### The defense still does not survive a different attack family
 
 This is the most important result in my part, it is negative, and **the standard remedy
@@ -251,20 +314,44 @@ sees only the predicted label and walks the boundary geometrically.
 
 | Test | Attack | Relationship to training | Baseline | Defended |
 |---|---|---|---|---|
-| Easy | FGSM | same L-infinity family as PGD | 99.7% FNR | **9.9% FNR** |
-| **Hard** | **HopSkipJump** | **decision-based, gradient-free** | **48.7% evaded** | **100.0% evaded** |
+| Easy | FGSM | same L-infinity family as PGD | 99.6% FNR | **3.9% FNR** |
+| **Hard** | **HopSkipJump** | **decision-based, gradient-free** | **67.8% to 76.3% evaded** | **89.7% to 94.8% evaded** |
 
 Against FGSM the defense looks excellent, because FGSM and PGD share a threat model, so
-that test was never informative. Against HopSkipJump the defended model is evaded on
-**every row it previously detected, 38 of 38**, while the undefended baseline is evaded
-on 48.7%. The defended model is *more* evadable than the undefended one.
+that test was never informative. Against HopSkipJump the defended model is evaded *more*
+often than the undefended one. Adversarial training against gradient attacks did not buy
+robustness against a boundary-walking search, and appears to reshape the boundary in a
+way that helps it.
 
 I attempted the textbook fix, multi-norm adversarial training, by adding DeepFool's L2
-examples. It improved the in-family numbers and changed nothing here. The honest
-conclusion is that adversarial training against gradient attacks does not buy robustness
-against a decision-based attack on this model, and may reshape the boundary in a way
-that helps a boundary-walking search. Anyone reading the before-and-after table without
-this test would draw the wrong conclusion.
+examples. It improved the in-family numbers and changed nothing here.
+
+**Why this is stated as a range, and a correction to an earlier version of this document.**
+An earlier draft reported this as "100% evaded, 38 of 38" against "48.7%" for the
+baseline, taken from one run. That was not sound. ART exposes no seed for HopSkipJump's
+internal random directions, and on 60 rows a single run is a noisy estimate: two
+consecutive runs during this work disagreed about which model was *worse*. A figure that
+can flip direction between runs cannot support the strongest claim in my part, so I
+rebuilt the comparison as a repeated paired experiment
+(`blue/soar/experiment_cross_family.py`, report `e9_cross_family_stability.json`): both
+models attacked on identical rows with an identical budget, across five seeds.
+
+| Seed | Baseline evaded | Defended evaded | Recall difference |
+|---|---|---|---|
+| 0 | 67.8% | 94.8% | -0.250 |
+| 1 | 69.5% | 89.7% | -0.183 |
+| 2 | 69.5% | 93.1% | -0.200 |
+| 3 | 74.6% | 91.4% | -0.133 |
+| 4 | 76.3% | 89.7% | -0.117 |
+
+Mean difference in recall **-0.177, standard deviation 0.053, negative in 5 seeds out of
+5.** The *direction* is therefore reportable and the conclusion stands; the *magnitude* is
+not precise and the original "100%" figure should not be quoted. This is the honest form
+of the finding, and it is stronger than the single run it replaces because it survives
+repetition rather than depending on a draw.
+
+These numbers are also measured against an attacker now constrained to emit coherent
+flows (see E3 above), which is the harder and more realistic test.
 
 Evasion is counted only on rows the model classified correctly before the attack.
 Without that, a failed attack shows up as recall going *up*, which looks like the attack
@@ -276,13 +363,14 @@ helped the detector. The report records `rows_detected_before_attack`,
 | Model | Attack | Access | Evaded, of rows detected |
 |---|---|---|---|
 | Logistic regression | PGD | gradients, white box | ~100% |
-| Logistic regression | HopSkipJump | labels only, black box | 100% (defended), 48.7% (baseline) |
+| Logistic regression | HopSkipJump | labels only, black box | 89.7-94.8% (defended), 67.8-76.3% (baseline) |
 | Random Forest | HopSkipJump | labels only, black box | **0 of 38** |
 
-Re-run at `max_iter=12` and `max_eval=600`, three times the earlier budget and 229
-seconds for 40 rows, HopSkipJump evaded the Random Forest on **zero** rows. That is a
-much better established floor than the earlier 2.6% at `max_iter=4`, but it is still a
-floor: it says this attack at this budget failed, not that the model is robust. The
+Re-run at `max_iter=12` and `max_eval=600`, three times the earlier budget and 230
+seconds for 60 rows, HopSkipJump evaded the Random Forest on **zero of 57 rows it had
+detected** (`attack_failed: true` in the report). That is a much better established floor
+than the earlier 2.6% at `max_iter=4`, but it is still a floor: it says this attack at
+this budget failed, not that the model is robust. The
 contrast is the useful part. The same attack that defeats the defended logistic
 regression completely cannot touch the forest.
 
@@ -454,12 +542,12 @@ the two are consistent rather than separately invented.
 
 ## 6. Tests
 
-160 tests, `pytest tests/ -q`, about 11 seconds.
+168 tests, `pytest tests/ -q`, about 17 seconds.
 
 | File | Covers |
 |---|---|
 | `tests/test_rl_triage.py` | state encoding, cost boundaries, environment invariants, determinism, and the claim that the agent beats the reference rule |
-| `tests/test_adversarial_art.py` | constraint construction, input repair, threshold tuning, metric arithmetic, and that every ART attack respects E3 |
+| `tests/test_adversarial_art.py` | constraint construction, input repair, threshold tuning, metric arithmetic, and that every ART attack respects E3, including the seven `TestFeatureCoherence` tests on derived-feature repair |
 | `tests/test_playbooks.py` | prioritisation, all four D4 action types, the human-in-the-loop gate, and the D5 audit schema |
 | `tests/test_dashboard.py` | the dashboard imported against real log files with Streamlit stubbed, plus the RL state mapping |
 | `tests/test_data_quality.py` | cross-partition duplicate removal, training-only imputation, the labelling rules, and the degenerate-label guard |
@@ -549,6 +637,171 @@ run against them.
 
 ---
 
+## 7b. Data-policy experiments that changed nothing, and why that is the point
+
+Three experiments asked whether the pipeline's data handling was leaving performance on
+the table. All three answered no. **No change was adopted from any of them, and
+`preprocess.py` is untouched.** They are reported because an experiment that fails to
+beat the baseline is evidence the baseline is sound, and because quietly deleting them
+would make the kept results look luckier than they are.
+
+All three are run **group-disjoint on a SHA-256 fingerprint of the raw predictor vector**,
+with partitions drawn from the training file only. The official test file was examined
+repeatedly during the optimisation work, so it is no longer an untouched benchmark and is
+never used to pick anything.
+
+### Experiment 6: cleaning policy, duplicates and feature redundancy
+
+Measured the functional dependencies between the numeric columns, on the raw file:
+
+| Identity | Agreement |
+|---|---|
+| `smean == sbytes/spkts` | **100%** |
+| `dmean == dbytes/dpkts` | **100%** |
+| `rate == (spkts+dpkts-1)/dur` | **100%** |
+| `sload == sbytes*8/dur` | 2.7% |
+| `dload == dbytes*8/dur` | 49.8% |
+
+Three columns are exactly redundant, and the numeric block is visibly collinear: VIF 73.9
+for `dpkts`, 63.6 for `spkts`, 58.4 for `dbytes`, 47.9 for `sbytes`, all far above the
+usual flag of 10. The textbook move is to drop the redundant features. **Ablation showed
+that hurts every model**, so they stayed. Collinearity damages coefficient
+*interpretation*, which is why the SHAP caveat above exists, not predictive performance.
+
+This experiment is also what made the E3 fix possible: those three identities are exactly
+what `enforce_feature_coherence` restores.
+
+It also found **229 fingerprints carrying contradictory labels**, 940 rows, 0.54% of the
+data, every one of them in state `INT`. They are **preserved, never deleted**: a
+deterministic model cannot answer one input two ways, so this is an irreducible error
+floor of about 0.18%, not a bug to clean away. Deleting them would have flattered every
+metric in this document.
+
+### Experiment 7: does duplicate frequency carry information?
+
+Five training policies, identical evaluation rows, only the training data varies:
+
+| Policy | Recall | F1 | FPR | PR-AUC |
+|---|---|---|---|---|
+| A, deduplicate (current) | 0.970 | 0.9592 | 0.111 | 0.9952 |
+| B, keep every duplicate | 0.960 | 0.9587 | 0.091 | 0.9952 |
+| C, inverse-frequency weights | 0.979 | 0.9589 | 0.135 | 0.9952 |
+| D, cap at 3 | 0.977 | 0.9593 | 0.128 | 0.9952 |
+| D, cap at 5 | 0.956 | 0.9581 | 0.084 | 0.9952 |
+
+**PR-AUC is identical to four decimal places across all five.** The policies trade recall
+against false positives along one curve and none of them moves the curve. Duplicate
+frequency carries no usable signal here, so the simplest policy stays.
+
+### Experiment 8: asking for a false positive rate and actually getting it
+
+An operator says "I will tolerate 10% false positives". Five strategies were tested for
+whether the realised FPR on a *different capture* matches the request, judged on
+`|realised FPR - requested budget|`.
+
+Isotonic regression was the best strategy in 10 of 12 model-and-budget cells, and it is
+still not good enough. At a 10% budget the transfer error is 0.046 for logistic
+regression but **0.116 for the random forest and 0.125 for the MLP**, meaning the operator
+asked for 10% and got roughly 22%. My own hypothesis, thresholding on the alert-rate
+quantile, was **consistently the worst of the five** (0.10 to 0.23 error everywhere).
+
+**This is the one problem in my part I did not solve.** The honest statement is that a
+threshold chosen on one capture does not transfer to another, and the cause is covariate
+shift rather than miscalibration: isotonic regression improves the Brier score on the
+calibration capture (0.0871 raw to 0.0729) and still misses the budget on the next one.
+Anything deployed on new traffic needs its threshold re-fitted on labelled data from that
+traffic, and the dashboard should not imply otherwise.
+
+---
+
+## 8. Explainable AI with SHAP (section 8 bonus)
+
+Section 8 lists interpretability as a bonus. `blue/detection/explain_shap.py` produces
+global importance, per-alert explanations and a false-positive study for all four
+required detectors, and the dashboard reads the artefacts it writes.
+
+**Explainers are matched to models, not chosen once.** This is the part that is easy to
+get wrong, because SHAP will happily return numbers from the wrong explainer:
+
+| Model | Explainer | Why |
+|---|---|---|
+| Random Forest | `TreeExplainer` | exact for tree ensembles |
+| Isolation Forest | `TreeExplainer` | exact, and it is also a forest |
+| Logistic Regression | `LinearExplainer` | exact for a linear model |
+| Keras MLP | `GradientExplainer` | expected gradients; `KernelExplainer` would cost thousands of forward passes per row |
+
+The background sample is 200 rows **drawn from the training split only**. Drawing it from
+the evaluation data would leak that distribution into the baseline value that every SHAP
+number is measured against.
+
+### What the models actually look at
+
+`dload`, the destination-to-source load, is the top feature for the Random Forest
+(0.0911 mean |SHAP|), the logistic regression (4.165) and the MLP (0.140). Three model
+families trained independently agree on the same dominant signal, which is consistent
+with Experiment 1 and is reassuring: it means the ensemble is not three different
+accidents.
+
+### Why the detector raises false alarms
+
+This is the question the optimisation work kept running into, and SHAP answers it
+directly. Comparing mean SHAP values on the Random Forest's **142 false positives**
+against its **340 correctly-identified benign flows**:
+
+| Feature | Mean SHAP, false positive | Mean SHAP, correct benign | Gap |
+|---|---|---|---|
+| `dload` | +0.070 | -0.080 | **0.150** |
+| `rate` | +0.039 | -0.031 | 0.070 |
+| `dmean` | +0.002 | -0.044 | 0.046 |
+| `dpkts` | +0.017 | -0.028 | 0.045 |
+| `sload` | +0.027 | -0.012 | 0.039 |
+
+The same feature that makes the detector work is the one that makes it wrong: benign
+flows with an unusually high `dload` get pushed across the line. That is a concrete,
+checkable statement about the model's failure mode, which "the FPR is 0.37" is not.
+
+### Three limitations recorded in the report
+
+1. **A SHAP value is not a cause.** It is a feature's contribution to *this model's*
+   output, not a claim about what causes an intrusion.
+2. **Redundant features split credit arbitrarily.** `smean`, `dmean` and `rate` are exact
+   functions of other columns, so their *relative* ranking should not be over-read. This
+   is the same identity structure that E3 above depends on.
+3. **Not every explainer is exact.** `TreeExplainer` and `LinearExplainer` are;
+   `GradientExplainer` approximates and varies slightly between runs with the background
+   sample.
+
+### The Isolation Forest explanations carry a warning in the artefact itself
+
+C3 forbids presenting an anomaly score as proof of attack, so the report embeds the
+warning next to the numbers rather than in prose somewhere else: these explain an
+**anomaly score**, not a classification. The Isolation Forest is a ranking aid
+(Prec@1000 0.953) and a weak classifier (F1 0.539), and its SHAP values must not be read
+as evidence of an attack.
+
+The dashboard surfaces all of this under **Explainable AI**, in four tabs: global
+importance, explain one alert, false positives, and limitations. The limitations tab
+exists so that the caveats travel with the figures instead of being left in a document
+nobody opens.
+
+---
+
+## 9. Requirement traceability
+
+`docs/requirement-traceability.md` maps **every** requirement identifier in the
+professor's brief (A1-A4, B1-B5, C and C1-C4, D1-D5, E1-E6, sections 7.6, 7.7, 8, 9 and
+12) to where it is implemented, what evidence validates it, and an honest status of
+COMPLETE, PARTIAL, MISSING or NOT MINE.
+
+Nothing is marked COMPLETE without evidence that was actually run, and requirements that
+belong to a teammate are labelled as theirs rather than claimed. The gaps it records are
+real: the section 9 demonstration needs Docker, the S5 unseen-trace evaluation has
+working tooling but no valid run, cross-capture threshold transfer is unsolved, and the
+report, slides, video and full contribution sheet are team deliverables I will not
+fabricate on my teammates' behalf.
+
+---
+
 ## Limitations, honestly
 
 Split into what I tried and could not fix, what is inherent to the approach, and what
@@ -556,14 +809,15 @@ is not mine.
 
 ### Tried to fix, did not work
 
-- **Adversarial training does not generalise across attack families.** The defended
-  model is evaded on 100% of rows by a decision-based attack, against 48.7% for the
-  undefended baseline, so the defense makes this case *worse*. I attempted the textbook
-  remedy, multi-norm adversarial training with PGD plus DeepFool: it improved the
-  in-family FNR from 14.1% to 9.9% and changed the cross-family result not at all.
-  Measured, not assumed, and the negative result is the finding. The next thing to try
-  is including decision-based examples in training, which is slow enough that it needs
-  planning rather than a flag.
+- **Adversarial training does not generalise across attack families.** Under a
+  decision-based attack the defended model is evaded on 89.7% to 94.8% of rows against
+  67.8% to 76.3% for the undefended baseline, so the defense makes this case *worse*.
+  Measured across five seeds on identical rows, negative in 5 of 5, mean recall
+  difference -0.177. I attempted the textbook remedy, multi-norm adversarial training
+  with PGD plus DeepFool: it improved the in-family FNR to 3.9% and changed the
+  cross-family result not at all. The negative result is the finding. The next thing to
+  try is including decision-based examples in training, which is slow enough that it
+  needs planning rather than a flag.
 
 ### Inherent to the approach, not defects
 
