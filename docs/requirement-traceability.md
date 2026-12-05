@@ -39,7 +39,7 @@ stated) · **MISSING** (not done) · **NOT MINE** (another student's scope)
 | ID | Requirement | Implementation | Validation | Status |
 |---|---|---|---|---|
 | C, supervised | Logistic Regression + Random Forest | `blue/detection/train_baselines.py` | `s3_baselines_metrics.json`, retuned in `c4_model_optimization.json` | **COMPLETE** |
-| C, unsupervised | K-Means **or** Isolation Forest | `blue/detection/train_deep_anomaly.py` | `s4_deep_anomaly_metrics.json`; `max_samples` 256 → 32768 raised Prec@1000 from 0.468 to 0.953 | **COMPLETE** |
+| C, unsupervised | K-Means **or** Isolation Forest | `blue/detection/train_deep_anomaly.py` | `s4_deep_anomaly_metrics.json`; `max_samples` auto (256) to 32768 raised **PR-AUC 0.4725 to 0.6214** and ROC-AUC 0.582 to 0.639 (`c4_model_optimization.json`) | **COMPLETE** |
 | C, neural | Simple MLP with TensorFlow or PyTorch | `train_deep_anomaly.py`, Keras 256-128-64 | tuned dropout; F1 0.736 → 0.754, FPR 0.430 → 0.368 | **COMPLETE** |
 | C1 | Explain the cost of false negatives and false positives | `docs/cost-of-errors.md` | written from the RL reward table so both agree | **COMPLETE** |
 | C2 | Do not rely on accuracy alone | every report | precision, recall, F1, FPR, ROC-AUC, PR-AUC, recall at fixed FPR, row- and fingerprint-weighted | **COMPLETE** |
