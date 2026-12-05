@@ -162,7 +162,7 @@ invert rows into nonsense.
 | One MLP | **COMPLETE** | same |
 | Two simulated SOAR playbooks | **COMPLETE** | `playbooks.py` |
 | One adversarial experiment and one defense | **COMPLETE** | `e6_art_adversarial.json` |
-| Dashboard, logs, end-to-end demo | **PARTIAL** | dashboard and logs work; full demo needs Docker |
+| Dashboard, logs, end-to-end demo | **COMPLETE** | runs from a clean clone via the committed replay trace; live lab capture still needs Docker |
 | *Bonus*: SHAP interpretability | **COMPLETE** | `explain_shap.py`, 8 figures, dashboard section |
 | *Bonus*: RL agent in the decision simulator | **COMPLETE** | advisory panel in the dashboard |
 | *Bonus*: near real-time collection | NOT MINE | `lab/run_scenario.py` |
@@ -171,13 +171,28 @@ invert rows into nonsense.
 
 ## Section 9, demonstration scenario
 
-| Step | Status | Blocker |
+Runnable from a clean clone. See [`demo-scenario.md`](demo-scenario.md).
+
+| Step | Status | Evidence |
 |---|---|---|
-| 1. Controlled event produced in the lab | **BLOCKED** | Docker daemon not running in this environment |
-| 2. Collector records events with timestamps | implemented, untested here | same |
-| 3. AI detector classifies, dashboard shows it | **COMPLETE** with fixtures | real traces need step 1 |
-| 4. SOAR playbook selected, action simulated and logged | **COMPLETE** | verified end to end |
+| 1. Controlled event produced in the lab, **or an authorised trace replayed** | **COMPLETE** via replay | `blue/data/replay_to_eve.py`, 200 real UNSW-NB15 rows rendered as Suricata flow records |
+| 2. Collector records events with timestamps and usable features | **COMPLETE** | all predictor fields present and verified |
+| 3. AI detector classifies, dashboard shows it | **COMPLETE** | 100 of 200 flagged; dashboard opens on the committed trace with no configuration |
+| 4. SOAR playbook selected, action simulated and logged | **COMPLETE** | 100 audit records, full D5 schema, all four D4 action types |
 | 5. Adversarial variant, degradation, defense, comparison | **COMPLETE** | `adversarial_art.py` |
+
+Measured on a 400-row replay against the dataset's own labels: recall **0.964**,
+precision 0.665, F1 0.787, FPR 0.262. That is the documented operating point behaving as
+documented.
+
+**Two defects were found and fixed while verifying this.** `data/` is gitignored in its
+entirety, so a clean clone had no trace at all; and the local eve.json fixture carried
+none of the packet, byte or duration fields the detector reads, so every flow produced
+**identical model scores** and zero detections. Both are recorded in `demo-scenario.md`.
+
+**What it does not show**: it is a replay, not live lab traffic, so Suricata and the
+collection path are not exercised; and the trace carries no signature alerts, so the
+rule-based half of D1 is not exercised by it.
 
 ---
 
@@ -188,7 +203,7 @@ invert rows into nonsense.
 | Code repository with README, requirements, run instructions | **COMPLETE** | repo root; `shap` was missing from `requirements.txt` and has been added |
 | Technical report, 15–25 pages | **MISSING** | team deliverable, not written |
 | Presentation, 10–15 slides | **MISSING** | team deliverable |
-| Demonstration, 5–8 minutes | **MISSING** | needs Docker and a recording |
+| Demonstration, 5–8 minutes | **PARTIAL** | the scenario runs end to end ([`demo-scenario.md`](demo-scenario.md)); the recording is not made |
 | Contribution sheet for all students | **PARTIAL** | `docs/contribution-abdellah.md` covers one student; I will not invent the others' |
 | Comparative tables | **COMPLETE** | `c4_*.json` reports |
 

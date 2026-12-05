@@ -75,9 +75,11 @@ so the conclusion stands and is better established than before. **Do not quote t
 
 Nothing here is hidden in a footnote. These are real gaps.
 
-1. **The section 9 demonstration needs Docker**, which would not run in the environment
-   this was built in. The collector and the playbooks are implemented and tested against
-   fixtures; what is missing is one end-to-end run against live lab traffic.
+1. **The section 9 demonstration runs from a clean clone, but as a replay.** Two real
+   defects were found and fixed while verifying it: `data/` is gitignored so a clone had
+   no trace at all, and the local eve.json fixture carried none of the fields the
+   detector reads, so every flow produced identical scores and zero detections. What is
+   still missing is a run against live laboratory traffic, which needs Docker.
 2. **S5 / R2, the unseen-trace evaluation, has no valid run.** The invalid-labelling bug
    is fixed and the tooling accepts `--attack-windows`, but producing a real result needs
    a labelled capture that does not exist yet.
@@ -88,8 +90,9 @@ Nothing here is hidden in a footnote. These are real gaps.
    traffic.
 4. **Report, slides, video and the full contribution sheet are team deliverables.** I
    have not written them, and I will not invent my teammates' contributions.
-5. **The §9 demonstration has not been run end to end against live lab traffic**, since
-   that needs Docker. Every other part of the chain is verified against recorded traces.
+5. **The §9 demonstration runs end to end, but as a replay rather than live lab
+   traffic.** Suricata and the collection path are not exercised, and the replay carries
+   no signature alerts. See [`demo-scenario.md`](demo-scenario.md).
 
 ---
 

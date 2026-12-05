@@ -9,8 +9,31 @@ import streamlit as st
 
 # The defaults are the paths inside the container. The environment overrides let the
 # same app run straight from a clone for local checks and screenshots.
-EVE_LOG = Path(os.environ.get("AICYBER_EVE_LOG", "/logs/eve.json"))
-AI_ALERTS_LOG = Path(os.environ.get("AICYBER_AI_ALERTS_LOG", "/logs/ai_alerts.jsonl"))
+#
+# The committed demo trace is the last fallback, so a fresh clone shows a working
+# dashboard instead of an empty state. data/ is gitignored, so without this the
+# dashboard has nothing to read until someone regenerates a trace.
+DEMO_TRACE = Path("blue/data/demo_trace")
+
+
+def first_existing(*candidates: Path) -> Path:
+    """First path that exists, or the first candidate so the caller can report it."""
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return candidates[0]
+
+
+EVE_LOG = first_existing(
+    Path(os.environ.get("AICYBER_EVE_LOG", "/logs/eve.json")),
+    Path("data/logs/eve.json"),
+    DEMO_TRACE / "eve.json",
+)
+AI_ALERTS_LOG = first_existing(
+    Path(os.environ.get("AICYBER_AI_ALERTS_LOG", "/logs/ai_alerts.jsonl")),
+    Path("data/logs/ai_alerts.jsonl"),
+    DEMO_TRACE / "ai_alerts.jsonl",
+)
 
 # Learned Q-learning policy produced by blue/soar/rl_triage.py. Optional: when it is
 # absent the dashboard simply hides the reinforcement learning panel.
@@ -38,12 +61,15 @@ AUDIT_READ_CANDIDATES = [
     Path(os.environ.get("AICYBER_AUDIT_LOG", "/logs/soar_audit.jsonl")),
     Path("/logs/audit_log.jsonl"),
     Path("/audit/soar_audit.jsonl"),
+    Path("data/logs/soar_audit.jsonl"),
+    DEMO_TRACE / "soar_audit.jsonl",
     Path("/tmp/soar_audit.jsonl"),
 ]
 
 AUDIT_WRITE_CANDIDATES = [
     Path(os.environ.get("AICYBER_AUDIT_LOG", "/logs/soar_audit.jsonl")),
     Path("/audit/soar_audit.jsonl"),
+    Path("data/logs/soar_audit.jsonl"),
     Path("/tmp/soar_audit.jsonl"),
 ]
 
@@ -674,7 +700,18 @@ with refresh_col:
 
 section("Suricata signature alerts", "D1", "rule and signature based, no model involved")
 sig_cols = [c for c in ["timestamp", "src_ip", "dest_ip", "dest_port", "alert.signature"] if c in alerts]
-st.dataframe(alerts[sig_cols].iloc[::-1], use_container_width=True, hide_index=True)
+if alerts.empty:
+    # The committed demo trace replays UNSW-NB15 flow records, which carry no Suricata
+    # signature events. Saying so is better than showing an empty table that looks broken.
+    empty_state(
+        "No signature alerts in this trace",
+        "The demo trace replays UNSW-NB15 flow records, so it contains flow events only "
+        "and no Suricata rule hits. The AI detections below are what this trace exercises. "
+        "Run the lab with <code>lab/run_scenario.py</code> for a capture that includes "
+        "signature alerts.",
+    )
+else:
+    st.dataframe(alerts[sig_cols].iloc[::-1], use_container_width=True, hide_index=True)
 
 if actionable_rows:
     section("Attack and suspicious alerts", "D2 · D4", "model suggests, a human approves")
