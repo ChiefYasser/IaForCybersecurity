@@ -1,0 +1,71 @@
+{
+  "question": "Does adversarial training on PGD help or hurt against a decision-based attack?",
+  "why_it_needs_repeating": "ART exposes no seed for HopSkipJump's internal randomness, so a single run is an unreliable estimate. Two earlier runs disagreed in direction.",
+  "design": "paired per seed: both models attacked on identical rows with identical budget",
+  "rows": 60,
+  "seeds": 5,
+  "per_seed": [
+    {
+      "seed": 0,
+      "baseline_evasion_rate_on_detected": 0.678,
+      "defended_evasion_rate_on_detected": 0.9483,
+      "baseline_adversarial_recall": 0.31666666666666665,
+      "defended_adversarial_recall": 0.06666666666666667,
+      "seconds": 2.6,
+      "defended_minus_baseline_recall": -0.25
+    },
+    {
+      "seed": 1,
+      "baseline_evasion_rate_on_detected": 0.6949,
+      "defended_evasion_rate_on_detected": 0.8966,
+      "baseline_adversarial_recall": 0.3,
+      "defended_adversarial_recall": 0.11666666666666667,
+      "seconds": 2.9,
+      "defended_minus_baseline_recall": -0.1833
+    },
+    {
+      "seed": 2,
+      "baseline_evasion_rate_on_detected": 0.6949,
+      "defended_evasion_rate_on_detected": 0.931,
+      "baseline_adversarial_recall": 0.3,
+      "defended_adversarial_recall": 0.1,
+      "seconds": 3.2,
+      "defended_minus_baseline_recall": -0.2
+    },
+    {
+      "seed": 3,
+      "baseline_evasion_rate_on_detected": 0.7458,
+      "defended_evasion_rate_on_detected": 0.9138,
+      "baseline_adversarial_recall": 0.25,
+      "defended_adversarial_recall": 0.11666666666666667,
+      "seconds": 3.0,
+      "defended_minus_baseline_recall": -0.1333
+    },
+    {
+      "seed": 4,
+      "baseline_evasion_rate_on_detected": 0.7627,
+      "defended_evasion_rate_on_detected": 0.8966,
+      "baseline_adversarial_recall": 0.23333333333333334,
+      "defended_adversarial_recall": 0.11666666666666667,
+      "seconds": 3.4,
+      "defended_minus_baseline_recall": -0.1167
+    }
+  ],
+  "defended_minus_baseline_recall": {
+    "values": [
+      -0.25,
+      -0.1833,
+      -0.2,
+      -0.1333,
+      -0.1167
+    ],
+    "mean": -0.1767,
+    "stdev": 0.0535,
+    "min": -0.25,
+    "max": -0.1167,
+    "seeds_favouring_defended": 0,
+    "seeds_favouring_baseline": 5
+  },
+  "sign_is_stable": true,
+  "verdict": "The sign of the difference is stable across every seed, so the direction is reportable (though the magnitude is not precise)."
+}

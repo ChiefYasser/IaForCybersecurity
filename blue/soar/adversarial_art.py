@@ -272,9 +272,10 @@ def enforce_feature_coherence(X_adv: np.ndarray, constraints: dict) -> tuple[np.
         dmean = dbytes / dpkts
         rate  = (spkts + dpkts - 1) / dur
 
-    (sload and dload are NOT repaired: the same measurement put them at 19% and 63%
-    agreement with sbytes*8/dur, so they are not deterministic functions of these columns
-    and inventing a formula for them would be guesswork.)
+    (sload and dload are NOT repaired. Experiment 6 measured them at 2.7% and 49.8%
+    agreement with sbytes*8/dur and dbytes*8/dur, so they are not deterministic functions
+    of these columns and inventing a formula for them would be guesswork. See
+    blue/detection/reports/c4_cleaning_redundancy.json, p3_functional_dependencies.)
 
     An attack that moves smean independently of sbytes and spkts produces a flow whose
     mean packet size contradicts its own byte and packet counts: traffic no sensor could
@@ -704,10 +705,12 @@ def main() -> None:
     X_train_attacks = data["X_train"][data["y_train"] == 1][: args.train_attack_rows]
 
     # Train the defense on more than one attack family. Adversarial training on PGD
-    # alone left the model evaded on 100 percent of rows by a decision-based attack,
-    # worse than no defense at all, because every training example came from the same
-    # L-infinity geometry. DeepFool contributes minimal-L2 examples, so the defense
-    # sees two different notions of "close to the boundary".
+    # alone left the model MORE evadable by a decision-based attack than no defense at
+    # all, because every training example came from the same L-infinity geometry.
+    # DeepFool contributes minimal-L2 examples, so the defense sees two different
+    # notions of "close to the boundary". It is worth knowing that this does not fix the
+    # cross-family gap: see experiment_cross_family.py, which measures it across five
+    # seeds rather than trusting a single noisy HopSkipJump run.
     families = [args.attack] + ([] if args.single_family else ["deepfool"])
     adv_batches = []
     for family in families:
