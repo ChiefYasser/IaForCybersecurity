@@ -61,7 +61,7 @@
   },
   "thresholds": {
     "baseline": 0.45000000000000007,
-    "defended": 0.5500000000000002
+    "defended": 0.44000000000000006
   },
   "domain_constraints": {
     "perturbable_features": [
@@ -87,8 +87,20 @@
       "values_below_training_min": 0,
       "values_above_training_max": 0,
       "constraints_respected": true,
-      "mean_absolute_perturbation": 0.018339762464165688,
-      "max_absolute_perturbation": 0.5000002384185791
+      "feature_coherence_violation_rate_clean": {
+        "smean": 0.0,
+        "dmean": 0.0,
+        "rate": 0.028,
+        "numeric_values_out_of_training_range": 2
+      },
+      "feature_coherence_violation_rate_adversarial": {
+        "smean": 0.0,
+        "dmean": 0.0,
+        "rate": 0.0,
+        "numeric_values_out_of_training_range": 0
+      },
+      "mean_absolute_perturbation": 0.06610249727964401,
+      "max_absolute_perturbation": 8.636575698852539
     }
   },
   "defense": {
@@ -98,7 +110,7 @@
       "deepfool"
     ],
     "input_repair_on_adversarial_eval": {
-      "values_clipped": 282,
+      "values_clipped": 0,
       "rows_with_onehot_repaired": 1
     },
     "adversarial_training_rows": 12000
@@ -118,38 +130,38 @@
       },
       "adversarial": {
         "precision": 1.0,
-        "recall": 0.0035,
-        "fnr": 0.9965,
-        "f1": 0.006975585450921774,
+        "recall": 0.00375,
+        "fnr": 0.99625,
+        "f1": 0.007471980074719801,
         "fpr": 0.0,
-        "tp": 14,
+        "tp": 15,
         "fp": 0,
         "tn": 0,
-        "fn": 3986
+        "fn": 3985
       }
     },
     "after": {
       "clean": {
-        "precision": 0.5148460309590701,
-        "recall": 0.9231073139414292,
-        "fnr": 0.0768926860585708,
-        "f1": 0.6610202457784458,
-        "fpr": 0.5231984791778055,
-        "tp": 18692,
-        "fp": 17614,
-        "tn": 16052,
-        "fn": 1557
+        "precision": 0.5173884692713144,
+        "recall": 0.9404415032841128,
+        "fnr": 0.0595584967158872,
+        "f1": 0.6675313294189816,
+        "fpr": 0.5276243093922652,
+        "tp": 19043,
+        "fp": 17763,
+        "tn": 15903,
+        "fn": 1206
       },
       "adversarial": {
         "precision": 1.0,
-        "recall": 0.901,
-        "fnr": 0.09899999999999998,
-        "f1": 0.9479221462388217,
+        "recall": 0.96125,
+        "fnr": 0.03874999999999995,
+        "f1": 0.9802421924792861,
         "fpr": 0.0,
-        "tp": 3604,
+        "tp": 3845,
         "fp": 0,
         "tn": 0,
-        "fn": 396
+        "fn": 155
       }
     }
   },
@@ -159,25 +171,25 @@
     "eps": 0.5,
     "before_defense": {
       "precision": 1.0,
-      "recall": 0.0035,
-      "fnr": 0.9965,
-      "f1": 0.006975585450921774,
+      "recall": 0.00375,
+      "fnr": 0.99625,
+      "f1": 0.007471980074719801,
       "fpr": 0.0,
-      "tp": 14,
+      "tp": 15,
       "fp": 0,
       "tn": 0,
-      "fn": 3986
+      "fn": 3985
     },
     "after_defense": {
       "precision": 1.0,
-      "recall": 0.901,
-      "fnr": 0.09899999999999998,
-      "f1": 0.9479221462388217,
+      "recall": 0.96125,
+      "fnr": 0.03874999999999995,
+      "f1": 0.9802421924792861,
       "fpr": 0.0,
-      "tp": 3604,
+      "tp": 3845,
       "fp": 0,
       "tn": 0,
-      "fn": 396
+      "fn": 155
     }
   },
   "eps_sweep": [
@@ -185,100 +197,100 @@
       "eps": 0.05,
       "before_defense": {
         "precision": 1.0,
-        "recall": 0.465,
-        "fnr": 0.5349999999999999,
-        "f1": 0.6348122866894198,
+        "recall": 0.4355,
+        "fnr": 0.5645,
+        "f1": 0.6067572274468827,
         "fpr": 0.0,
-        "tp": 1860,
+        "tp": 1742,
         "fp": 0,
         "tn": 0,
-        "fn": 2140
+        "fn": 2258
       },
       "after_defense": {
         "precision": 1.0,
-        "recall": 0.91375,
-        "fnr": 0.08625000000000005,
-        "f1": 0.9549314173742652,
+        "recall": 0.944,
+        "fnr": 0.05600000000000005,
+        "f1": 0.9711934156378601,
         "fpr": 0.0,
-        "tp": 3655,
+        "tp": 3776,
         "fp": 0,
         "tn": 0,
-        "fn": 345
+        "fn": 224
       }
     },
     {
       "eps": 0.1,
       "before_defense": {
         "precision": 1.0,
-        "recall": 0.1145,
-        "fnr": 0.8855,
-        "f1": 0.20547330641543293,
+        "recall": 0.11875,
+        "fnr": 0.88125,
+        "f1": 0.2122905027932961,
         "fpr": 0.0,
-        "tp": 458,
+        "tp": 475,
         "fp": 0,
         "tn": 0,
-        "fn": 3542
+        "fn": 3525
       },
       "after_defense": {
         "precision": 1.0,
-        "recall": 0.916,
-        "fnr": 0.08399999999999996,
-        "f1": 0.9561586638830898,
+        "recall": 0.95725,
+        "fnr": 0.042749999999999955,
+        "f1": 0.9781581300293779,
         "fpr": 0.0,
-        "tp": 3664,
+        "tp": 3829,
         "fp": 0,
         "tn": 0,
-        "fn": 336
+        "fn": 171
       }
     },
     {
       "eps": 0.25,
       "before_defense": {
         "precision": 1.0,
-        "recall": 0.0135,
-        "fnr": 0.9865,
-        "f1": 0.026640355204736062,
+        "recall": 0.0165,
+        "fnr": 0.9835,
+        "f1": 0.03246433841613379,
         "fpr": 0.0,
-        "tp": 54,
+        "tp": 66,
         "fp": 0,
         "tn": 0,
-        "fn": 3946
+        "fn": 3934
       },
       "after_defense": {
         "precision": 1.0,
-        "recall": 0.919,
-        "fnr": 0.08099999999999996,
-        "f1": 0.9577905158936947,
+        "recall": 0.92775,
+        "fnr": 0.07225000000000004,
+        "f1": 0.9625210737906886,
         "fpr": 0.0,
-        "tp": 3676,
+        "tp": 3711,
         "fp": 0,
         "tn": 0,
-        "fn": 324
+        "fn": 289
       }
     },
     {
       "eps": 0.5,
       "before_defense": {
         "precision": 1.0,
-        "recall": 0.0035,
-        "fnr": 0.9965,
-        "f1": 0.006975585450921774,
+        "recall": 0.00375,
+        "fnr": 0.99625,
+        "f1": 0.007471980074719801,
         "fpr": 0.0,
-        "tp": 14,
+        "tp": 15,
         "fp": 0,
         "tn": 0,
-        "fn": 3986
+        "fn": 3985
       },
       "after_defense": {
         "precision": 1.0,
-        "recall": 0.901,
-        "fnr": 0.09899999999999998,
-        "f1": 0.9479221462388217,
+        "recall": 0.96125,
+        "fnr": 0.03874999999999995,
+        "f1": 0.9802421924792861,
         "fpr": 0.0,
-        "tp": 3604,
+        "tp": 3845,
         "fp": 0,
         "tn": 0,
-        "fn": 396
+        "fn": 155
       }
     },
     {
@@ -296,14 +308,14 @@
       },
       "after_defense": {
         "precision": 1.0,
-        "recall": 0.524,
-        "fnr": 0.476,
-        "f1": 0.6876640419947506,
+        "recall": 0.97775,
+        "fnr": 0.022249999999999992,
+        "f1": 0.9887498419921628,
         "fpr": 0.0,
-        "tp": 2096,
+        "tp": 3911,
         "fp": 0,
         "tn": 0,
-        "fn": 1904
+        "fn": 89
       }
     }
   ],
@@ -313,107 +325,131 @@
     "why": "FGSM and PGD share an L-infinity threat model, so transfer between them is the easy case. A decision-based attack is the honest test of whether the defense generalises.",
     "baseline": {
       "attack": "HopSkipJump (decision-based, black box)",
-      "rows": 40,
-      "rows_detected_before_attack": 39,
-      "rows_successfully_evaded": 19,
-      "evasion_rate_on_detected_rows": 0.4872,
+      "rows": 60,
+      "rows_detected_before_attack": 59,
+      "rows_successfully_evaded": 41,
+      "evasion_rate_on_detected_rows": 0.6949,
       "attack_failed": false,
-      "max_iter": 12,
-      "max_eval": 600,
-      "seconds": 1.2,
+      "max_iter": 5,
+      "max_eval": 250,
+      "seconds": 1.3,
       "clean": {
         "precision": 1.0,
-        "recall": 0.975,
-        "fnr": 0.025000000000000022,
-        "f1": 0.9873417721518988,
+        "recall": 0.9833333333333333,
+        "fnr": 0.01666666666666672,
+        "f1": 0.9915966386554622,
         "fpr": 0.0,
-        "tp": 39,
+        "tp": 59,
         "fp": 0,
         "tn": 0,
         "fn": 1
       },
       "adversarial": {
         "precision": 1.0,
-        "recall": 0.525,
-        "fnr": 0.475,
-        "f1": 0.6885245901639344,
+        "recall": 0.3,
+        "fnr": 0.7,
+        "f1": 0.46153846153846156,
         "fpr": 0.0,
-        "tp": 21,
+        "tp": 18,
         "fp": 0,
         "tn": 0,
-        "fn": 19
+        "fn": 42
       },
       "constraint_check": {
         "categorical_values_modified": 0,
         "values_below_training_min": 0,
         "values_above_training_max": 0,
         "constraints_respected": true,
-        "mean_absolute_perturbation": 0.0019012938719242811,
-        "max_absolute_perturbation": 0.6049095392227173
+        "feature_coherence_violation_rate_clean": {
+          "smean": 0.0,
+          "dmean": 0.0,
+          "rate": 0.0,
+          "numeric_values_out_of_training_range": 0
+        },
+        "feature_coherence_violation_rate_adversarial": {
+          "smean": 0.0,
+          "dmean": 0.0,
+          "rate": 0.0,
+          "numeric_values_out_of_training_range": 0
+        },
+        "mean_absolute_perturbation": 0.00691012479364872,
+        "max_absolute_perturbation": 7.6769561767578125
       }
     },
     "defended": {
       "attack": "HopSkipJump (decision-based, black box)",
-      "rows": 40,
-      "rows_detected_before_attack": 38,
-      "rows_successfully_evaded": 38,
-      "evasion_rate_on_detected_rows": 1.0,
+      "rows": 60,
+      "rows_detected_before_attack": 58,
+      "rows_successfully_evaded": 54,
+      "evasion_rate_on_detected_rows": 0.931,
       "attack_failed": false,
-      "max_iter": 12,
-      "max_eval": 600,
-      "seconds": 1.2,
+      "max_iter": 5,
+      "max_eval": 250,
+      "seconds": 1.3,
       "clean": {
         "precision": 1.0,
-        "recall": 0.95,
-        "fnr": 0.050000000000000044,
-        "f1": 0.9743589743589743,
+        "recall": 0.9666666666666667,
+        "fnr": 0.033333333333333326,
+        "f1": 0.9830508474576272,
         "fpr": 0.0,
-        "tp": 38,
+        "tp": 58,
         "fp": 0,
         "tn": 0,
         "fn": 2
       },
       "adversarial": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "fnr": 1.0,
-        "f1": 0.0,
+        "precision": 1.0,
+        "recall": 0.08333333333333333,
+        "fnr": 0.9166666666666666,
+        "f1": 0.15384615384615385,
         "fpr": 0.0,
-        "tp": 0,
+        "tp": 5,
         "fp": 0,
         "tn": 0,
-        "fn": 40
+        "fn": 55
       },
       "constraint_check": {
         "categorical_values_modified": 0,
         "values_below_training_min": 0,
         "values_above_training_max": 0,
         "constraints_respected": true,
-        "mean_absolute_perturbation": 0.006583562586456537,
-        "max_absolute_perturbation": 3.0134096145629883
+        "feature_coherence_violation_rate_clean": {
+          "smean": 0.0,
+          "dmean": 0.0,
+          "rate": 0.0,
+          "numeric_values_out_of_training_range": 0
+        },
+        "feature_coherence_violation_rate_adversarial": {
+          "smean": 0.0,
+          "dmean": 0.0,
+          "rate": 0.0,
+          "numeric_values_out_of_training_range": 0
+        },
+        "mean_absolute_perturbation": 0.04588528349995613,
+        "max_absolute_perturbation": 8.63621711730957
       }
     }
   },
   "black_box": {
     "attack": "HopSkipJump (decision-based, black box)",
-    "rows": 40,
-    "rows_detected_before_attack": 38,
+    "rows": 60,
+    "rows_detected_before_attack": 57,
     "rows_successfully_evaded": 0,
     "evasion_rate_on_detected_rows": 0.0,
     "attack_failed": true,
-    "max_iter": 12,
-    "max_eval": 600,
-    "seconds": 229.3,
+    "max_iter": 5,
+    "max_eval": 250,
+    "seconds": 229.7,
     "clean": {
       "precision": 1.0,
       "recall": 0.95,
       "fnr": 0.050000000000000044,
       "f1": 0.9743589743589743,
       "fpr": 0.0,
-      "tp": 38,
+      "tp": 57,
       "fp": 0,
       "tn": 0,
-      "fn": 2
+      "fn": 3
     },
     "adversarial": {
       "precision": 1.0,
@@ -421,7 +457,7 @@
       "fnr": 0.0,
       "f1": 1.0,
       "fpr": 0.0,
-      "tp": 40,
+      "tp": 60,
       "fp": 0,
       "tn": 0,
       "fn": 0
@@ -431,8 +467,20 @@
       "values_below_training_min": 0,
       "values_above_training_max": 0,
       "constraints_respected": true,
-      "mean_absolute_perturbation": 0.009896895848214626,
-      "max_absolute_perturbation": 20.348033905029297
+      "feature_coherence_violation_rate_clean": {
+        "smean": 0.0,
+        "dmean": 0.0,
+        "rate": 0.0,
+        "numeric_values_out_of_training_range": 0
+      },
+      "feature_coherence_violation_rate_adversarial": {
+        "smean": 0.0,
+        "dmean": 0.0,
+        "rate": 0.0,
+        "numeric_values_out_of_training_range": 0
+      },
+      "mean_absolute_perturbation": 0.02672504261136055,
+      "max_absolute_perturbation": 28.993206024169922
     }
   },
   "figures": [

@@ -43,6 +43,7 @@ import time
 import warnings
 from pathlib import Path
 
+import joblib
 import matplotlib
 import numpy as np
 
@@ -67,6 +68,7 @@ from art.estimators.classification import SklearnClassifier  # noqa: E402
 REPORTS_DIR = Path("blue/soar/reports")
 FIGURES_DIR = REPORTS_DIR / "figures"
 
+ARTIFACTS = Path("blue/detection/artifacts")
 PROCESSED_DATASET = Path("data/processed/unsw_suricata_dataset.npz")
 HANDOVER_TEST_SET = Path("blue/detection/handover_d7/test_set/unsw_suricata_test_set.npz")
 
@@ -149,7 +151,26 @@ def build_constraints(X_train: np.ndarray, feature_names: list[str], num_cols: l
         if members:
             groups[col] = members
 
-    return {"lo": lo, "hi": hi, "mask": mask, "numeric_index": numeric_index, "onehot_groups": groups}
+    # The scaler is needed to invert to real units when enforcing feature coherence.
+    # It is only trusted when it was fitted on exactly these columns in this order:
+    # a stale or mismatched artifact would silently invert the rows into nonsense.
+    scaler = None
+    preprocessor = ARTIFACTS / "unsw_suricata_preprocessor.joblib"
+    if preprocessor.exists():
+        try:
+            candidate = joblib.load(preprocessor)["scaler"]
+            fitted_on = [str(v) for v in getattr(candidate, "feature_names_in_", [])]
+            matches = fitted_on == list(num_cols) if fitted_on else (
+                getattr(candidate, "n_features_in_", None) == len(num_cols)
+            )
+            scaler = candidate if matches else None
+        except (OSError, KeyError):
+            scaler = None
+
+    return {
+        "lo": lo, "hi": hi, "mask": mask, "numeric_index": numeric_index,
+        "onehot_groups": groups, "scaler": scaler, "num_cols": list(num_cols),
+    }
 
 
 def repair_inputs(X: np.ndarray, constraints: dict) -> tuple[np.ndarray, dict]:
@@ -240,6 +261,136 @@ def benign_target(n_rows: int) -> np.ndarray:
     return target
 
 
+def enforce_feature_coherence(X_adv: np.ndarray, constraints: dict) -> tuple[np.ndarray, dict]:
+    """Re-derive the dependent flow features so a perturbed row stays physically possible.
+
+    E3 asks for "coherence des caracteristiques", not only value ranges. Three of the ten
+    numeric features are exact functions of the others, measured at 100% agreement on the
+    raw UNSW training file:
+
+        smean = sbytes / spkts
+        dmean = dbytes / dpkts
+        rate  = (spkts + dpkts - 1) / dur
+
+    (sload and dload are NOT repaired: the same measurement put them at 19% and 63%
+    agreement with sbytes*8/dur, so they are not deterministic functions of these columns
+    and inventing a formula for them would be guesswork.)
+
+    An attack that moves smean independently of sbytes and spkts produces a flow whose
+    mean packet size contradicts its own byte and packet counts: traffic no sensor could
+    record. The Red Team measured that my earlier PGD examples broke this in 100% of rows
+    while their own perturbations broke it in 0%. That was a fair criticism and is what
+    this function fixes.
+
+    Degrees of freedom
+    ------------------
+    (sbytes, spkts, smean) carries only two independent values, so the derived column can
+    never be clipped on its own: clipping smean after repairing it is what left 97.8% of
+    rows incoherent in the first attempt. Instead the ratio is clamped to its training
+    range and the BYTE COUNT is back-solved to match, which satisfies the range constraint
+    and the coherence constraint at the same time. Packet counts and duration are treated
+    as the attacker's primitives and keep priority.
+    """
+    scaler = constraints.get("scaler")
+    num_cols = constraints.get("num_cols")
+    if scaler is None or not num_cols:
+        return X_adv, {"applied": False, "reason": "preprocessor unavailable; coherence not enforced"}
+
+    out = np.array(X_adv, dtype=np.float32, copy=True)
+    n = len(num_cols)
+    index = {name: i for i, name in enumerate(num_cols)}
+
+    # Training ranges expressed in real units, so clamping is meaningful before deriving.
+    raw_lo = scaler.inverse_transform(constraints["lo"][:n].reshape(1, -1).astype(np.float64))[0]
+    raw_hi = scaler.inverse_transform(constraints["hi"][:n].reshape(1, -1).astype(np.float64))[0]
+    raw = scaler.inverse_transform(out[:, :n].astype(np.float64))
+    before = raw.copy()
+
+    # 1. The independent primitives are clipped first.
+    for name in ("dur", "spkts", "dpkts", "sbytes", "dbytes", "sload", "dload"):
+        if name in index:
+            i = index[name]
+            raw[:, i] = np.clip(raw[:, i], raw_lo[i], raw_hi[i])
+
+    def repair_ratio(derived, numerator, denominator):
+        """Clamp the ratio into range, then back-solve the numerator so both hold."""
+        if derived not in index or numerator not in index or denominator not in index:
+            return
+        di, ni, qi = index[derived], index[numerator], index[denominator]
+        denom = raw[:, qi]
+        positive = denom > 0
+        ratio = np.where(positive, raw[:, ni] / np.maximum(denom, 1e-9), 0.0)
+        ratio = np.clip(ratio, max(raw_lo[di], 0.0), raw_hi[di])
+        # Back-solve the byte count from the clamped ratio, then respect its own range.
+        rebuilt = np.where(positive, ratio * denom, raw[:, ni])
+        raw[:, ni] = np.clip(rebuilt, raw_lo[ni], raw_hi[ni])
+        # Final derivation uses the values actually stored, so equality is exact.
+        raw[:, di] = np.where(positive, raw[:, ni] / np.maximum(denom, 1e-9), 0.0)
+
+    repair_ratio("smean", "sbytes", "spkts")
+    repair_ratio("dmean", "dbytes", "dpkts")
+
+    # 2. rate is a function of both packet counts and duration; duration absorbs the clamp.
+    if all(name in index for name in ("rate", "spkts", "dpkts", "dur")):
+        ri, si, pi, ui = index["rate"], index["spkts"], index["dpkts"], index["dur"]
+        packets = raw[:, si] + raw[:, pi] - 1.0
+        timed = raw[:, ui] > 0
+        rate = np.where(timed, packets / np.where(timed, raw[:, ui], 1.0), 0.0)
+        clamped = np.clip(rate, max(raw_lo[ri], 0.0), raw_hi[ri])
+        adjust = timed & (np.abs(clamped - rate) > 1e-12) & (clamped > 0)
+        raw[adjust, ui] = np.clip(packets[adjust] / clamped[adjust], raw_lo[ui], raw_hi[ui])
+        timed = raw[:, ui] > 0
+        raw[:, ri] = np.where(timed, packets / np.where(timed, raw[:, ui], 1.0), 0.0)
+
+    repaired = {
+        name: int(np.sum(np.abs(before[:, index[name]] - raw[:, index[name]]) > 1e-6))
+        for name in ("smean", "dmean", "rate", "sbytes", "dbytes", "dur") if name in index
+    }
+    # Only the numeric block is rewritten, and the derived columns are NOT re-clipped here:
+    # they are exact functions of columns that are already in range.
+    out[:, :n] = scaler.transform(raw).astype(np.float32)
+    return out, {"applied": True, "rows_repaired_per_feature": repaired, "rows": int(len(out))}
+
+
+def coherence_violation_rate(X: np.ndarray, constraints: dict) -> dict:
+    """Share of rows where a derived feature disagrees with the columns that define it.
+
+    Tolerance is 1% of the expected value or 1 unit, whichever is larger, which is the
+    same rule used to measure 100% agreement on the raw training file. Range violations
+    are reported alongside, because E3 requires both and repairing one must not break
+    the other.
+    """
+    scaler, num_cols = constraints.get("scaler"), constraints.get("num_cols")
+    if scaler is None or not num_cols:
+        return {"measured": False}
+    n = len(num_cols)
+    raw = scaler.inverse_transform(np.asarray(X)[:, :n].astype(np.float64))
+    index = {name: i for i, name in enumerate(num_cols)}
+
+    def rate_of(actual, expected):
+        tol = np.maximum(0.01 * np.abs(expected), 1.0)
+        return round(float((np.abs(actual - expected) > tol).mean()), 4)
+
+    out = {}
+    for derived, (num, den) in (("smean", ("sbytes", "spkts")), ("dmean", ("dbytes", "dpkts"))):
+        if all(k in index for k in (derived, num, den)):
+            denom = raw[:, index[den]]
+            expected = np.where(denom > 0, raw[:, index[num]] / np.maximum(denom, 1e-9), 0.0)
+            out[derived] = rate_of(raw[:, index[derived]], expected)
+    if all(k in index for k in ("rate", "spkts", "dpkts", "dur")):
+        dur = raw[:, index["dur"]]
+        timed = dur > 0
+        packets = raw[:, index["spkts"]] + raw[:, index["dpkts"]] - 1.0
+        expected = np.where(timed, packets / np.where(timed, dur, 1.0), 0.0)
+        out["rate"] = rate_of(raw[:, index["rate"]], expected)
+
+    scaled = np.asarray(X)[:, :n]
+    out["numeric_values_out_of_training_range"] = int(
+        np.sum((scaled < constraints["lo"][:n]) | (scaled > constraints["hi"][:n]))
+    )
+    return out
+
+
 def project_to_domain(X_clean: np.ndarray, X_adv: np.ndarray, constraints: dict) -> np.ndarray:
     """Force an adversarial batch back inside the valid feature domain (E3).
 
@@ -262,7 +413,9 @@ def generate_attack(classifier, X_attack: np.ndarray, constraints: dict, attack_
         # A different norm from PGD: DeepFool searches for the minimal L2 step across
         # the boundary rather than a bounded L-infinity push.
         adv = DeepFool(classifier=classifier, max_iter=20, epsilon=eps, verbose=False).generate(X_attack)
-        return project_to_domain(X_attack, adv, constraints)
+        adv = project_to_domain(X_attack, adv, constraints)
+        adv, _ = enforce_feature_coherence(adv, constraints)
+        return adv
 
     if attack_name == "fgsm":
         attack = FastGradientMethod(estimator=classifier, eps=eps, targeted=True)
@@ -278,7 +431,9 @@ def generate_attack(classifier, X_attack: np.ndarray, constraints: dict, attack_
     else:
         raise ValueError(f"Unknown white-box attack: {attack_name}")
 
-    return attack.generate(X_attack, y=benign_target(len(X_attack)), mask=constraints["mask"])
+    adv = attack.generate(X_attack, y=benign_target(len(X_attack)), mask=constraints["mask"])
+    adv, _ = enforce_feature_coherence(adv, constraints)
+    return adv
 
 
 def verify_constraints(X_clean: np.ndarray, X_adv: np.ndarray, constraints: dict) -> dict:
@@ -292,6 +447,8 @@ def verify_constraints(X_clean: np.ndarray, X_adv: np.ndarray, constraints: dict
         "values_below_training_min": below,
         "values_above_training_max": above,
         "constraints_respected": touched == 0 and below == 0 and above == 0,
+        "feature_coherence_violation_rate_clean": coherence_violation_rate(X_clean, constraints),
+        "feature_coherence_violation_rate_adversarial": coherence_violation_rate(X_adv, constraints),
         "mean_absolute_perturbation": float(np.abs(X_adv - X_clean).mean()),
         "max_absolute_perturbation": float(np.abs(X_adv - X_clean).max()),
     }
@@ -458,6 +615,13 @@ def run_black_box(
         verbose=False,
     )
     X_adv = attack.generate(X_attack, mask=constraints["mask"])
+    # HopSkipJump searches the decision boundary geometrically and has no notion of the
+    # identities between the flow features, so its output is repaired like every other
+    # attack. E3 has to hold on the black-box path too, not just the gradient attacks.
+    # This makes the attacker strictly weaker, which is the honest price of the
+    # constraint: an adversary that must emit recordable traffic has fewer moves.
+    X_adv = project_to_domain(X_attack, X_adv, constraints)
+    X_adv, _ = enforce_feature_coherence(X_adv, constraints)
 
     # An evasion attack is only meaningful on rows the model got right to begin with.
     # Without this, a failed attack shows up as recall going UP, which looks like the
