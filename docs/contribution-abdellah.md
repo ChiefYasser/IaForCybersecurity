@@ -805,6 +805,45 @@ same answer Experiment 1 reached independently.
 
 ---
 
+## 8b. Dashboard redesign
+
+The dashboard worked but looked like an unstyled Streamlit script: one flat scroll of
+identical subheaders, default colours, and a bar chart that ate the first screen. The
+brief leaves "l'architecture, l'interface et le design du tableau de bord" to the team,
+so this is a design decision I own rather than a default I inherited.
+
+It is treated as **product UI, not a brand surface**: an analyst is mid-task, so the
+interface should disappear into the work rather than perform. Concretely:
+
+- **Theme tokens** in `.streamlit/config.toml` plus a token block in the app, so colour
+  is defined once. One accent is reserved for primary actions and selection; the
+  severity ramp carries state only and is never decoration.
+- **One type family, fixed rem scale.** Product UI does not need display pairing or
+  fluid headings, since analysts sit at a consistent DPI.
+- **Section headers carry the requirement they answer** (`D1`, `D2 and D4`, `D5`, `7.6`,
+  section 8 bonus). This is partly for the demo: the examiner can see which part of the
+  cahier each panel satisfies without being told. A test asserts these labels stay
+  present, so a future edit cannot silently drop them.
+- **Empty states teach the interface.** "No events yet" became an explanation of which
+  environment variable to set or which script to run.
+- **The status pill states the safety rule in the interface itself**: responses are
+  simulated and human approval is required. The rule belongs where an operator sees it,
+  not only in a document.
+
+Two bugs the redesign surfaced, both now fixed:
+
+1. The event-mix chart rotated its category names until they were unreadable and filled
+   the viewport. It is horizontal and height-capped.
+2. Every panel printed an **absolute local path** as its data source. That is noise on
+   screen, and it would have put a personal user directory into every screenshot pasted
+   into the report. Paths are now shown relative to the repository.
+
+![Triage panel](screenshots/dashboard-triage.jpg)
+
+The alert table with the model's suggestion, awaiting a human decision (D2, D4).
+
+---
+
 ## 9. Requirement traceability
 
 `docs/requirement-traceability.md` maps **every** requirement identifier in the
