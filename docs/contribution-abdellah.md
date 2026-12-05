@@ -742,6 +742,15 @@ families trained independently agree on the same dominant signal, which is consi
 with Experiment 1 and is reassuring: it means the ensemble is not three different
 accidents.
 
+![Random Forest global importance](../blue/detection/reports/shap/figures/random_forest_global_bar.png)
+
+![Random Forest beeswarm](../blue/detection/reports/shap/figures/random_forest_beeswarm.png)
+
+The bar chart ranks features by mean absolute SHAP. The beeswarm keeps the direction:
+each dot is one flow, coloured by whether that feature's value was high or low, so a
+feature that pushes towards "attack" only when it is large is visibly different from one
+that does so when small. Eight figures are generated, two per model.
+
 ### Why the detector raises false alarms
 
 This is the question the optimisation work kept running into, and SHAP answers it
@@ -776,13 +785,24 @@ checkable statement about the model's failure mode, which "the FPR is 0.37" is n
 C3 forbids presenting an anomaly score as proof of attack, so the report embeds the
 warning next to the numbers rather than in prose somewhere else: these explain an
 **anomaly score**, not a classification. The Isolation Forest is a ranking aid
-(Prec@1000 0.953) and a weak classifier (F1 0.539), and its SHAP values must not be read
-as evidence of an attack.
+(Prec@1000 0.953, a lift of 2.54 over the 0.376 base rate) and a weak classifier
+(F1 0.539 at that same base rate), and its SHAP values must not be read as evidence of
+an attack. The ranking figure comes from `c4_feature_engineering.json` and the
+classification figure from `c4_model_optimization.json`; both share the same split, so
+the contrast is a real property of the model and not an artefact of two different
+evaluations.
 
 The dashboard surfaces all of this under **Explainable AI**, in four tabs: global
 importance, explain one alert, false positives, and limitations. The limitations tab
 exists so that the caveats travel with the figures instead of being left in a document
 nobody opens.
+
+The dashboard was verified running against these artefacts, with the four tabs rendering
+real SHAP data. The screenshots above are the generated figures rather than a capture of
+that section: browser screenshot capture failed repeatedly in the environment this was
+built in, so a dashboard screenshot of the Explainable AI tabs is **not** included. The
+two existing dashboard screenshots in this document cover the RL advisory panel only.
+Anyone running `streamlit run dashboard/app.py` will see the section described here.
 
 ---
 

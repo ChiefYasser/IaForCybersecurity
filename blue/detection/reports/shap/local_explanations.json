@@ -4645,231 +4645,289 @@
   ],
   "keras_mlp": [
     {
-      "row": 9651,
+      "row": 19295,
       "true_label": 0,
       "base_value": 0.49622,
-      "shap_sum": -0.8667,
-      "model_output_estimate": -0.37048,
+      "shap_sum": -0.17147,
+      "model_output_estimate": 0.32475,
       "top_contributions": [
         {
-          "feature": "service_ftp-data",
-          "shap": -1.13228,
+          "feature": "proto_ospf",
+          "shap": 1.2355,
           "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dmean",
-          "shap": 0.59668,
-          "value": 1.7717,
           "direction": "towards attack"
         },
         {
+          "feature": "dur",
+          "shap": -0.79635,
+          "value": 8.8434,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_REQ",
+          "shap": -0.32536,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
           "feature": "proto_tcp",
-          "shap": -0.45012,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": -0.33391,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": 0.28136,
+          "shap": 0.30103,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "smean",
-          "shap": 0.21517,
-          "value": -0.4771,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_CON",
-          "shap": 0.11629,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "service_smtp",
-          "shap": -0.11594,
-          "value": 0.0,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of large reply packets; argued against by service ftp-data, proto tcp."
-    },
-    {
-      "row": 8807,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.62445,
-      "model_output_estimate": -0.12823,
-      "top_contributions": [
-        {
-          "feature": "proto_udp",
-          "shap": -0.81429,
-          "value": 1.0,
+          "shap": -0.20825,
+          "value": -0.4327,
           "direction": "towards benign"
         },
         {
-          "feature": "proto_tcp",
-          "shap": 0.75174,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.51173,
-          "value": -0.1438,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": 0.38582,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_CON",
-          "shap": -0.34321,
+          "feature": "service_none",
+          "shap": -0.08763,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "spkts",
-          "shap": 0.12686,
-          "value": -0.1607,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "service_none",
-          "shap": -0.11965,
-          "value": 1.0,
+          "shap": -0.08712,
+          "value": -0.1381,
           "direction": "towards benign"
         },
         {
           "feature": "dpkts",
-          "shap": 0.10679,
-          "value": -0.1995,
+          "shap": 0.08288,
+          "value": -0.2135,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of proto ospf; argued against by a long flow duration, state REQ."
+    },
+    {
+      "row": 8814,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.58583,
+      "model_output_estimate": -0.08961,
+      "top_contributions": [
+        {
+          "feature": "proto_udp",
+          "shap": -0.65415,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": 0.61689,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dload",
+          "shap": -0.34149,
+          "value": -0.1475,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_CON",
+          "shap": -0.33879,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": 0.28276,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dur",
+          "shap": -0.18182,
+          "value": -0.2453,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "smean",
+          "shap": 0.13761,
+          "value": -0.3964,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "spkts",
+          "shap": 0.13153,
+          "value": -0.1607,
           "direction": "towards attack"
         }
       ],
       "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by proto udp, little traffic returning."
     },
     {
-      "row": 19295,
+      "row": 8258,
       "true_label": 0,
       "base_value": 0.49622,
-      "shap_sum": -0.07562,
-      "model_output_estimate": 0.4206,
+      "shap_sum": -0.67331,
+      "model_output_estimate": -0.17709,
       "top_contributions": [
         {
-          "feature": "proto_ospf",
-          "shap": 1.13259,
-          "value": 1.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dur",
-          "shap": -0.75322,
-          "value": 8.8434,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_REQ",
-          "shap": -0.33507,
+          "feature": "proto_udp",
+          "shap": -0.71298,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "proto_tcp",
-          "shap": 0.25595,
+          "shap": 0.61322,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dload",
+          "shap": -0.46567,
+          "value": -0.1246,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": 0.32352,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "state_CON",
-          "shap": -0.11806,
-          "value": 0.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.09998,
-          "value": -0.4327,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dpkts",
-          "shap": 0.07351,
-          "value": -0.2135,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "service_none",
-          "shap": -0.06867,
-          "value": 1.0,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of proto ospf; argued against by a long flow duration, state REQ."
-    },
-    {
-      "row": 23415,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.40015,
-      "model_output_estimate": 0.09607,
-      "top_contributions": [
-        {
-          "feature": "service_ftp-data",
-          "shap": -0.86749,
+          "shap": -0.27936,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "dmean",
-          "shap": 0.4487,
+          "shap": -0.14174,
+          "value": -0.3519,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "service_none",
+          "shap": -0.11748,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "spkts",
+          "shap": 0.1097,
+          "value": -0.1607,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by proto udp, little traffic returning."
+    },
+    {
+      "row": 38935,
+      "true_label": 1,
+      "base_value": 0.49622,
+      "shap_sum": 0.74623,
+      "model_output_estimate": 1.24245,
+      "top_contributions": [
+        {
+          "feature": "dmean",
+          "shap": 1.66449,
+          "value": 3.3201,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.44483,
+          "value": 0.166,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dload",
+          "shap": -0.40143,
+          "value": 0.0082,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "smean",
+          "shap": -0.24411,
+          "value": -0.239,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dbytes",
+          "shap": 0.18864,
+          "value": 0.2201,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_none",
+          "shap": -0.1021,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "spkts",
+          "shap": 0.0669,
+          "value": -0.0816,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.03125,
+          "value": 1.0,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets; argued against by many packets received, heavy traffic returning."
+    },
+    {
+      "row": 9651,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.50908,
+      "model_output_estimate": -0.01286,
+      "top_contributions": [
+        {
+          "feature": "service_ftp-data",
+          "shap": -0.86485,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dmean",
+          "shap": 0.43864,
           "value": 1.7717,
           "direction": "towards attack"
         },
         {
           "feature": "proto_tcp",
-          "shap": -0.35012,
+          "shap": -0.39886,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "proto_udp",
-          "shap": 0.29191,
+          "shap": 0.31754,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "state_FIN",
-          "shap": -0.27096,
+          "shap": -0.29878,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "state_CON",
-          "shap": 0.13529,
+          "shap": 0.12543,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "smean",
-          "shap": 0.10748,
+          "shap": 0.10998,
           "value": -0.4771,
           "direction": "towards attack"
         },
         {
           "feature": "service_dns",
-          "shap": 0.09385,
+          "shap": 0.09642,
           "value": 0.0,
           "direction": "towards attack"
         }
@@ -4880,114 +4938,346 @@
       "row": 36448,
       "true_label": 1,
       "base_value": 0.49622,
-      "shap_sum": 0.79571,
-      "model_output_estimate": 1.29193,
+      "shap_sum": 0.77504,
+      "model_output_estimate": 1.27126,
       "top_contributions": [
         {
           "feature": "dmean",
-          "shap": 0.98977,
+          "shap": 1.0303,
           "value": 3.6849,
           "direction": "towards attack"
         },
         {
           "feature": "dbytes",
-          "shap": 0.64101,
+          "shap": 0.67874,
           "value": 1.1852,
           "direction": "towards attack"
         },
         {
-          "feature": "dpkts",
-          "shap": -0.31159,
-          "value": 1.0939,
-          "direction": "towards benign"
-        },
-        {
           "feature": "spkts",
-          "shap": -0.26273,
+          "shap": -0.4257,
           "value": 0.1106,
           "direction": "towards benign"
         },
         {
+          "feature": "dpkts",
+          "shap": -0.30931,
+          "value": 1.0939,
+          "direction": "towards benign"
+        },
+        {
           "feature": "smean",
-          "shap": -0.17667,
+          "shap": -0.17136,
           "value": -0.3762,
           "direction": "towards benign"
         },
         {
           "feature": "service_none",
-          "shap": -0.11325,
+          "shap": -0.13196,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
+          "feature": "dur",
+          "shap": 0.07474,
+          "value": 0.5681,
+          "direction": "towards attack"
+        },
+        {
           "feature": "service_ftp-data",
-          "shap": 0.03056,
+          "shap": 0.06504,
+          "value": 0.0,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets, a large volume received; argued against by many packets sent."
+    },
+    {
+      "row": 7747,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.66567,
+      "model_output_estimate": -0.16945,
+      "top_contributions": [
+        {
+          "feature": "proto_udp",
+          "shap": -0.61341,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": 0.57269,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "dload",
-          "shap": -0.02982,
-          "value": -0.2166,
+          "shap": -0.40558,
+          "value": -0.1241,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": 0.2986,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dmean",
+          "shap": -0.26209,
+          "value": -0.3519,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_CON",
+          "shap": -0.25041,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "spkts",
+          "shap": 0.107,
+          "value": -0.1607,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_none",
+          "shap": -0.08482,
+          "value": 1.0,
           "direction": "towards benign"
         }
       ],
-      "narrative": "This flow was flagged mainly because of large reply packets, a large volume received; argued against by many packets received."
+      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by proto udp, little traffic returning."
     },
     {
-      "row": 8814,
+      "row": 13967,
       "true_label": 0,
       "base_value": 0.49622,
-      "shap_sum": -0.37088,
-      "model_output_estimate": 0.12534,
+      "shap_sum": -0.77432,
+      "model_output_estimate": -0.2781,
       "top_contributions": [
         {
+          "feature": "smean",
+          "shap": -0.53942,
+          "value": -0.1583,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dmean",
+          "shap": 0.43399,
+          "value": 1.2129,
+          "direction": "towards attack"
+        },
+        {
           "feature": "proto_tcp",
-          "shap": 0.56562,
+          "shap": -0.35528,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.23821,
+          "value": -0.087,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.22581,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_CON",
+          "shap": 0.20485,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "proto_udp",
-          "shap": -0.55589,
+          "shap": 0.19219,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_unas",
+          "shap": -0.18376,
+          "value": 0.0,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets; argued against by small packets from the source, proto tcp."
+    },
+    {
+      "row": 22161,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.37357,
+      "model_output_estimate": 0.12265,
+      "top_contributions": [
+        {
+          "feature": "service_ftp-data",
+          "shap": -0.81297,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
-          "feature": "dload",
-          "shap": -0.33443,
-          "value": -0.1475,
+          "feature": "dmean",
+          "shap": 0.63984,
+          "value": 1.7717,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.32301,
+          "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "state_FIN",
-          "shap": 0.25304,
+          "shap": -0.24856,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.24344,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "state_CON",
-          "shap": -0.22423,
+          "shap": 0.11761,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_dns",
+          "shap": 0.11184,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "smean",
+          "shap": 0.10092,
+          "value": -0.4771,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets; argued against by service ftp-data, proto tcp."
+    },
+    {
+      "row": 14475,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.44276,
+      "model_output_estimate": 0.05346,
+      "top_contributions": [
+        {
+          "feature": "smean",
+          "shap": -0.41057,
+          "value": -0.2067,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dmean",
+          "shap": 0.37281,
+          "value": 1.2129,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.2874,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
-          "feature": "smean",
-          "shap": -0.11752,
-          "value": -0.3964,
+          "feature": "dpkts",
+          "shap": -0.23643,
+          "value": -0.087,
           "direction": "towards benign"
         },
         {
+          "feature": "state_FIN",
+          "shap": -0.22823,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.21624,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_CON",
+          "shap": 0.18265,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "rate",
+          "shap": -0.13802,
+          "value": -0.3322,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets; argued against by small packets from the source, proto tcp."
+    },
+    {
+      "row": 8807,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.38977,
+      "model_output_estimate": 0.10645,
+      "top_contributions": [
+        {
+          "feature": "proto_udp",
+          "shap": -0.58062,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": 0.52061,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dload",
+          "shap": -0.37899,
+          "value": -0.1438,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": 0.24156,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_CON",
+          "shap": -0.23843,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_REQ",
+          "shap": 0.10351,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
           "feature": "spkts",
-          "shap": 0.10682,
+          "shap": 0.08067,
           "value": -0.1607,
           "direction": "towards attack"
         },
         {
-          "feature": "dur",
-          "shap": -0.10001,
-          "value": -0.2453,
-          "direction": "towards benign"
+          "feature": "state_INT",
+          "shap": 0.07996,
+          "value": 0.0,
+          "direction": "towards attack"
         }
       ],
       "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by proto udp, little traffic returning."
@@ -4996,54 +5286,54 @@
       "row": 460,
       "true_label": 1,
       "base_value": 0.49622,
-      "shap_sum": 0.00144,
-      "model_output_estimate": 0.49766,
+      "shap_sum": -0.08045,
+      "model_output_estimate": 0.41577,
       "top_contributions": [
         {
           "feature": "rate",
-          "shap": -0.93563,
+          "shap": -0.99973,
           "value": 8.3041,
           "direction": "towards benign"
         },
         {
           "feature": "sload",
-          "shap": 0.89076,
+          "shap": 0.91587,
           "value": 1.7328,
           "direction": "towards attack"
         },
         {
           "feature": "state_INT",
-          "shap": 0.13102,
+          "shap": 0.13091,
           "value": 1.0,
           "direction": "towards attack"
         },
         {
-          "feature": "dload",
-          "shap": 0.07146,
-          "value": -0.3611,
-          "direction": "towards attack"
-        },
-        {
           "feature": "state_FIN",
-          "shap": -0.06898,
+          "shap": -0.0746,
           "value": 0.0,
           "direction": "towards benign"
         },
         {
+          "feature": "dur",
+          "shap": -0.05061,
+          "value": -0.2455,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dload",
+          "shap": 0.04061,
+          "value": -0.3611,
+          "direction": "towards attack"
+        },
+        {
           "feature": "proto_tcp",
-          "shap": 0.05638,
+          "shap": 0.03713,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
-          "feature": "dpkts",
-          "shap": 0.04226,
-          "value": -0.2135,
-          "direction": "towards attack"
-        },
-        {
           "feature": "smean",
-          "shap": -0.04049,
+          "shap": -0.03443,
           "value": -0.4811,
           "direction": "towards benign"
         }
@@ -5051,463 +5341,115 @@
       "narrative": "This flow was flagged mainly because of high source throughput, state INT; argued against by an unusually high packet rate."
     },
     {
-      "row": 21905,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.89214,
-      "model_output_estimate": -0.39592,
-      "top_contributions": [
-        {
-          "feature": "state_CON",
-          "shap": -0.37222,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.30812,
-          "value": -0.1521,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": 0.30048,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": -0.27444,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_dns",
-          "shap": -0.21203,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": 0.17563,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dmean",
-          "shap": -0.1693,
-          "value": -0.3782,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.13901,
-          "value": -0.2318,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by state CON, little traffic returning."
-    },
-    {
-      "row": 22161,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.36323,
-      "model_output_estimate": 0.13299,
-      "top_contributions": [
-        {
-          "feature": "service_ftp-data",
-          "shap": -0.79592,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dmean",
-          "shap": 0.51641,
-          "value": 1.7717,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.24608,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": -0.18739,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": 0.17155,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "service_dns",
-          "shap": 0.09907,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_CON",
-          "shap": 0.09864,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "smean",
-          "shap": 0.07593,
-          "value": -0.4771,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of large reply packets; argued against by service ftp-data, proto tcp."
-    },
-    {
-      "row": 38935,
-      "true_label": 1,
-      "base_value": 0.49622,
-      "shap_sum": 0.50644,
-      "model_output_estimate": 1.00266,
-      "top_contributions": [
-        {
-          "feature": "dmean",
-          "shap": 1.16912,
-          "value": 3.3201,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dpkts",
-          "shap": -0.32187,
-          "value": 0.166,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.18529,
-          "value": 0.0082,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dbytes",
-          "shap": 0.13279,
-          "value": 0.2201,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.12199,
-          "value": -0.239,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_none",
-          "shap": -0.10627,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.08761,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": 0.07615,
-          "value": 0.0,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of large reply packets; argued against by many packets received, heavy traffic returning."
-    },
-    {
-      "row": 22863,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.48399,
-      "model_output_estimate": 0.01223,
-      "top_contributions": [
-        {
-          "feature": "smean",
-          "shap": -0.4634,
-          "value": -0.1583,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.28121,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dmean",
-          "shap": 0.25369,
-          "value": 1.2129,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": 0.25197,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": -0.239,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dpkts",
-          "shap": -0.21535,
-          "value": -0.087,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_CON",
-          "shap": 0.20969,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dload",
-          "shap": 0.10042,
-          "value": -0.3399,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of large reply packets; argued against by small packets from the source, proto tcp."
-    },
-    {
-      "row": 13322,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -1.0241,
-      "model_output_estimate": -0.52788,
-      "top_contributions": [
-        {
-          "feature": "state_CON",
-          "shap": -0.49405,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": 0.45324,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": -0.3758,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.20877,
-          "value": -0.2309,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.20854,
-          "value": -0.118,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.16975,
-          "value": -0.2357,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": 0.08464,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dur",
-          "shap": -0.05352,
-          "value": -0.2446,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by state CON, proto udp."
-    },
-    {
       "row": 954,
       "true_label": 1,
       "base_value": 0.49622,
-      "shap_sum": 0.74848,
-      "model_output_estimate": 1.2447,
+      "shap_sum": 0.27134,
+      "model_output_estimate": 0.76756,
       "top_contributions": [
         {
-          "feature": "smean",
-          "shap": 0.7934,
-          "value": -0.5053,
-          "direction": "towards attack"
-        },
-        {
           "feature": "service_ftp-data",
-          "shap": -0.55204,
+          "shap": -0.7568,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "dmean",
-          "shap": 0.32286,
+          "shap": 0.53041,
           "value": 0.5883,
           "direction": "towards attack"
         },
         {
-          "feature": "dload",
-          "shap": 0.12191,
-          "value": -0.3402,
+          "feature": "smean",
+          "shap": 0.19883,
+          "value": -0.5053,
           "direction": "towards attack"
         },
         {
-          "feature": "service_none",
-          "shap": 0.08081,
+          "feature": "proto_udp",
+          "shap": 0.19594,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "proto_tcp",
-          "shap": -0.07465,
+          "shap": -0.19304,
           "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "spkts",
-          "shap": 0.06801,
-          "value": -0.1268,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": 0.06283,
-          "value": 0.0,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of small packets from the source, large reply packets; argued against by service ftp-data."
-    },
-    {
-      "row": 5113,
-      "true_label": 1,
-      "base_value": 0.49622,
-      "shap_sum": 0.55252,
-      "model_output_estimate": 1.04874,
-      "top_contributions": [
-        {
-          "feature": "dmean",
-          "shap": 1.15492,
-          "value": 3.5633,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dpkts",
-          "shap": -0.28888,
-          "value": 0.2926,
           "direction": "towards benign"
         },
         {
           "feature": "dload",
-          "shap": -0.17675,
-          "value": -0.0201,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.17585,
-          "value": -0.2552,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dbytes",
-          "shap": 0.14986,
-          "value": 0.365,
+          "shap": 0.1385,
+          "value": -0.3402,
           "direction": "towards attack"
         },
         {
-          "feature": "spkts",
-          "shap": -0.10658,
-          "value": -0.025,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_http",
-          "shap": -0.05517,
+          "feature": "state_FIN",
+          "shap": -0.0977,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
-          "feature": "service_ftp-data",
-          "shap": 0.03166,
+          "feature": "state_CON",
+          "shap": 0.08551,
           "value": 0.0,
           "direction": "towards attack"
         }
       ],
-      "narrative": "This flow was flagged mainly because of large reply packets; argued against by many packets received, little traffic returning."
+      "narrative": "This flow was flagged mainly because of large reply packets, small packets from the source; argued against by service ftp-data."
     },
     {
       "row": 50851,
       "true_label": 0,
       "base_value": 0.49622,
-      "shap_sum": -0.01243,
-      "model_output_estimate": 0.48379,
+      "shap_sum": 0.13906,
+      "model_output_estimate": 0.63528,
       "top_contributions": [
         {
-          "feature": "rate",
-          "shap": -0.83176,
-          "value": 8.3041,
-          "direction": "towards benign"
-        },
-        {
           "feature": "sload",
-          "shap": 0.77393,
+          "shap": 0.91777,
           "value": 1.7328,
           "direction": "towards attack"
         },
         {
+          "feature": "rate",
+          "shap": -0.89406,
+          "value": 8.3041,
+          "direction": "towards benign"
+        },
+        {
           "feature": "state_INT",
-          "shap": 0.11594,
+          "shap": 0.11763,
           "value": 1.0,
           "direction": "towards attack"
         },
         {
-          "feature": "state_FIN",
-          "shap": -0.0606,
-          "value": 0.0,
-          "direction": "towards benign"
-        },
-        {
           "feature": "dload",
-          "shap": 0.0593,
+          "shap": 0.10547,
           "value": -0.3611,
           "direction": "towards attack"
         },
         {
           "feature": "proto_tcp",
-          "shap": 0.05521,
+          "shap": 0.06041,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
-          "feature": "dur",
-          "shap": -0.04149,
-          "value": -0.2455,
+          "feature": "state_FIN",
+          "shap": -0.05769,
+          "value": 0.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "service_none",
+          "shap": -0.0498,
+          "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "dpkts",
-          "shap": 0.03136,
+          "shap": 0.04859,
           "value": -0.2135,
           "direction": "towards attack"
         }
@@ -5515,405 +5457,115 @@
       "narrative": "This flow was flagged mainly because of high source throughput, state INT; argued against by an unusually high packet rate."
     },
     {
-      "row": 22373,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.91001,
-      "model_output_estimate": -0.41379,
-      "top_contributions": [
-        {
-          "feature": "state_CON",
-          "shap": -0.3214,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.29565,
-          "value": -0.4287,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": 0.26506,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.24106,
-          "value": -0.1723,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.22847,
-          "value": -0.2321,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": -0.18861,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dur",
-          "shap": -0.15871,
-          "value": -0.2453,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": 0.13885,
-          "value": 0.0,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by state CON, small packets from the source."
-    },
-    {
-      "row": 39435,
+      "row": 32456,
       "true_label": 1,
       "base_value": 0.49622,
-      "shap_sum": 1.10672,
-      "model_output_estimate": 1.60294,
+      "shap_sum": 0.8505,
+      "model_output_estimate": 1.34672,
       "top_contributions": [
-        {
-          "feature": "dload",
-          "shap": 0.55793,
-          "value": -0.3578,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dpkts",
-          "shap": 0.36843,
-          "value": -0.1432,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "spkts",
-          "shap": 0.1762,
-          "value": -0.1042,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.1296,
-          "value": -0.356,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_CON",
-          "shap": 0.11815,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.09747,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
         {
           "feature": "dmean",
-          "shap": -0.09574,
-          "value": -0.3782,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_ftp-data",
-          "shap": 0.09141,
-          "value": 0.0,
+          "shap": 1.07717,
+          "value": 3.2576,
           "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of little traffic returning, few packets received, few packets sent."
-    },
-    {
-      "row": 20244,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.76794,
-      "model_output_estimate": -0.27172,
-      "top_contributions": [
-        {
-          "feature": "dpkts",
-          "shap": -0.62587,
-          "value": 4.9883,
-          "direction": "towards benign"
         },
         {
           "feature": "dbytes",
-          "shap": 0.46344,
-          "value": 5.6615,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "spkts",
-          "shap": -0.45081,
-          "value": 1.6022,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.20895,
-          "value": 0.6698,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dmean",
-          "shap": 0.08623,
-          "value": 4.1485,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dur",
-          "shap": 0.03346,
-          "value": 0.2587,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.02867,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_none",
-          "shap": 0.02352,
-          "value": 0.0,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of a large volume received; argued against by many packets received, many packets sent."
-    },
-    {
-      "row": 8258,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.50793,
-      "model_output_estimate": -0.01171,
-      "top_contributions": [
-        {
-          "feature": "proto_udp",
-          "shap": -0.46447,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": 0.39392,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.33002,
-          "value": -0.1246,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_CON",
-          "shap": -0.20872,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": 0.17016,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.08293,
-          "value": -0.2315,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "spkts",
-          "shap": 0.06127,
-          "value": -0.1607,
+          "shap": 0.38643,
+          "value": 0.8006,
           "direction": "towards attack"
         },
         {
           "feature": "dpkts",
-          "shap": 0.0608,
-          "value": -0.1995,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by proto udp, little traffic returning."
-    },
-    {
-      "row": 7942,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.26554,
-      "model_output_estimate": 0.23068,
-      "top_contributions": [
-        {
-          "feature": "smean",
-          "shap": 0.52529,
-          "value": 2.2022,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dpkts",
-          "shap": -0.48981,
-          "value": 0.0676,
+          "shap": -0.29208,
+          "value": 0.8128,
           "direction": "towards benign"
         },
         {
           "feature": "spkts",
-          "shap": -0.30582,
-          "value": 0.1219,
+          "shap": -0.1783,
+          "value": 0.0315,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "service_none",
+          "shap": -0.07157,
+          "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "proto_tcp",
-          "shap": -0.08215,
+          "shap": -0.06778,
           "value": 1.0,
           "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": 0.07302,
-          "value": -0.3444,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_CON",
-          "shap": 0.0705,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "service_none",
-          "shap": 0.06494,
-          "value": 1.0,
-          "direction": "towards attack"
         },
         {
           "feature": "state_FIN",
-          "shap": 0.05665,
+          "shap": -0.05407,
           "value": 1.0,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of large packets from the source; argued against by many packets received, many packets sent."
-    },
-    {
-      "row": 15839,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.58757,
-      "model_output_estimate": -0.09135,
-      "top_contributions": [
-        {
-          "feature": "state_CON",
-          "shap": -0.30438,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.2378,
-          "value": -0.1667,
           "direction": "towards benign"
         },
         {
           "feature": "proto_udp",
-          "shap": -0.2261,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": 0.2204,
+          "shap": 0.04987,
           "value": 0.0,
           "direction": "towards attack"
-        },
-        {
-          "feature": "service_dns",
-          "shap": -0.14387,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": 0.13902,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "service_none",
-          "shap": 0.12402,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dur",
-          "shap": -0.11669,
-          "value": -0.2453,
-          "direction": "towards benign"
         }
       ],
-      "narrative": "This flow was argued against by state CON, little traffic returning, proto udp."
+      "narrative": "This flow was flagged mainly because of large reply packets, a large volume received; argued against by many packets received."
     },
     {
       "row": 24309,
       "true_label": 0,
       "base_value": 0.49622,
-      "shap_sum": -0.28872,
-      "model_output_estimate": 0.2075,
+      "shap_sum": -0.41027,
+      "model_output_estimate": 0.08595,
       "top_contributions": [
         {
           "feature": "smean",
-          "shap": -0.30699,
+          "shap": -0.39411,
           "value": -0.2067,
           "direction": "towards benign"
         },
         {
           "feature": "dmean",
-          "shap": 0.28187,
+          "shap": 0.34117,
           "value": 1.2129,
           "direction": "towards attack"
         },
         {
           "feature": "proto_tcp",
-          "shap": -0.27122,
+          "shap": -0.28945,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.27869,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "proto_udp",
-          "shap": 0.23367,
+          "shap": 0.27692,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
-          "feature": "state_FIN",
-          "shap": -0.215,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
           "feature": "dpkts",
-          "shap": -0.16518,
+          "shap": -0.2193,
           "value": -0.087,
           "direction": "towards benign"
         },
         {
           "feature": "state_CON",
-          "shap": 0.14066,
+          "shap": 0.1738,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "spkts",
-          "shap": -0.08816,
+          "shap": -0.09649,
           "value": -0.0929,
           "direction": "towards benign"
         }
@@ -5921,115 +5573,869 @@
       "narrative": "This flow was flagged mainly because of large reply packets; argued against by small packets from the source, proto tcp."
     },
     {
-      "row": 18349,
-      "true_label": 0,
+      "row": 5113,
+      "true_label": 1,
       "base_value": 0.49622,
-      "shap_sum": -0.31584,
-      "model_output_estimate": 0.18038,
+      "shap_sum": 0.4868,
+      "model_output_estimate": 0.98302,
       "top_contributions": [
         {
-          "feature": "smean",
-          "shap": -0.36116,
-          "value": -0.1583,
-          "direction": "towards benign"
-        },
-        {
           "feature": "dmean",
-          "shap": 0.29428,
-          "value": 1.2129,
+          "shap": 1.09747,
+          "value": 3.5633,
           "direction": "towards attack"
         },
         {
           "feature": "dpkts",
-          "shap": -0.20808,
-          "value": -0.087,
+          "shap": -0.27388,
+          "value": 0.2926,
           "direction": "towards benign"
         },
         {
-          "feature": "proto_tcp",
-          "shap": -0.19122,
-          "value": 1.0,
+          "feature": "smean",
+          "shap": -0.22097,
+          "value": -0.2552,
           "direction": "towards benign"
         },
         {
-          "feature": "state_CON",
-          "shap": 0.16492,
-          "value": 0.0,
+          "feature": "dload",
+          "shap": -0.20516,
+          "value": -0.0201,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dbytes",
+          "shap": 0.18717,
+          "value": 0.365,
           "direction": "towards attack"
         },
         {
-          "feature": "proto_udp",
-          "shap": 0.16483,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": -0.15023,
-          "value": 1.0,
+          "feature": "spkts",
+          "shap": -0.18543,
+          "value": -0.025,
           "direction": "towards benign"
         },
         {
           "feature": "service_none",
-          "shap": -0.07347,
+          "shap": 0.11676,
           "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_http",
+          "shap": -0.03268,
+          "value": 1.0,
           "direction": "towards benign"
         }
       ],
-      "narrative": "This flow was flagged mainly because of large reply packets; argued against by small packets from the source, few packets received."
+      "narrative": "This flow was flagged mainly because of large reply packets; argued against by many packets received, small packets from the source."
     },
     {
-      "row": 22473,
+      "row": 29947,
+      "true_label": 1,
+      "base_value": 0.49622,
+      "shap_sum": 0.7998,
+      "model_output_estimate": 1.29602,
+      "top_contributions": [
+        {
+          "feature": "dmean",
+          "shap": 0.59569,
+          "value": 3.708,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dbytes",
+          "shap": 0.49215,
+          "value": 1.8319,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.37813,
+          "value": 1.7266,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "spkts",
+          "shap": -0.19814,
+          "value": 0.1332,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dur",
+          "shap": 0.12971,
+          "value": 0.3937,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dload",
+          "shap": 0.09159,
+          "value": -0.0863,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_ftp-data",
+          "shap": 0.07413,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_none",
+          "shap": 0.04972,
+          "value": 0.0,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets, a large volume received; argued against by many packets received."
+    },
+    {
+      "row": 21124,
       "true_label": 0,
       "base_value": 0.49622,
-      "shap_sum": -0.72373,
-      "model_output_estimate": -0.22751,
+      "shap_sum": -0.95317,
+      "model_output_estimate": -0.45695,
       "top_contributions": [
         {
           "feature": "state_CON",
-          "shap": -0.32553,
+          "shap": -0.37225,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "dload",
-          "shap": -0.26295,
-          "value": -0.1308,
+          "shap": -0.32355,
+          "value": -0.1281,
           "direction": "towards benign"
         },
         {
           "feature": "proto_tcp",
-          "shap": 0.23207,
+          "shap": 0.27392,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "proto_udp",
-          "shap": -0.2073,
+          "shap": -0.23499,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
-          "feature": "dmean",
-          "shap": -0.15958,
-          "value": -0.3519,
+          "feature": "service_dns",
+          "shap": -0.15477,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "sload",
+          "shap": -0.1346,
+          "value": -0.2315,
           "direction": "towards benign"
         },
         {
           "feature": "state_FIN",
-          "shap": 0.13199,
+          "shap": 0.12967,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "dur",
-          "shap": -0.10952,
+          "shap": -0.07754,
           "value": -0.2453,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by state CON, little traffic returning."
+    },
+    {
+      "row": 15721,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.61803,
+      "model_output_estimate": -0.12181,
+      "top_contributions": [
+        {
+          "feature": "smean",
+          "shap": -0.38221,
+          "value": -0.1583,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.23972,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dmean",
+          "shap": 0.22756,
+          "value": 1.2129,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.21573,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.20096,
+          "value": -0.087,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.19579,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_CON",
+          "shap": 0.14023,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "rate",
+          "shap": -0.13164,
+          "value": -0.3322,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets; argued against by small packets from the source, proto tcp."
+    },
+    {
+      "row": 31581,
+      "true_label": 1,
+      "base_value": 0.49622,
+      "shap_sum": 1.01302,
+      "model_output_estimate": 1.50924,
+      "top_contributions": [
+        {
+          "feature": "smean",
+          "shap": 0.75816,
+          "value": 4.0705,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dur",
+          "shap": 0.26809,
+          "value": 0.5064,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "spkts",
+          "shap": -0.22832,
+          "value": 0.766,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "sbytes",
+          "shap": 0.21043,
+          "value": 0.8006,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dload",
+          "shap": 0.16263,
+          "value": -0.3593,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.15329,
+          "value": 0.0817,
           "direction": "towards benign"
         },
         {
           "feature": "service_none",
-          "shap": 0.08706,
+          "shap": 0.08344,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_smtp",
+          "shap": -0.04356,
+          "value": 1.0,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large packets from the source, a long flow duration; argued against by many packets sent."
+    },
+    {
+      "row": 23415,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.77566,
+      "model_output_estimate": -0.27944,
+      "top_contributions": [
+        {
+          "feature": "service_ftp-data",
+          "shap": -0.86225,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.22282,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dmean",
+          "shap": 0.17739,
+          "value": 1.7717,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.1772,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.15692,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "smean",
+          "shap": 0.11762,
+          "value": -0.4771,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_CON",
+          "shap": 0.0483,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dur",
+          "shap": -0.04789,
+          "value": -0.1857,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets; argued against by service ftp-data, proto tcp."
+    },
+    {
+      "row": 20497,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.6745,
+      "model_output_estimate": -0.17828,
+      "top_contributions": [
+        {
+          "feature": "state_CON",
+          "shap": -0.35632,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": 0.30412,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dmean",
+          "shap": -0.29253,
+          "value": -0.3519,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dload",
+          "shap": -0.24967,
+          "value": -0.1279,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": -0.23151,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": 0.19481,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dur",
+          "shap": -0.09589,
+          "value": -0.2453,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "service_dns",
+          "shap": -0.0864,
+          "value": 1.0,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by state CON, very small reply packets."
+    },
+    {
+      "row": 11749,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.57277,
+      "model_output_estimate": -0.07655,
+      "top_contributions": [
+        {
+          "feature": "service_ftp-data",
+          "shap": -0.76202,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.24553,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.16824,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.16474,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "smean",
+          "shap": 0.15392,
+          "value": -0.4771,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dmean",
+          "shap": 0.11155,
+          "value": 1.7717,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_none",
+          "shap": 0.10337,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dload",
+          "shap": 0.0474,
+          "value": -0.3384,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of the absence of proto udp; argued against by service ftp-data, proto tcp."
+    },
+    {
+      "row": 34469,
+      "true_label": 1,
+      "base_value": 0.49622,
+      "shap_sum": 0.64692,
+      "model_output_estimate": 1.14314,
+      "top_contributions": [
+        {
+          "feature": "smean",
+          "shap": 0.92369,
+          "value": 3.5096,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "spkts",
+          "shap": -0.30071,
+          "value": 0.3027,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.18679,
+          "value": -0.0027,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dload",
+          "shap": 0.13267,
+          "value": -0.3575,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.08682,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "sbytes",
+          "shap": 0.06658,
+          "value": 0.3231,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_CON",
+          "shap": 0.04559,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dur",
+          "shap": 0.0415,
+          "value": 0.032,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large packets from the source; argued against by many packets sent, few packets received."
+    },
+    {
+      "row": 22863,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.12113,
+      "model_output_estimate": 0.37509,
+      "top_contributions": [
+        {
+          "feature": "dmean",
+          "shap": 0.34519,
+          "value": 1.2129,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.2684,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.23804,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.23436,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "smean",
+          "shap": -0.21794,
+          "value": -0.1583,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_CON",
+          "shap": 0.21019,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.14644,
+          "value": -0.087,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dload",
+          "shap": 0.08463,
+          "value": -0.3399,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets, the absence of proto udp; argued against by proto tcp."
+    },
+    {
+      "row": 12376,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.92787,
+      "model_output_estimate": -0.43165,
+      "top_contributions": [
+        {
+          "feature": "dload",
+          "shap": -0.34086,
+          "value": -0.0207,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": -0.32294,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": 0.29281,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "smean",
+          "shap": -0.25023,
+          "value": -0.1745,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_CON",
+          "shap": -0.22599,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": 0.12473,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dmean",
+          "shap": -0.05735,
+          "value": -0.3946,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_sep",
+          "shap": -0.05435,
+          "value": 0.0,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by little traffic returning, proto udp."
+    },
+    {
+      "row": 15042,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.82866,
+      "model_output_estimate": -0.33244,
+      "top_contributions": [
+        {
+          "feature": "dpkts",
+          "shap": -0.77034,
+          "value": 5.8177,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "spkts",
+          "shap": -0.39486,
+          "value": 2.4498,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dbytes",
+          "shap": 0.32046,
+          "value": 5.7468,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dur",
+          "shap": 0.17162,
+          "value": 1.4934,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "smean",
+          "shap": -0.05999,
+          "value": -0.465,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dload",
+          "shap": -0.05192,
+          "value": -0.0577,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.03435,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "sload",
+          "shap": -0.01533,
+          "value": -0.2341,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of a large volume received; argued against by many packets received, many packets sent."
+    },
+    {
+      "row": 7658,
+      "true_label": 1,
+      "base_value": 0.49622,
+      "shap_sum": 0.63941,
+      "model_output_estimate": 1.13563,
+      "top_contributions": [
+        {
+          "feature": "dmean",
+          "shap": 0.65318,
+          "value": 1.6928,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "smean",
+          "shap": -0.32065,
+          "value": -0.231,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dload",
+          "shap": 0.15718,
+          "value": -0.3512,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "spkts",
+          "shap": 0.14341,
+          "value": -0.1155,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_http",
+          "shap": -0.10674,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "service_none",
+          "shap": 0.1052,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.08164,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.04177,
+          "value": 0.0,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets, little traffic returning; argued against by small packets from the source."
+    },
+    {
+      "row": 7942,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.39366,
+      "model_output_estimate": 0.10256,
+      "top_contributions": [
+        {
+          "feature": "dpkts",
+          "shap": -0.5043,
+          "value": 0.0676,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "smean",
+          "shap": 0.44984,
+          "value": 2.2022,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "spkts",
+          "shap": -0.30074,
+          "value": 0.1219,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.06622,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": 0.05546,
+          "value": 1.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_CON",
+          "shap": 0.05281,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_none",
+          "shap": 0.04688,
+          "value": 1.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_http",
+          "shap": -0.04579,
+          "value": 0.0,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large packets from the source; argued against by many packets received, many packets sent."
+    },
+    {
+      "row": 22373,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.70629,
+      "model_output_estimate": -0.21007,
+      "top_contributions": [
+        {
+          "feature": "state_CON",
+          "shap": -0.28973,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dload",
+          "shap": -0.22228,
+          "value": -0.1723,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": 0.19991,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": -0.19275,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dmean",
+          "shap": -0.15511,
+          "value": -0.3782,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "service_dns",
+          "shap": -0.12542,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": 0.12476,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_none",
+          "shap": 0.09357,
           "value": 0.0,
           "direction": "towards attack"
         }
@@ -6037,173 +6443,405 @@
       "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by state CON, little traffic returning."
     },
     {
-      "row": 23171,
+      "row": 19372,
       "true_label": 0,
       "base_value": 0.49622,
-      "shap_sum": -0.6924,
-      "model_output_estimate": -0.19618,
+      "shap_sum": -0.79653,
+      "model_output_estimate": -0.30031,
       "top_contributions": [
         {
+          "feature": "smean",
+          "shap": -0.29931,
+          "value": -0.1583,
+          "direction": "towards benign"
+        },
+        {
           "feature": "proto_tcp",
-          "shap": 0.46481,
-          "value": 0.0,
-          "direction": "towards attack"
+          "shap": -0.22039,
+          "value": 1.0,
+          "direction": "towards benign"
         },
         {
           "feature": "state_CON",
-          "shap": -0.43594,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": -0.41247,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.26405,
-          "value": -0.118,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.05564,
-          "value": -0.2342,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dpkts",
-          "shap": 0.0502,
-          "value": -0.1854,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "spkts",
-          "shap": 0.04236,
-          "value": -0.1494,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dmean",
-          "shap": -0.03907,
-          "value": -0.3881,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by state CON, proto udp."
-    },
-    {
-      "row": 9298,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.30665,
-      "model_output_estimate": 0.18957,
-      "top_contributions": [
-        {
-          "feature": "dmean",
-          "shap": 0.29079,
-          "value": 1.2129,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.27692,
-          "value": -0.2067,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.2206,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dpkts",
-          "shap": -0.21007,
-          "value": -0.087,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": 0.20544,
+          "shap": 0.1999,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "state_FIN",
-          "shap": -0.17417,
+          "shap": -0.17779,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
-          "feature": "state_CON",
-          "shap": 0.13182,
+          "feature": "dpkts",
+          "shap": -0.15783,
+          "value": -0.087,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.15779,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
-          "feature": "spkts",
-          "shap": -0.07339,
-          "value": -0.0929,
+          "feature": "dload",
+          "shap": 0.09627,
+          "value": -0.3412,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_none",
+          "shap": -0.09235,
+          "value": 0.0,
           "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of the absence of state CON; argued against by small packets from the source, proto tcp."
+    },
+    {
+      "row": 9298,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.54604,
+      "model_output_estimate": -0.04982,
+      "top_contributions": [
+        {
+          "feature": "smean",
+          "shap": -0.38161,
+          "value": -0.2067,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.23217,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dmean",
+          "shap": 0.20926,
+          "value": 1.2129,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.18662,
+          "value": -0.087,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.18207,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.15723,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_unas",
+          "shap": -0.08746,
+          "value": 0.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_CON",
+          "shap": 0.07279,
+          "value": 0.0,
+          "direction": "towards attack"
         }
       ],
       "narrative": "This flow was flagged mainly because of large reply packets; argued against by small packets from the source, proto tcp."
     },
     {
-      "row": 33919,
+      "row": 5689,
       "true_label": 1,
       "base_value": 0.49622,
-      "shap_sum": 0.75943,
-      "model_output_estimate": 1.25565,
+      "shap_sum": 0.60391,
+      "model_output_estimate": 1.10013,
+      "top_contributions": [
+        {
+          "feature": "dmean",
+          "shap": 0.70231,
+          "value": 2.5442,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.19419,
+          "value": 0.1801,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.14196,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.11799,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.10546,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "smean",
+          "shap": 0.08368,
+          "value": -0.4731,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_none",
+          "shap": -0.07698,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "service_dns",
+          "shap": 0.06586,
+          "value": 0.0,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large reply packets; argued against by many packets received, proto tcp."
+    },
+    {
+      "row": 50746,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": 0.37349,
+      "model_output_estimate": 0.86971,
+      "top_contributions": [
+        {
+          "feature": "dload",
+          "shap": 0.41426,
+          "value": -0.36,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dmean",
+          "shap": -0.27552,
+          "value": -0.4571,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dpkts",
+          "shap": 0.23564,
+          "value": -0.1292,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_ftp",
+          "shap": 0.12886,
+          "value": 1.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "spkts",
+          "shap": 0.12544,
+          "value": -0.0929,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dur",
+          "shap": 0.09745,
+          "value": 0.0413,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "smean",
+          "shap": -0.09397,
+          "value": -0.5013,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dbytes",
+          "shap": -0.07371,
+          "value": -0.1259,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of little traffic returning, few packets received; argued against by very small reply packets."
+    },
+    {
+      "row": 50804,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": 0.09518,
+      "model_output_estimate": 0.5914,
+      "top_contributions": [
+        {
+          "feature": "rate",
+          "shap": -0.46484,
+          "value": 2.5464,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "sload",
+          "shap": 0.46389,
+          "value": 0.4214,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_INT",
+          "shap": 0.17896,
+          "value": 1.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.13755,
+          "value": 0.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dload",
+          "shap": 0.12512,
+          "value": -0.3611,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dur",
+          "shap": -0.06281,
+          "value": -0.2455,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "smean",
+          "shap": -0.05777,
+          "value": -0.4811,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dmean",
+          "shap": -0.0526,
+          "value": -0.6445,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of high source throughput, state INT; argued against by an unusually high packet rate."
+    },
+    {
+      "row": 18349,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.57364,
+      "model_output_estimate": -0.07742,
       "top_contributions": [
         {
           "feature": "smean",
-          "shap": 0.70851,
+          "shap": -0.44379,
+          "value": -0.1583,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "proto_tcp",
+          "shap": -0.21121,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.1876,
+          "value": -0.087,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "dmean",
+          "shap": 0.17846,
+          "value": 1.2129,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "proto_udp",
+          "shap": 0.15715,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "state_FIN",
+          "shap": -0.13903,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "state_CON",
+          "shap": 0.13388,
+          "value": 0.0,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "service_none",
+          "shap": -0.06376,
+          "value": 0.0,
+          "direction": "towards benign"
+        }
+      ],
+      "narrative": "This flow was argued against by small packets from the source, proto tcp, few packets received."
+    },
+    {
+      "row": 33919,
+      "true_label": 1,
+      "base_value": 0.49622,
+      "shap_sum": 0.70693,
+      "model_output_estimate": 1.20315,
+      "top_contributions": [
+        {
+          "feature": "smean",
+          "shap": 0.64276,
           "value": 3.6791,
           "direction": "towards attack"
         },
         {
           "feature": "spkts",
-          "shap": -0.18878,
+          "shap": -0.22939,
           "value": 0.3366,
           "direction": "towards benign"
         },
         {
           "feature": "dload",
-          "shap": 0.17095,
+          "shap": 0.17905,
           "value": -0.3592,
           "direction": "towards attack"
         },
         {
           "feature": "dur",
-          "shap": 0.09659,
+          "shap": 0.13318,
           "value": 0.3414,
           "direction": "towards attack"
         },
         {
           "feature": "dpkts",
-          "shap": -0.09595,
+          "shap": -0.11101,
           "value": -0.0027,
           "direction": "towards benign"
         },
         {
-          "feature": "proto_tcp",
-          "shap": -0.08546,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
           "feature": "service_smtp",
-          "shap": 0.06674,
+          "shap": 0.07674,
           "value": 1.0,
           "direction": "towards attack"
         },
         {
+          "feature": "proto_tcp",
+          "shap": -0.04891,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
           "feature": "dmean",
-          "shap": -0.0573,
+          "shap": -0.04375,
           "value": -0.3913,
           "direction": "towards benign"
         }
@@ -6211,758 +6849,120 @@
       "narrative": "This flow was flagged mainly because of large packets from the source, little traffic returning; argued against by many packets sent."
     },
     {
-      "row": 10347,
-      "true_label": 0,
+      "row": 2950,
+      "true_label": 1,
       "base_value": 0.49622,
-      "shap_sum": -0.73643,
-      "model_output_estimate": -0.24021,
+      "shap_sum": 0.58763,
+      "model_output_estimate": 1.08385,
       "top_contributions": [
         {
-          "feature": "service_ftp-data",
-          "shap": -0.47864,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dmean",
-          "shap": 0.46321,
-          "value": 1.7717,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.42157,
-          "value": 0.0862,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dur",
-          "shap": -0.10704,
-          "value": -0.2368,
-          "direction": "towards benign"
-        },
-        {
           "feature": "smean",
-          "shap": -0.07801,
-          "value": -0.4771,
-          "direction": "towards benign"
+          "shap": 0.63198,
+          "value": 3.4894,
+          "direction": "towards attack"
         },
         {
           "feature": "spkts",
-          "shap": 0.04082,
-          "value": -0.1155,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.03995,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.03587,
-          "value": -0.2339,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of large reply packets; argued against by service ftp-data, heavy traffic returning."
-    },
-    {
-      "row": 13649,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.75867,
-      "model_output_estimate": -0.26245,
-      "top_contributions": [
-        {
-          "feature": "state_CON",
-          "shap": -0.31804,
-          "value": 1.0,
+          "shap": -0.26376,
+          "value": 0.3027,
           "direction": "towards benign"
         },
         {
           "feature": "dload",
-          "shap": -0.2384,
-          "value": -0.1576,
+          "shap": 0.13965,
+          "value": -0.3579,
+          "direction": "towards attack"
+        },
+        {
+          "feature": "dpkts",
+          "shap": -0.13306,
+          "value": -0.0027,
           "direction": "towards benign"
         },
         {
+          "feature": "service_smtp",
+          "shap": 0.08214,
+          "value": 1.0,
+          "direction": "towards attack"
+        },
+        {
           "feature": "proto_tcp",
-          "shap": 0.22434,
+          "shap": -0.07178,
+          "value": 1.0,
+          "direction": "towards benign"
+        },
+        {
+          "feature": "service_none",
+          "shap": 0.07007,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
-          "feature": "proto_udp",
-          "shap": -0.17496,
+          "feature": "dur",
+          "shap": 0.06761,
+          "value": 0.0946,
+          "direction": "towards attack"
+        }
+      ],
+      "narrative": "This flow was flagged mainly because of large packets from the source, little traffic returning; argued against by many packets sent."
+    },
+    {
+      "row": 21097,
+      "true_label": 0,
+      "base_value": 0.49622,
+      "shap_sum": -0.6782,
+      "model_output_estimate": -0.18198,
+      "top_contributions": [
+        {
+          "feature": "state_CON",
+          "shap": -0.25057,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
+          "feature": "dload",
+          "shap": -0.22462,
+          "value": -0.1352,
+          "direction": "towards benign"
+        },
+        {
           "feature": "dmean",
-          "shap": -0.17467,
+          "shap": -0.1925,
           "value": -0.3519,
           "direction": "towards benign"
         },
         {
-          "feature": "sload",
-          "shap": -0.11789,
-          "value": -0.2319,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.09674,
-          "value": -0.3964,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": 0.0859,
-          "value": 0.0,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by state CON, little traffic returning."
-    },
-    {
-      "row": 12872,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -1.05589,
-      "model_output_estimate": -0.55967,
-      "top_contributions": [
-        {
-          "feature": "dpkts",
-          "shap": -0.34096,
-          "value": 0.0817,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.33302,
-          "value": 0.0289,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_smtp",
-          "shap": 0.26343,
-          "value": 1.0,
-          "direction": "towards attack"
-        },
-        {
           "feature": "proto_tcp",
-          "shap": -0.17399,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "spkts",
-          "shap": -0.14558,
-          "value": 0.1219,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.09095,
-          "value": 2.2184,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_sep",
-          "shap": -0.07515,
+          "shap": 0.19107,
           "value": 0.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.04479,
-          "value": -0.1723,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of service smtp; argued against by many packets received, heavy traffic returning."
-    },
-    {
-      "row": 5689,
-      "true_label": 1,
-      "base_value": 0.49622,
-      "shap_sum": 0.77257,
-      "model_output_estimate": 1.26879,
-      "top_contributions": [
-        {
-          "feature": "dmean",
-          "shap": 0.6864,
-          "value": 2.5442,
           "direction": "towards attack"
-        },
-        {
-          "feature": "smean",
-          "shap": 0.39314,
-          "value": -0.4731,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dpkts",
-          "shap": -0.21451,
-          "value": 0.1801,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_smtp",
-          "shap": -0.08753,
-          "value": 0.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_none",
-          "shap": -0.08116,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dbytes",
-          "shap": 0.07082,
-          "value": 0.1619,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.05235,
-          "value": 1.0,
-          "direction": "towards benign"
         },
         {
           "feature": "proto_udp",
-          "shap": 0.04267,
-          "value": 0.0,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of large reply packets, small packets from the source; argued against by many packets received."
-    },
-    {
-      "row": 45676,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": 0.17777,
-      "model_output_estimate": 0.67399,
-      "top_contributions": [
-        {
-          "feature": "sload",
-          "shap": 0.4944,
-          "value": 0.4214,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "rate",
-          "shap": -0.44617,
-          "value": 2.5464,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_INT",
-          "shap": 0.15332,
-          "value": 1.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": -0.13382,
-          "value": 0.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": 0.12636,
-          "value": -0.3611,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dur",
-          "shap": -0.05873,
-          "value": -0.2455,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dpkts",
-          "shap": 0.05215,
-          "value": -0.2135,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dmean",
-          "shap": -0.04685,
-          "value": -0.6445,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of high source throughput, state INT; argued against by an unusually high packet rate."
-    },
-    {
-      "row": 14838,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.76149,
-      "model_output_estimate": -0.26527,
-      "top_contributions": [
-        {
-          "feature": "dpkts",
-          "shap": -0.42791,
-          "value": 0.0536,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_smtp",
-          "shap": 0.26756,
-          "value": 1.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "spkts",
-          "shap": -0.25356,
-          "value": 0.1219,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.20109,
-          "value": -0.1852,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": 0.14816,
-          "value": 2.2022,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_unas",
-          "shap": -0.1151,
-          "value": 0.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.09318,
+          "shap": -0.1775,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
-          "feature": "dur",
-          "shap": -0.06777,
-          "value": -0.237,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of service smtp; argued against by many packets received, many packets sent."
-    },
-    {
-      "row": 7747,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.40215,
-      "model_output_estimate": 0.09407,
-      "top_contributions": [
-        {
-          "feature": "proto_udp",
-          "shap": -0.3187,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": 0.28967,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.26153,
-          "value": -0.1241,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.17435,
-          "value": -0.2315,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_CON",
-          "shap": -0.16577,
+          "feature": "service_dns",
+          "shap": -0.12622,
           "value": 1.0,
           "direction": "towards benign"
         },
         {
           "feature": "state_FIN",
-          "shap": 0.12692,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "smean",
-          "shap": 0.10467,
-          "value": -0.3964,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "service_none",
-          "shap": -0.058,
-          "value": 1.0,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by proto udp, little traffic returning."
-    },
-    {
-      "row": 50804,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.02446,
-      "model_output_estimate": 0.47176,
-      "top_contributions": [
-        {
-          "feature": "sload",
-          "shap": 0.43536,
-          "value": 0.4214,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "rate",
-          "shap": -0.40206,
-          "value": 2.5464,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_INT",
-          "shap": 0.17756,
-          "value": 1.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": -0.13876,
-          "value": 0.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.121,
-          "value": -0.4811,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": 0.06439,
-          "value": -0.3611,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dmean",
-          "shap": -0.06058,
-          "value": -0.6445,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dpkts",
-          "shap": 0.05227,
-          "value": -0.2135,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of high source throughput, state INT; argued against by an unusually high packet rate."
-    },
-    {
-      "row": 19743,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.78857,
-      "model_output_estimate": -0.29235,
-      "top_contributions": [
-        {
-          "feature": "dload",
-          "shap": -0.44585,
-          "value": 0.2333,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dmean",
-          "shap": 0.37993,
-          "value": 1.4529,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dpkts",
-          "shap": -0.26212,
-          "value": 0.1239,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.20233,
-          "value": -0.4408,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "spkts",
-          "shap": -0.13523,
-          "value": 0.088,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dur",
-          "shap": -0.05003,
-          "value": -0.2212,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.04363,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_smtp",
-          "shap": 0.03241,
-          "value": 0.0,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of large reply packets; argued against by heavy traffic returning, many packets received."
-    },
-    {
-      "row": 9045,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.44915,
-      "model_output_estimate": 0.04707,
-      "top_contributions": [
-        {
-          "feature": "dmean",
-          "shap": 0.47172,
-          "value": 1.7717,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "service_ftp-data",
-          "shap": -0.41321,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dload",
-          "shap": -0.34681,
-          "value": 0.0918,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.09113,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": 0.05135,
+          "shap": 0.11016,
           "value": 0.0,
           "direction": "towards attack"
         },
         {
           "feature": "dur",
-          "shap": -0.04945,
-          "value": -0.2369,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dpkts",
-          "shap": -0.03664,
-          "value": -0.1292,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": -0.02926,
-          "value": 1.0,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of large reply packets; argued against by service ftp-data, heavy traffic returning."
-    },
-    {
-      "row": 21953,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.67547,
-      "model_output_estimate": -0.17925,
-      "top_contributions": [
-        {
-          "feature": "state_CON",
-          "shap": -0.34117,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": 0.31301,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": -0.26245,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.26178,
-          "value": -0.118,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.14124,
-          "value": -0.234,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dmean",
-          "shap": -0.07109,
-          "value": -0.3881,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dpkts",
-          "shap": 0.06872,
-          "value": -0.1854,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": 0.04005,
-          "value": 0.0,
-          "direction": "towards attack"
-        }
-      ],
-      "narrative": "This flow was flagged mainly because of the absence of proto tcp; argued against by state CON, proto udp."
-    },
-    {
-      "row": 14475,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.32337,
-      "model_output_estimate": 0.17285,
-      "top_contributions": [
-        {
-          "feature": "smean",
-          "shap": -0.23681,
-          "value": -0.2067,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": -0.22511,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_FIN",
-          "shap": -0.19944,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": 0.18664,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dpkts",
-          "shap": -0.15742,
-          "value": -0.087,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "dmean",
-          "shap": 0.15371,
-          "value": 1.2129,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "state_CON",
-          "shap": 0.13645,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "spkts",
-          "shap": -0.07853,
-          "value": -0.0929,
-          "direction": "towards benign"
-        }
-      ],
-      "narrative": "This flow was argued against by small packets from the source, proto tcp, state FIN."
-    },
-    {
-      "row": 9283,
-      "true_label": 0,
-      "base_value": 0.49622,
-      "shap_sum": -0.79875,
-      "model_output_estimate": -0.30253,
-      "top_contributions": [
-        {
-          "feature": "dload",
-          "shap": -0.21443,
-          "value": -0.1403,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "state_CON",
-          "shap": -0.21156,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_udp",
-          "shap": -0.20048,
-          "value": 1.0,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "proto_tcp",
-          "shap": 0.15213,
-          "value": 0.0,
-          "direction": "towards attack"
-        },
-        {
-          "feature": "dur",
-          "shap": -0.11307,
+          "shap": -0.0949,
           "value": -0.2453,
           "direction": "towards benign"
-        },
-        {
-          "feature": "smean",
-          "shap": -0.10985,
-          "value": -0.3964,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "sload",
-          "shap": -0.09938,
-          "value": -0.2317,
-          "direction": "towards benign"
-        },
-        {
-          "feature": "service_none",
-          "shap": 0.09518,
-          "value": 0.0,
-          "direction": "towards attack"
         }
       ],
-      "narrative": "This flow was argued against by little traffic returning, state CON, proto udp."
+      "narrative": "This flow was argued against by state CON, little traffic returning, very small reply packets."
     }
   ],
   "isolation_forest": [

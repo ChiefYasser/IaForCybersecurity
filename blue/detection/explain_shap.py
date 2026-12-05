@@ -17,8 +17,11 @@ SHAP explainers are not interchangeable. Each is matched to the model's structur
 
 The Isolation Forest case is reported SEPARATELY and labelled as an explanation of an
 ANOMALY SCORE, not of an attack classification. Conflating the two is exactly the error
-requirement C3 warns against, and Experiment 6 measured its classification F1 at 0.539
-against a ranking Prec@1000 of 0.953, so the two readings genuinely differ.
+requirement C3 warns against. Both readings are measured at the same 0.376 base rate:
+as a classifier its F1 is 0.539 (c4_model_optimization.json), while as a ranker its
+precision over the top 1000 scored rows is 0.953, a lift of 2.54 over the base rate
+(c4_feature_engineering.json, baseline configuration). The two readings genuinely
+differ, which is why they are reported separately.
 
 What is produced
 ----------------
@@ -170,9 +173,9 @@ def explain_model(name, kind, model, X_bg, X_explain, feature_names, args) -> di
     entry["base_value"] = round(base, 5)
     if kind == "tree_anomaly":
         entry["interpretation_warning"] = (
-            "These explain an ANOMALY SCORE, not an attack classification. The Isolation "
-            "Forest is a ranking aid for investigation (Prec@1000 0.953) and a weak "
-            "classifier (F1 0.539). Do not read these as evidence of attack (C3)."
+            "These explain an ANOMALY SCORE, not an attack classification. At the same "
+            "0.376 base rate the Isolation Forest ranks well (Prec@1000 0.953, lift 2.54) "
+            "and classifies poorly (F1 0.539). Do not read these as evidence of attack (C3)."
         )
 
     mean_abs = np.abs(values).mean(axis=0)

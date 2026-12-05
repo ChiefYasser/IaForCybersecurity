@@ -12,7 +12,7 @@
     "random_forest": {
       "explainer": "TreeExplainer (exact for tree ensembles)",
       "rows_explained": 800,
-      "seconds": 117.0,
+      "seconds": 138.5,
       "base_value": 0.5,
       "global_importance": [
         {
@@ -354,112 +354,112 @@
     "keras_mlp": {
       "explainer": "GradientExplainer (expected gradients; KernelExplainer would cost thousands of passes per row)",
       "rows_explained": 800,
-      "seconds": 8.4,
+      "seconds": 12.4,
       "base_value": 0.49622,
       "global_importance": [
         {
           "feature": "dload",
-          "mean_abs_shap": 0.14021,
-          "mean_shap": 0.04021,
+          "mean_abs_shap": 0.1327,
+          "mean_shap": 0.03673,
           "direction": "towards attack",
           "attribution_shared_with_redundant_features": false
         },
         {
           "feature": "dmean",
-          "mean_abs_shap": 0.08207,
-          "mean_shap": -0.00366,
-          "direction": "towards benign",
-          "attribution_shared_with_redundant_features": true
-        },
-        {
-          "feature": "smean",
-          "mean_abs_shap": 0.07463,
-          "mean_shap": -0.00739,
-          "direction": "towards benign",
+          "mean_abs_shap": 0.07988,
+          "mean_shap": 0.00179,
+          "direction": "towards attack",
           "attribution_shared_with_redundant_features": true
         },
         {
           "feature": "dpkts",
-          "mean_abs_shap": 0.0702,
-          "mean_shap": 0.00814,
+          "mean_abs_shap": 0.07203,
+          "mean_shap": 0.00783,
           "direction": "towards attack",
           "attribution_shared_with_redundant_features": false
         },
         {
+          "feature": "smean",
+          "mean_abs_shap": 0.07079,
+          "mean_shap": -0.00018,
+          "direction": "towards benign",
+          "attribution_shared_with_redundant_features": true
+        },
+        {
           "feature": "proto_tcp",
-          "mean_abs_shap": 0.06288,
-          "mean_shap": -0.0096,
+          "mean_abs_shap": 0.06275,
+          "mean_shap": -0.01075,
           "direction": "towards benign",
           "attribution_shared_with_redundant_features": false
         },
         {
           "feature": "state_CON",
-          "mean_abs_shap": 0.04955,
-          "mean_shap": 0.00347,
+          "mean_abs_shap": 0.04764,
+          "mean_shap": 0.00605,
           "direction": "towards attack",
           "attribution_shared_with_redundant_features": false
         },
         {
           "feature": "proto_udp",
-          "mean_abs_shap": 0.04159,
-          "mean_shap": 0.00442,
+          "mean_abs_shap": 0.04144,
+          "mean_shap": 0.00489,
           "direction": "towards attack",
           "attribution_shared_with_redundant_features": false
         },
         {
           "feature": "spkts",
-          "mean_abs_shap": 0.03757,
-          "mean_shap": 0.00245,
+          "mean_abs_shap": 0.03739,
+          "mean_shap": 0.00484,
+          "direction": "towards attack",
+          "attribution_shared_with_redundant_features": false
+        },
+        {
+          "feature": "sload",
+          "mean_abs_shap": 0.0365,
+          "mean_shap": 0.0013,
           "direction": "towards attack",
           "attribution_shared_with_redundant_features": false
         },
         {
           "feature": "service_none",
-          "mean_abs_shap": 0.03627,
-          "mean_shap": -0.00407,
+          "mean_abs_shap": 0.03573,
+          "mean_shap": -0.0047,
           "direction": "towards benign",
           "attribution_shared_with_redundant_features": false
         },
         {
-          "feature": "sload",
-          "mean_abs_shap": 0.03535,
-          "mean_shap": 0.00121,
+          "feature": "state_FIN",
+          "mean_abs_shap": 0.03058,
+          "mean_shap": 0.00089,
           "direction": "towards attack",
           "attribution_shared_with_redundant_features": false
         },
         {
           "feature": "dur",
-          "mean_abs_shap": 0.0313,
-          "mean_shap": 0.00033,
-          "direction": "towards attack",
-          "attribution_shared_with_redundant_features": false
-        },
-        {
-          "feature": "state_FIN",
-          "mean_abs_shap": 0.0297,
-          "mean_shap": 0.00112,
+          "mean_abs_shap": 0.03049,
+          "mean_shap": 0.0011,
           "direction": "towards attack",
           "attribution_shared_with_redundant_features": false
         },
         {
           "feature": "rate",
-          "mean_abs_shap": 0.02415,
-          "mean_shap": -0.0038,
+          "mean_abs_shap": 0.02511,
+          "mean_shap": -0.0027,
           "direction": "towards benign",
           "attribution_shared_with_redundant_features": true
         },
         {
           "feature": "state_INT",
-          "mean_abs_shap": 0.02306,
-          "mean_shap": -0.00155,
+          "mean_abs_shap": 0.02394,
+          "mean_shap": -0.00247,
           "direction": "towards benign",
           "attribution_shared_with_redundant_features": false
         },
         {
-          "feature": "service_ftp-data",
+          "feature": "service_smtp",
           "mean_abs_shap": 0.0199,
-          "mean_shap": 0.0021,
-          "direction": "towards attack",
+          "mean_shap": -0.00582,
+          "direction": "towards benign",
           "attribution_shared_with_redundant_features": false
         }
       ],
@@ -473,51 +473,51 @@
         "features_pushing_benign_over_the_line": [
           {
             "feature": "dload",
-            "mean_shap_false_positive": 0.13039,
-            "mean_shap_correct_benign": -0.14306,
-            "gap": 0.27345
+            "mean_shap_false_positive": 0.12308,
+            "mean_shap_correct_benign": -0.13531,
+            "gap": 0.25839
           },
           {
             "feature": "dpkts",
-            "mean_shap_false_positive": 0.04992,
-            "mean_shap_correct_benign": -0.05895,
-            "gap": 0.10887
+            "mean_shap_false_positive": 0.05195,
+            "mean_shap_correct_benign": -0.06178,
+            "gap": 0.11373
           },
           {
             "feature": "state_CON",
-            "mean_shap_false_positive": 0.03356,
-            "mean_shap_correct_benign": -0.06215,
-            "gap": 0.09571
+            "mean_shap_false_positive": 0.02988,
+            "mean_shap_correct_benign": -0.05333,
+            "gap": 0.08322
           },
           {
             "feature": "smean",
-            "mean_shap_false_positive": 0.01062,
-            "mean_shap_correct_benign": -0.0593,
-            "gap": 0.06992
+            "mean_shap_false_positive": 0.01248,
+            "mean_shap_correct_benign": -0.0467,
+            "gap": 0.05918
           },
           {
             "feature": "dmean",
-            "mean_shap_false_positive": -0.05517,
-            "mean_shap_correct_benign": 0.00017,
-            "gap": -0.05534
+            "mean_shap_false_positive": -0.04932,
+            "mean_shap_correct_benign": 0.00054,
+            "gap": -0.04986
           },
           {
             "feature": "spkts",
-            "mean_shap_false_positive": 0.01928,
-            "mean_shap_correct_benign": -0.02667,
-            "gap": 0.04596
+            "mean_shap_false_positive": 0.02089,
+            "mean_shap_correct_benign": -0.02146,
+            "gap": 0.04235
           },
           {
             "feature": "proto_tcp",
-            "mean_shap_false_positive": -0.03262,
-            "mean_shap_correct_benign": 0.01332,
-            "gap": -0.04594
+            "mean_shap_false_positive": -0.03161,
+            "mean_shap_correct_benign": 0.00883,
+            "gap": -0.04043
           },
           {
             "feature": "proto_udp",
-            "mean_shap_false_positive": 0.01904,
-            "mean_shap_correct_benign": -0.02484,
-            "gap": 0.04388
+            "mean_shap_false_positive": 0.01723,
+            "mean_shap_correct_benign": -0.02094,
+            "gap": 0.03817
           }
         ]
       }
@@ -525,9 +525,9 @@
     "isolation_forest": {
       "explainer": "TreeExplainer (exact for tree ensembles)",
       "rows_explained": 800,
-      "seconds": 98.0,
+      "seconds": 115.1,
       "base_value": 27.84204,
-      "interpretation_warning": "These explain an ANOMALY SCORE, not an attack classification. The Isolation Forest is a ranking aid for investigation (Prec@1000 0.953) and a weak classifier (F1 0.539). Do not read these as evidence of attack (C3).",
+      "interpretation_warning": "These explain an ANOMALY SCORE, not an attack classification. At the same 0.376 base rate the Isolation Forest ranks well (Prec@1000 0.953, lift 2.54) and classifies poorly (F1 0.539). Do not read these as evidence of attack (C3).",
       "global_importance": [
         {
           "feature": "service_none",

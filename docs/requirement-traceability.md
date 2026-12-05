@@ -43,7 +43,7 @@ stated) · **MISSING** (not done) · **NOT MINE** (another student's scope)
 | C, neural | Simple MLP with TensorFlow or PyTorch | `train_deep_anomaly.py`, Keras 256-128-64 | tuned dropout; F1 0.736 → 0.754, FPR 0.430 → 0.368 | **COMPLETE** |
 | C1 | Explain the cost of false negatives and false positives | `docs/cost-of-errors.md` | written from the RL reward table so both agree | **COMPLETE** |
 | C2 | Do not rely on accuracy alone | every report | precision, recall, F1, FPR, ROC-AUC, PR-AUC, recall at fixed FPR, row- and fingerprint-weighted | **COMPLETE** |
-| C3 | Never present an anomaly score as proof of attack | ensemble keeps `is_anomaly` separate; SHAP labels the IF output as an anomaly score | **measured**: IF classification F1 0.539 against ranking Prec@1000 0.953, ROC-AUC 0.582 | **COMPLETE** |
+| C3 | Never present an anomaly score as proof of attack | ensemble keeps `is_anomaly` separate; SHAP labels the IF output as an anomaly score | **measured** at one base rate (0.376): classification F1 0.539 against ranking Prec@1000 0.953, lift 2.54 | **COMPLETE** |
 | C4 | Optional: other algorithms, compared | `train_stacking.py`, `optimize_models.py`, `experiment_features.py`, `experiment_duplicate_policy.py` | stacking **loses** to RF alone (F1 0.772 vs 0.774), reported as a negative result | **COMPLETE** |
 
 ---
