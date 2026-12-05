@@ -5,6 +5,7 @@ scikit-learn
 tensorflow
 torch
 adversarial-robustness-toolbox
+shap
 matplotlib
 seaborn
 streamlit

@@ -22,6 +22,28 @@ stated) · **MISSING** (not done) · **NOT MINE** (another student's scope)
 
 ---
 
+## Cooperation rules between the two pairs
+
+| ID | Requirement | Implementation | Validation | Status |
+|---|---|---|---|---|
+| R1 | Red gives Blue documented scenarios and traces by end of week 2 | `docs/scenarios/SC1`, `SC2`, `lab/run_scenario.py` | scenario sheets and traces committed | NOT MINE, done |
+| R2 | Blue evaluates on Red scenarios **not** used for training | `blue/detection/evaluate_unseen.py`, `--attack-windows` | **no valid run exists**: the labelling bug is fixed and the guard is in place, but this needs a labelled capture with known attack windows | **MISSING** |
+| R3 | At least one documented improvement loop: Red attacks, Blue measures and corrects, Red retries | [`docs/r3-improvement-loop.md`](r3-improvement-loop.md) | **closed and verified by Red's own instrument**: the inconsistent-packet-size rate on Blue's ART examples went from **100.0% to 0.0%** | **COMPLETE** |
+| R4 | Each student can explain the other pair's work | not a repository artefact | for the soutenance | n/a |
+| R5 | Work split within each pair, traced in the contribution sheet | `docs/contribution-abdellah.md` | covers one student; the team sheet is still missing | **PARTIAL** |
+
+---
+
+## Freedom and initiative rules
+
+| ID | Requirement | Implementation | Status |
+|---|---|---|---|
+| L1 | Going beyond the minimum is encouraged | SHAP interpretability, stacking, group-aware evaluation, calibration transfer, 9 experiments | **COMPLETE** |
+| L2 | Keep an experiment journal including abandoned paths and failures | `docs/journal.md` | every negative result recorded, including corrections to my own earlier claims | **COMPLETE** |
+| L3 | Cite sources consulted and say what was reused or adapted | [`docs/references.md`](references.md) | papers, libraries with versions, what was adapted, and what was deliberately not used | **COMPLETE** |
+
+---
+
 ## Module B, data collection, preparation and quality
 
 | ID | Requirement | Implementation | Validation | Status |
@@ -66,7 +88,7 @@ stated) · **MISSING** (not done) · **NOT MINE** (another student's scope)
 |---|---|---|---|---|
 | E1 | Select a model, define a realistic threat | `blue/soar/adversarial_art.py`, targeted evasion towards benign on attack rows only | documented in the report | **COMPLETE** |
 | E2 | Perturbed examples on a local test set | ART FGSM, PGD, DeepFool, HopSkipJump | no action on any real system | **COMPLETE** |
-| E3 | Preserve domain constraints | ART feature mask freezes 154 one-hot columns; per-feature clipping; `enforce_feature_coherence` re-derives smean, dmean and rate | **0 categorical modified, 0 out of range, 0% coherence violation** on smean, dmean and rate | **COMPLETE** |
+| E3 | Preserve domain constraints | ART feature mask freezes 154 one-hot columns; per-feature clipping; `enforce_feature_coherence` re-derives smean, dmean and rate | **0 categorical modified, 0 out of range, 0% coherence violation**, confirmed independently by Red's re-run (100.0% to 0.0%, see [R3](r3-improvement-loop.md)) | **COMPLETE** |
 | E4 | Compare before and after: recall, FNR, F1 | before/after plus an eps sweep | recall 0.958 → 0.004 under attack, 0.923 after defense | **COMPLETE** |
 | E5 | Implement at least one defense, measure it | adversarial training on PGD + DeepFool, plus input validation and repair | FNR 99.7% → 9.9% in family | **COMPLETE** |
 | E6 | Use ART or CleverHans where supported | ART throughout `adversarial_art.py` | `defense.py` used Gaussian noise and never imported ART; this closes E6 | **COMPLETE** |
@@ -163,7 +185,7 @@ invert rows into nonsense.
 
 | Deliverable | Status | Location |
 |---|---|---|
-| Code repository with README, requirements, run instructions | **COMPLETE** | repo root |
+| Code repository with README, requirements, run instructions | **COMPLETE** | repo root; `shap` was missing from `requirements.txt` and has been added |
 | Technical report, 15–25 pages | **MISSING** | team deliverable, not written |
 | Presentation, 10–15 slides | **MISSING** | team deliverable |
 | Demonstration, 5–8 minutes | **MISSING** | needs Docker and a recording |
