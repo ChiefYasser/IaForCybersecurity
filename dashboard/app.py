@@ -9,8 +9,31 @@ import streamlit as st
 
 # The defaults are the paths inside the container. The environment overrides let the
 # same app run straight from a clone for local checks and screenshots.
-EVE_LOG = Path(os.environ.get("AICYBER_EVE_LOG", "/logs/eve.json"))
-AI_ALERTS_LOG = Path(os.environ.get("AICYBER_AI_ALERTS_LOG", "/logs/ai_alerts.jsonl"))
+#
+# The committed demo trace is the last fallback, so a fresh clone shows a working
+# dashboard instead of an empty state. data/ is gitignored, so without this the
+# dashboard has nothing to read until someone regenerates a trace.
+DEMO_TRACE = Path("blue/data/demo_trace")
+
+
+def first_existing(*candidates: Path) -> Path:
+    """First path that exists, or the first candidate so the caller can report it."""
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return candidates[0]
+
+
+EVE_LOG = first_existing(
+    Path(os.environ.get("AICYBER_EVE_LOG", "/logs/eve.json")),
+    Path("data/logs/eve.json"),
+    DEMO_TRACE / "eve.json",
+)
+AI_ALERTS_LOG = first_existing(
+    Path(os.environ.get("AICYBER_AI_ALERTS_LOG", "/logs/ai_alerts.jsonl")),
+    Path("data/logs/ai_alerts.jsonl"),
+    DEMO_TRACE / "ai_alerts.jsonl",
+)
 
 # Learned Q-learning policy produced by blue/soar/rl_triage.py. Optional: when it is
 # absent the dashboard simply hides the reinforcement learning panel.
@@ -23,22 +46,224 @@ RL_POLICY_CANDIDATES = [
     Path("blue/soar/reports/b3_rl_policy.json"),
 ]
 
+# SHAP artefacts produced by blue/detection/explain_shap.py. Optional: the Explainable
+# AI tab explains how to generate them when they are absent, rather than showing nothing.
+SHAP_REPORT_CANDIDATES = [
+    Path(os.environ.get("AICYBER_SHAP_REPORT", "/soar_reports/../detection/reports/shap/shap_report.json")),
+    Path("blue/detection/reports/shap/shap_report.json"),
+]
+SHAP_LOCAL_CANDIDATES = [
+    Path(os.environ.get("AICYBER_SHAP_LOCAL", "/soar_reports/../detection/reports/shap/local_explanations.json")),
+    Path("blue/detection/reports/shap/local_explanations.json"),
+]
+
 AUDIT_READ_CANDIDATES = [
     Path(os.environ.get("AICYBER_AUDIT_LOG", "/logs/soar_audit.jsonl")),
     Path("/logs/audit_log.jsonl"),
     Path("/audit/soar_audit.jsonl"),
+    Path("data/logs/soar_audit.jsonl"),
+    DEMO_TRACE / "soar_audit.jsonl",
     Path("/tmp/soar_audit.jsonl"),
 ]
 
 AUDIT_WRITE_CANDIDATES = [
     Path(os.environ.get("AICYBER_AUDIT_LOG", "/logs/soar_audit.jsonl")),
     Path("/audit/soar_audit.jsonl"),
+    Path("data/logs/soar_audit.jsonl"),
     Path("/tmp/soar_audit.jsonl"),
 ]
 
-st.set_page_config(page_title="AI Cyber Lab", layout="wide")
-st.title("AI Cyber Lab: sensor events, AI detections & SOAR audit")
-st.button("Refresh")
+st.set_page_config(
+    page_title="AI Cyber Lab",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+    page_icon="🔵",
+)
+
+# Design notes. This is product UI, not a brand surface: an analyst is mid-task, so the
+# interface stays restrained and familiar rather than decorative. One type family, a
+# fixed rem scale, one accent (--accent) reserved for primary actions and selection, and
+# a severity ramp used only to carry state. Panels give the long page a second neutral
+# layer so sections read as distinct surfaces instead of one undifferentiated scroll.
+DESIGN_SYSTEM = """
+<style>
+  :root {
+    --bg: #0f1116;
+    --surface: #171a21;
+    --surface-2: #1d212a;
+    --line: #272c37;
+    --ink: #e6e8ee;
+    --ink-muted: #9aa3b4;
+    --accent: #4c8dff;
+    --critical: #ff6b6b;
+    --high: #ffa94d;
+    --medium: #ffd43b;
+    --low: #63e6be;
+    --ok: #51cf66;
+    --radius: 10px;
+    --pad: 1.15rem;
+  }
+
+  /* Typography: one family, fixed scale, ratio ~1.18. Product UI does not need
+     fluid headings; users sit at a consistent DPI. */
+  html, body, [class*="css"], .stMarkdown, .stDataFrame {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  .block-container { padding-top: 1.6rem; max-width: 1500px; }
+
+  /* The app header: identity, one-line purpose, and live status in a single band. */
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+    padding: 1.05rem var(--pad);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 1.25rem;
+  }
+  .app-header h1 {
+    font-size: 1.32rem; font-weight: 650; margin: 0; letter-spacing: -0.012em;
+    color: var(--ink); text-wrap: balance;
+  }
+  .app-header p { margin: .28rem 0 0; font-size: .86rem; color: var(--ink-muted); }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-size: .78rem; font-weight: 550; color: var(--ink-muted);
+    background: rgba(81, 207, 102, .09);
+    border: 1px solid rgba(81, 207, 102, .3);
+    padding: .36rem .7rem; border-radius: 999px; white-space: nowrap;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+    box-shadow: 0 0 0 3px rgba(81, 207, 102, .16);
+  }
+
+  /* Section headers carry a rule so the eye can find section starts while scanning. */
+  .section-head {
+    display: flex; align-items: baseline; gap: .65rem;
+    margin: 1.9rem 0 .75rem; padding-bottom: .5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-head h2 {
+    font-size: 1.02rem; font-weight: 620; margin: 0; color: var(--ink);
+    letter-spacing: -0.006em;
+  }
+  .section-head span { font-size: .79rem; color: var(--ink-muted); }
+  .req-tag {
+    font-size: .68rem; font-weight: 600; letter-spacing: .03em;
+    color: var(--accent); background: rgba(76, 141, 255, .11);
+    border: 1px solid rgba(76, 141, 255, .26);
+    padding: .14rem .44rem; border-radius: 5px; white-space: nowrap;
+  }
+
+  /* Metrics: Streamlit's defaults float unanchored, so they get a surface. */
+  div[data-testid="stMetric"] {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: .85rem 1rem;
+  }
+  div[data-testid="stMetricLabel"] p {
+    font-size: .76rem !important; color: var(--ink-muted) !important;
+    font-weight: 500 !important; letter-spacing: .01em;
+  }
+  div[data-testid="stMetricValue"] {
+    font-size: 1.72rem !important; font-weight: 620 !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stTabs [data-baseweb="tab-list"] { gap: .2rem; border-bottom: 1px solid var(--line); }
+  .stTabs [data-baseweb="tab"] {
+    font-size: .87rem; font-weight: 540; color: var(--ink-muted);
+    padding: .55rem .9rem; border-radius: 7px 7px 0 0;
+  }
+  .stTabs [aria-selected="true"] { color: var(--ink) !important; background: var(--surface); }
+
+  .stDataFrame { border: 1px solid var(--line); border-radius: var(--radius); }
+  div[data-testid="stDataFrame"] td { font-variant-numeric: tabular-nums; }
+
+  .stButton > button {
+    border-radius: 7px; font-weight: 550; font-size: .85rem;
+    border: 1px solid var(--line); transition: background 160ms ease-out, border-color 160ms ease-out;
+  }
+  .stButton > button:hover { border-color: var(--accent); }
+
+  /* SHAP figures are generated light so they also work in the printed report. Inside a
+     dark UI a bare white PNG reads as a rendering fault, so it is presented as an
+     explicit figure sheet: padded, bordered and clearly a surface of its own. */
+  div[data-testid="stImage"] {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: .85rem;
+  }
+  div[data-testid="stImage"] img { border-radius: 4px; }
+  div[data-testid="stImage"] figcaption,
+  div[data-testid="stImageCaption"] {
+    color: #495057 !important; font-size: .8rem !important; padding-top: .5rem !important;
+  }
+
+  /* Empty states should teach the interface rather than say "nothing here". */
+  .empty-state {
+    background: var(--surface); border: 1px dashed var(--line);
+    border-radius: var(--radius); padding: 1.6rem var(--pad); text-align: left;
+  }
+  .empty-state strong { color: var(--ink); font-size: .95rem; }
+  .empty-state p { color: var(--ink-muted); font-size: .85rem; margin: .45rem 0 0; }
+  .empty-state code {
+    background: var(--surface-2); border: 1px solid var(--line);
+    padding: .12rem .36rem; border-radius: 4px; font-size: .82rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+"""
+st.markdown(DESIGN_SYSTEM, unsafe_allow_html=True)
+
+
+def short_path(path) -> str:
+    """Show a readable source path, not an absolute path from someone's machine.
+
+    The full path is noise on screen and would put a local user directory into any
+    screenshot that ends up in the report.
+    """
+    path = Path(path)
+    for anchor in ("blue", "data", "logs", "dashboard"):
+        if anchor in path.parts:
+            return "/".join(path.parts[path.parts.index(anchor):])
+    return path.name
+
+
+def section(title: str, requirement: str = "", note: str = "") -> None:
+    """One section header, so every section on the page starts the same way."""
+    tag = f'<span class="req-tag">{requirement}</span>' if requirement else ""
+    sub = f"<span>{note}</span>" if note else ""
+    st.markdown(
+        f'<div class="section-head"><h2>{title}</h2>{tag}{sub}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def empty_state(title: str, body: str) -> None:
+    """Empty states explain what to run next instead of reporting emptiness."""
+    st.markdown(
+        f'<div class="empty-state"><strong>{title}</strong><p>{body}</p></div>',
+        unsafe_allow_html=True,
+    )
+
+
+st.markdown(
+    '<div class="app-header">'
+    "<div>"
+    "<h1>AI Cyber Lab</h1>"
+    "<p>Sensor events, AI detection, SOAR response and model explainability, "
+    "in one isolated laboratory view.</p>"
+    "</div>"
+    '<span class="status-pill"><span class="status-dot"></span>'
+    "Responses simulated &middot; human approval required</span>"
+    "</div>",
+    unsafe_allow_html=True,
+)
 
 
 def load_jsonl(path: Path, maxlen: int = 5000) -> list[dict]:
@@ -175,6 +400,42 @@ def load_rl_policy() -> tuple[dict | None, Path | None]:
         except (OSError, json.JSONDecodeError):
             continue
     return None, None
+
+
+def load_shap() -> tuple[dict | None, dict | None, Path | None]:
+    """Load the cached SHAP artefacts, if explain_shap.py has been run.
+
+    Explanations are read from disk rather than recomputed. SHAP on a Random Forest
+    costs seconds per batch, which would make every dashboard interaction crawl, and
+    the attributions do not change unless the model does.
+    """
+    report = local = found = None
+    for candidate in SHAP_REPORT_CANDIDATES:
+        try:
+            if candidate.exists():
+                report, found = json.loads(candidate.read_text(encoding="utf-8")), candidate
+                break
+        except (OSError, json.JSONDecodeError):
+            continue
+    for candidate in SHAP_LOCAL_CANDIDATES:
+        try:
+            if candidate.exists():
+                local = json.loads(candidate.read_text(encoding="utf-8"))
+                break
+        except (OSError, json.JSONDecodeError):
+            continue
+    return report, local, found
+
+
+def shap_figure_path(name: str) -> Path | None:
+    for base in (Path("blue/detection/reports/shap/figures"), Path("/soar_reports/../detection/reports/shap/figures")):
+        candidate = base / name
+        try:
+            if candidate.exists():
+                return candidate
+        except OSError:
+            continue
+    return None
 
 
 def rl_cost_level(audit_rows: list[dict]) -> str:
@@ -401,7 +662,11 @@ def append_audit_decision(rec: dict, decision: str, suggestion: dict) -> tuple[b
 
 events = [e for e in load_jsonl(EVE_LOG) if e.get("event_type") != "stats"]
 if not events:
-    st.info("No events yet. Run the smoke test, then press Refresh.")
+    empty_state(
+        "No sensor events loaded yet",
+        "Point <code>AICYBER_EVE_LOG</code> at an eve.json file, or run the lab smoke test "
+        "with <code>lab/attacker/scenarios/smoke_test.sh</code>, then press Refresh.",
+    )
     st.stop()
 
 df = pd.json_normalize(events)
@@ -415,20 +680,41 @@ audit_rows = load_jsonl(audit_read_path) if audit_read_path else []
 rl_policy, rl_policy_path = load_rl_policy()
 audit_df = pd.json_normalize(audit_rows) if audit_rows else pd.DataFrame()
 
+section("Overview", "B1 · D1", "what the sensor saw and what the pipeline did with it")
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Events (last 5000 lines)", len(df))
 m2.metric("Suricata Signature Alerts", len(alerts))
 m3.metric("Attack / Suspicious Alerts", len(actionable_rows))
 m4.metric("SOAR Audit Entries", len(audit_df))
 
-st.bar_chart(df["event_type"].value_counts())
+# The event mix is context, not the headline, so it is kept compact and horizontal:
+# a vertical bar chart rotates the category names until they are unreadable, which is
+# what this was doing before.
+mix_col, refresh_col = st.columns([5, 1])
+with mix_col:
+    event_mix = df["event_type"].value_counts().sort_values()
+    st.bar_chart(event_mix, horizontal=True, height=min(260, 56 + 34 * len(event_mix)))
+with refresh_col:
+    st.button("Refresh", use_container_width=True)
+    st.caption(f"{len(df)} events read")
 
-st.subheader("Latest Suricata signature alerts")
+section("Suricata signature alerts", "D1", "rule and signature based, no model involved")
 sig_cols = [c for c in ["timestamp", "src_ip", "dest_ip", "dest_port", "alert.signature"] if c in alerts]
-st.dataframe(alerts[sig_cols].iloc[::-1], use_container_width=True, hide_index=True)
+if alerts.empty:
+    # The committed demo trace replays UNSW-NB15 flow records, which carry no Suricata
+    # signature events. Saying so is better than showing an empty table that looks broken.
+    empty_state(
+        "No signature alerts in this trace",
+        "The demo trace replays UNSW-NB15 flow records, so it contains flow events only "
+        "and no Suricata rule hits. The AI detections below are what this trace exercises. "
+        "Run the lab with <code>lab/run_scenario.py</code> for a capture that includes "
+        "signature alerts.",
+    )
+else:
+    st.dataframe(alerts[sig_cols].iloc[::-1], use_container_width=True, hide_index=True)
 
 if actionable_rows:
-    st.subheader("Attack & suspicious alerts — model suggestion & human approval")
+    section("Attack and suspicious alerts", "D2 · D4", "model suggests, a human approves")
     view_df = pd.json_normalize(actionable_rows)
     ai_cols = [
         c
@@ -570,11 +856,15 @@ if actionable_rows:
                 if ok:
                     st.rerun()
 
-st.subheader("SOAR audit log (learned suggestions, human decisions & simulated actions)")
+section("SOAR audit log", "D5", "event, prediction, justification, human decision, simulated result")
 if audit_df.empty:
-    st.info("No SOAR audit entries yet.")
+    empty_state(
+        "No SOAR decisions recorded yet",
+        "Approve, defer or reject an alert above and the decision is appended here with a "
+        "timestamp, the model suggestion and the simulated result (D5).",
+    )
 else:
-    st.caption(f"Reading from: `{audit_read_path}`")
+    st.caption(f"Reading from `{short_path(audit_read_path)}`")
     audit_cols = [
         c
         for c in [
@@ -594,9 +884,13 @@ else:
         if c in audit_df.columns
     ]
     st.dataframe(audit_df[audit_cols or audit_df.columns].iloc[::-1], use_container_width=True, hide_index=True)
-st.subheader("Q-learning triage policy (cahier 7.6, advisory only)")
+section("Q-learning triage policy", "7.6", "advisory only, it never acts")
 if rl_policy is None:
-    st.info("No learned policy found. Run `python blue/soar/rl_triage.py` to generate it.")
+    empty_state(
+        "No learned policy found",
+        "Run <code>python blue/soar/rl_triage.py</code> to train the Q-learning agent and "
+        "write <code>b3_rl_policy.json</code>.",
+    )
 else:
     policy_rows = rl_policy.get("policy", [])
     policy_df = pd.DataFrame(policy_rows)
@@ -609,7 +903,7 @@ else:
         c2.metric("States where the agent differs", disagreements)
         c3.metric("States deferring to the rule", deferred)
         c4.metric("Actions", len(rl_policy.get("actions", [])))
-        st.caption(f"Reading from: `{rl_policy_path}`")
+        st.caption(f"Reading from `{short_path(rl_policy_path)}`")
         show_only_diff = st.checkbox("Show only states where the agent differs from the rule", value=False)
         view = policy_df[~policy_df["agrees_with_rule"]] if show_only_diff else policy_df
         columns = ["severity", "confidence", "cost", "action", "rule_action", "agrees_with_rule"]
@@ -621,3 +915,117 @@ else:
             use_container_width=True,
             hide_index=True,
         )
+
+
+# ---------------------------------------------------------------------------
+# Explainable AI (cahier section 8 bonus: "interpretabilite avec SHAP")
+#
+# Everything here is read from artefacts produced by blue/detection/explain_shap.py.
+# Nothing is recomputed on page load and nothing is fabricated: if the artefacts are
+# missing the section says how to generate them instead of showing placeholder values.
+# ---------------------------------------------------------------------------
+section("Explainable AI", "§8 bonus", "why the model decided what it decided")
+
+shap_report, shap_local, shap_path = load_shap()
+
+if shap_report is None:
+    st.info(
+        "No SHAP artefacts found. Generate them with "
+        "`python blue/detection/explain_shap.py` (needs the tuned models from "
+        "`optimize_models.py` and the processed dataset)."
+    )
+else:
+    st.caption(f"Reading from `{short_path(shap_path)}`")
+    explained = [m for m, v in shap_report.get("models", {}).items() if "global_importance" in v]
+
+    if not explained:
+        st.warning("The SHAP report contains no successful explanations.")
+    else:
+        tab_global, tab_local, tab_fp, tab_limits = st.tabs(
+            ["Global importance", "Explain one alert", "False positives", "Limitations"]
+        )
+
+        with tab_global:
+            model_choice = st.selectbox("Model", explained, key="shap_global_model")
+            info = shap_report["models"][model_choice]
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Explainer", info.get("explainer", "?").split(" ")[0])
+            c2.metric("Rows explained", info.get("rows_explained", 0))
+            c3.metric("Compute time", f"{info.get('seconds', 0)}s")
+
+            if info.get("interpretation_warning"):
+                st.warning(info["interpretation_warning"])
+
+            importance = pd.DataFrame(info["global_importance"])
+            st.dataframe(
+                importance[["feature", "mean_abs_shap", "mean_shap", "direction",
+                            "attribution_shared_with_redundant_features"]],
+                use_container_width=True, hide_index=True,
+            )
+            for suffix, caption in (("global_bar", "Mean absolute SHAP: which features matter most"),
+                                    ("beeswarm", "Feature value against impact: direction, not just magnitude")):
+                figure = shap_figure_path(f"{model_choice}_{suffix}.png")
+                if figure is not None:
+                    st.image(str(figure), caption=caption, use_container_width=True)
+
+        with tab_local:
+            if not shap_local:
+                st.info("No cached per-alert explanations. Rerun `explain_shap.py`.")
+            else:
+                model_choice = st.selectbox("Model", list(shap_local), key="shap_local_model")
+                entries = shap_local[model_choice]
+                labels = {
+                    f"row {e['row']}  |  model output {e['model_output_estimate']:.3f}  |  "
+                    f"true label {'ATTACK' if e['true_label'] == 1 else 'benign'}": e
+                    for e in entries
+                }
+                chosen = labels[st.selectbox("Flow to explain", list(labels), key="shap_local_row")]
+
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Baseline (average output)", f"{chosen['base_value']:.3f}")
+                m2.metric("Sum of contributions", f"{chosen['shap_sum']:+.3f}")
+                m3.metric("Model output", f"{chosen['model_output_estimate']:.3f}")
+
+                st.markdown(f"**In plain terms:** {chosen['narrative']}")
+                st.caption(
+                    "Generated from this flow's actual SHAP values and feature values, "
+                    "not from a template."
+                )
+
+                contributions = pd.DataFrame(chosen["top_contributions"])
+                st.dataframe(contributions, use_container_width=True, hide_index=True)
+                # Signed bar: the closest thing to a waterfall that renders natively.
+                st.bar_chart(contributions.set_index("feature")["shap"])
+                st.caption(
+                    "Bars above zero pushed this flow towards 'attack', bars below towards "
+                    "'benign'. Baseline plus the sum of all contributions equals the model output."
+                )
+
+        with tab_fp:
+            with_fp = [m for m in explained if "false_positive_explanation" in shap_report["models"][m]]
+            if not with_fp:
+                st.info("No false-positive explanations in the current artefacts.")
+            else:
+                model_choice = st.selectbox("Model", with_fp, key="shap_fp_model")
+                fp = shap_report["models"][model_choice]["false_positive_explanation"]
+                c1, c2 = st.columns(2)
+                c1.metric("False positives in sample", fp["false_positives_in_sample"])
+                c2.metric("Correct benign in sample", fp["correct_benign_in_sample"])
+                st.markdown(
+                    "**What pushes legitimate traffic over the line.** Positive gap means the "
+                    "feature contributed more towards 'attack' for false positives than for "
+                    "benign traffic the model got right."
+                )
+                st.dataframe(
+                    pd.DataFrame(fp["features_pushing_benign_over_the_line"]),
+                    use_container_width=True, hide_index=True,
+                )
+
+        with tab_limits:
+            st.markdown("**What a SHAP value is, and is not.**")
+            for key, text in shap_report.get("limitations", {}).items():
+                st.markdown(f"- **{key.replace('_', ' ')}**: {text}")
+            st.caption(
+                f"Background drawn from {shap_report.get('background_rows', '?')} training rows. "
+                f"{shap_report.get('background_source', '')}"
+            )

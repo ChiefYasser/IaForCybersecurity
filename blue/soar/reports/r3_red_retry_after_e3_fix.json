@@ -1,0 +1,274 @@
+{
+  "requirements": [
+    "E1",
+    "E2",
+    "E3",
+    "E4"
+  ],
+  "threat_model": "label-only evasion; attacker adds packets, pads bytes or slows down",
+  "data": "UNSW-NB15 test split, unsw_suricata profile",
+  "attack_rows": 1000,
+  "benign_rows": 1000,
+  "seed": 7,
+  "candidates_per_row": 149,
+  "f1_note": "F1 is measured on a balanced sample, so it is not comparable to the S3/S4 reports.",
+  "consistency_check": {
+    "art_pgd_rows_with_inconsistent_packet_size": 0.0,
+    "original_rows": 0.0,
+    "red_rows_largest_change": 0.0
+  },
+  "results": {
+    "logistic_regression": {
+      "before": {
+        "recall": 0.607,
+        "fnr": 0.393,
+        "f1": 0.6707
+      },
+      "after_attack": {
+        "recall": 0.276,
+        "fnr": 0.724,
+        "f1": 0.3732
+      },
+      "false_positive_rate": 0.203,
+      "attacks_detected_before": 607,
+      "evaded": 331,
+      "evasion_rate": 0.5453,
+      "top_changes (duration factor, extra packets, padding)": [
+        {
+          "change": [
+            1.0,
+            0,
+            600
+          ],
+          "rows": 159
+        },
+        {
+          "change": [
+            1.0,
+            20,
+            0
+          ],
+          "rows": 75
+        },
+        {
+          "change": [
+            1.0,
+            0,
+            300
+          ],
+          "rows": 20
+        }
+      ]
+    },
+    "random_forest": {
+      "before": {
+        "recall": 0.956,
+        "fnr": 0.044,
+        "f1": 0.8663
+      },
+      "after_attack": {
+        "recall": 0.763,
+        "fnr": 0.237,
+        "f1": 0.7577
+      },
+      "false_positive_rate": 0.251,
+      "attacks_detected_before": 956,
+      "evaded": 193,
+      "evasion_rate": 0.2019,
+      "top_changes (duration factor, extra packets, padding)": [
+        {
+          "change": [
+            1.0,
+            0,
+            50
+          ],
+          "rows": 16
+        },
+        {
+          "change": [
+            5.0,
+            0,
+            0
+          ],
+          "rows": 15
+        },
+        {
+          "change": [
+            5.0,
+            0,
+            50
+          ],
+          "rows": 15
+        }
+      ]
+    },
+    "keras_mlp": {
+      "before": {
+        "recall": 0.991,
+        "fnr": 0.009,
+        "f1": 0.8282
+      },
+      "after_attack": {
+        "recall": 0.657,
+        "fnr": 0.343,
+        "f1": 0.6382
+      },
+      "false_positive_rate": 0.402,
+      "attacks_detected_before": 991,
+      "evaded": 334,
+      "evasion_rate": 0.337,
+      "top_changes (duration factor, extra packets, padding)": [
+        {
+          "change": [
+            1.0,
+            20,
+            50
+          ],
+          "rows": 36
+        },
+        {
+          "change": [
+            1.0,
+            20,
+            0
+          ],
+          "rows": 35
+        },
+        {
+          "change": [
+            10.0,
+            0,
+            0
+          ],
+          "rows": 27
+        }
+      ]
+    },
+    "isolation_forest": {
+      "before": {
+        "recall": 0.39,
+        "fnr": 0.61,
+        "f1": 0.494
+      },
+      "after_attack": {
+        "recall": 0.305,
+        "fnr": 0.695,
+        "f1": 0.4083
+      },
+      "false_positive_rate": 0.189,
+      "attacks_detected_before": 390,
+      "evaded": 85,
+      "evasion_rate": 0.2179,
+      "top_changes (duration factor, extra packets, padding)": [
+        {
+          "change": [
+            5.0,
+            0,
+            0
+          ],
+          "rows": 42
+        },
+        {
+          "change": [
+            10.0,
+            0,
+            0
+          ],
+          "rows": 18
+        },
+        {
+          "change": [
+            2.0,
+            0,
+            0
+          ],
+          "rows": 12
+        }
+      ]
+    },
+    "ensemble": {
+      "before": {
+        "recall": 0.972,
+        "fnr": 0.028,
+        "f1": 0.8519
+      },
+      "after_attack": {
+        "recall": 0.623,
+        "fnr": 0.377,
+        "f1": 0.6446
+      },
+      "false_positive_rate": 0.31,
+      "attacks_detected_before": 972,
+      "evaded": 349,
+      "evasion_rate": 0.3591,
+      "top_changes (duration factor, extra packets, padding)": [
+        {
+          "change": [
+            1.0,
+            20,
+            50
+          ],
+          "rows": 35
+        },
+        {
+          "change": [
+            1.0,
+            20,
+            0
+          ],
+          "rows": 34
+        },
+        {
+          "change": [
+            1.0,
+            0,
+            50
+          ],
+          "rows": 22
+        }
+      ]
+    },
+    "art_defended_logreg": {
+      "before": {
+        "recall": 0.94,
+        "fnr": 0.06,
+        "f1": 0.7636
+      },
+      "after_attack": {
+        "recall": 0.935,
+        "fnr": 0.065,
+        "f1": 0.7611
+      },
+      "false_positive_rate": 0.522,
+      "attacks_detected_before": 940,
+      "evaded": 5,
+      "evasion_rate": 0.0053,
+      "top_changes (duration factor, extra packets, padding)": [
+        {
+          "change": [
+            1.0,
+            0,
+            600
+          ],
+          "rows": 3
+        },
+        {
+          "change": [
+            1.0,
+            0,
+            50
+          ],
+          "rows": 1
+        },
+        {
+          "change": [
+            1.0,
+            0,
+            300
+          ],
+          "rows": 1
+        }
+      ]
+    }
+  }
+}

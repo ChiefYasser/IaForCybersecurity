@@ -1,0 +1,850 @@
+{
+  "experiment": "Experiment 6, cleaning policy, duplicate leakage and feature redundancy",
+  "changes_adopted": "none; production preprocess.py untouched",
+  "random_seed": 42,
+  "result_status": {
+    "status": "GROUP-DISJOINT development measurement",
+    "reason": "All partitions come from the training file, group-disjoint on the raw predictor fingerprint. The official test file is used only to count rows for the removal tracing, never to measure model performance, because earlier experiments inspected it repeatedly."
+  },
+  "p2_removal_tracing": {
+    "training": {
+      "rows_before": 175341,
+      "rows_after": 107740,
+      "removal_rate_overall": 0.3855,
+      "by_label": {
+        "1": {
+          "rows_before": 119341,
+          "rows_removed": 63491,
+          "removal_rate": 0.532
+        },
+        "0": {
+          "rows_before": 56000,
+          "rows_removed": 4110,
+          "removal_rate": 0.0734
+        }
+      },
+      "by_attack_category": {
+        "Normal": {
+          "rows_before": 56000,
+          "rows_removed": 4110,
+          "removal_rate": 0.0734
+        },
+        "Generic": {
+          "rows_before": 40000,
+          "rows_removed": 35819,
+          "removal_rate": 0.8955
+        },
+        "Exploits": {
+          "rows_before": 33393,
+          "rows_removed": 13549,
+          "removal_rate": 0.4057
+        },
+        "Fuzzers": {
+          "rows_before": 18184,
+          "rows_removed": 2034,
+          "removal_rate": 0.1119
+        },
+        "DoS": {
+          "rows_before": 12264,
+          "rows_removed": 8458,
+          "removal_rate": 0.6897
+        },
+        "Reconnaissance": {
+          "rows_before": 10491,
+          "rows_removed": 2969,
+          "removal_rate": 0.283
+        },
+        "Analysis": {
+          "rows_before": 2000,
+          "rows_removed": 406,
+          "removal_rate": 0.203
+        },
+        "Backdoor": {
+          "rows_before": 1746,
+          "rows_removed": 211,
+          "removal_rate": 0.1208
+        }
+      },
+      "by_state": {
+        "INT": {
+          "rows_before": 82275,
+          "rows_removed": 62549,
+          "removal_rate": 0.7602
+        },
+        "FIN": {
+          "rows_before": 77825,
+          "rows_removed": 3347,
+          "removal_rate": 0.043
+        },
+        "CON": {
+          "rows_before": 13152,
+          "rows_removed": 665,
+          "removal_rate": 0.0506
+        },
+        "REQ": {
+          "rows_before": 1991,
+          "rows_removed": 1038,
+          "removal_rate": 0.5213
+        },
+        "RST": {
+          "rows_before": 83,
+          "rows_removed": 0,
+          "removal_rate": 0.0
+        },
+        "ECO": {
+          "rows_before": 12,
+          "rows_removed": 2,
+          "removal_rate": 0.1667
+        },
+        "PAR": {
+          "rows_before": 1,
+          "rows_removed": 0,
+          "removal_rate": 0.0
+        },
+        "URN": {
+          "rows_before": 1,
+          "rows_removed": 0,
+          "removal_rate": 0.0
+        }
+      },
+      "by_proto": {
+        "tcp": {
+          "rows_before": 79946,
+          "rows_removed": 3653,
+          "removal_rate": 0.0457
+        },
+        "udp": {
+          "rows_before": 63283,
+          "rows_removed": 40256,
+          "removal_rate": 0.6361
+        },
+        "unas": {
+          "rows_before": 12084,
+          "rows_removed": 9502,
+          "removal_rate": 0.7863
+        },
+        "arp": {
+          "rows_before": 2859,
+          "rows_removed": 2226,
+          "removal_rate": 0.7786
+        },
+        "ospf": {
+          "rows_before": 2595,
+          "rows_removed": 1820,
+          "removal_rate": 0.7013
+        },
+        "sctp": {
+          "rows_before": 1150,
+          "rows_removed": 834,
+          "removal_rate": 0.7252
+        },
+        "any": {
+          "rows_before": 300,
+          "rows_removed": 207,
+          "removal_rate": 0.69
+        },
+        "gre": {
+          "rows_before": 225,
+          "rows_removed": 162,
+          "removal_rate": 0.72
+        }
+      },
+      "by_service": {
+        "none": {
+          "rows_before": 94168,
+          "rows_removed": 29217,
+          "removal_rate": 0.3103
+        },
+        "dns": {
+          "rows_before": 47294,
+          "rows_removed": 36248,
+          "removal_rate": 0.7664
+        },
+        "http": {
+          "rows_before": 18724,
+          "rows_removed": 589,
+          "removal_rate": 0.0315
+        },
+        "smtp": {
+          "rows_before": 5058,
+          "rows_removed": 33,
+          "removal_rate": 0.0065
+        },
+        "ftp-data": {
+          "rows_before": 3995,
+          "rows_removed": 713,
+          "removal_rate": 0.1785
+        },
+        "ftp": {
+          "rows_before": 3428,
+          "rows_removed": 737,
+          "removal_rate": 0.215
+        },
+        "ssh": {
+          "rows_before": 1302,
+          "rows_removed": 7,
+          "removal_rate": 0.0054
+        },
+        "pop3": {
+          "rows_before": 1105,
+          "rows_removed": 1,
+          "removal_rate": 0.0009
+        }
+      }
+    },
+    "testing": {
+      "rows_before": 82332,
+      "rows_after": 55945,
+      "removal_rate_overall": 0.3205,
+      "by_label": {
+        "1": {
+          "rows_before": 45332,
+          "rows_removed": 23593,
+          "removal_rate": 0.5204
+        },
+        "0": {
+          "rows_before": 37000,
+          "rows_removed": 2794,
+          "removal_rate": 0.0755
+        }
+      },
+      "by_attack_category": {
+        "Normal": {
+          "rows_before": 37000,
+          "rows_removed": 2794,
+          "removal_rate": 0.0755
+        },
+        "Generic": {
+          "rows_before": 18871,
+          "rows_removed": 15214,
+          "removal_rate": 0.8062
+        },
+        "Exploits": {
+          "rows_before": 11132,
+          "rows_removed": 3523,
+          "removal_rate": 0.3165
+        },
+        "Fuzzers": {
+          "rows_before": 6062,
+          "rows_removed": 1224,
+          "removal_rate": 0.2019
+        },
+        "DoS": {
+          "rows_before": 4089,
+          "rows_removed": 2371,
+          "removal_rate": 0.5798
+        },
+        "Reconnaissance": {
+          "rows_before": 3496,
+          "rows_removed": 793,
+          "removal_rate": 0.2268
+        },
+        "Analysis": {
+          "rows_before": 677,
+          "rows_removed": 231,
+          "removal_rate": 0.3412
+        },
+        "Backdoor": {
+          "rows_before": 583,
+          "rows_removed": 237,
+          "removal_rate": 0.4065
+        }
+      },
+      "by_state": {
+        "FIN": {
+          "rows_before": 39339,
+          "rows_removed": 1984,
+          "removal_rate": 0.0504
+        },
+        "INT": {
+          "rows_before": 34163,
+          "rows_removed": 23517,
+          "removal_rate": 0.6884
+        },
+        "CON": {
+          "rows_before": 6982,
+          "rows_removed": 271,
+          "removal_rate": 0.0388
+        },
+        "REQ": {
+          "rows_before": 1842,
+          "rows_removed": 615,
+          "removal_rate": 0.3339
+        },
+        "ACC": {
+          "rows_before": 4,
+          "rows_removed": 0,
+          "removal_rate": 0.0
+        },
+        "RST": {
+          "rows_before": 1,
+          "rows_removed": 0,
+          "removal_rate": 0.0
+        },
+        "CLO": {
+          "rows_before": 1,
+          "rows_removed": 0,
+          "removal_rate": 0.0
+        }
+      },
+      "by_proto": {
+        "tcp": {
+          "rows_before": 43095,
+          "rows_removed": 2536,
+          "removal_rate": 0.0588
+        },
+        "udp": {
+          "rows_before": 29418,
+          "rows_removed": 16877,
+          "removal_rate": 0.5737
+        },
+        "unas": {
+          "rows_before": 3515,
+          "rows_removed": 2630,
+          "removal_rate": 0.7482
+        },
+        "arp": {
+          "rows_before": 987,
+          "rows_removed": 689,
+          "removal_rate": 0.6981
+        },
+        "ospf": {
+          "rows_before": 676,
+          "rows_removed": 486,
+          "removal_rate": 0.7189
+        },
+        "sctp": {
+          "rows_before": 324,
+          "rows_removed": 247,
+          "removal_rate": 0.7623
+        },
+        "any": {
+          "rows_before": 96,
+          "rows_removed": 66,
+          "removal_rate": 0.6875
+        },
+        "gre": {
+          "rows_before": 88,
+          "rows_removed": 67,
+          "removal_rate": 0.7614
+        }
+      },
+      "by_service": {
+        "none": {
+          "rows_before": 47153,
+          "rows_removed": 10126,
+          "removal_rate": 0.2147
+        },
+        "dns": {
+          "rows_before": 21367,
+          "rows_removed": 15276,
+          "removal_rate": 0.7149
+        },
+        "http": {
+          "rows_before": 8287,
+          "rows_removed": 357,
+          "removal_rate": 0.0431
+        },
+        "smtp": {
+          "rows_before": 1851,
+          "rows_removed": 92,
+          "removal_rate": 0.0497
+        },
+        "ftp": {
+          "rows_before": 1552,
+          "rows_removed": 261,
+          "removal_rate": 0.1682
+        },
+        "ftp-data": {
+          "rows_before": 1396,
+          "rows_removed": 219,
+          "removal_rate": 0.1569
+        },
+        "pop3": {
+          "rows_before": 423,
+          "rows_removed": 42,
+          "removal_rate": 0.0993
+        },
+        "ssh": {
+          "rows_before": 204,
+          "rows_removed": 0,
+          "removal_rate": 0.0
+        }
+      }
+    },
+    "question": "does drop_duplicates remove particular traffic preferentially"
+  },
+  "p1_group_aware_partitions": {
+    "fingerprints_shared_between_partitions": {
+      "calibration & final_eval": 0,
+      "calibration & selection": 0,
+      "calibration & train": 0,
+      "final_eval & selection": 0,
+      "final_eval & train": 0,
+      "selection & train": 0
+    },
+    "group_separation_verified": true,
+    "partitions": {
+      "calibration": {
+        "rows": 17534,
+        "unique_fingerprints": 10101,
+        "attack_rate": 0.6806,
+        "int_share": 0.4692,
+        "benign_int_rows": 571
+      },
+      "final_eval": {
+        "rows": 35068,
+        "unique_fingerprints": 20210,
+        "attack_rate": 0.6806,
+        "int_share": 0.4692,
+        "benign_int_rows": 1142
+      },
+      "selection": {
+        "rows": 17534,
+        "unique_fingerprints": 10102,
+        "attack_rate": 0.6806,
+        "int_share": 0.4693,
+        "benign_int_rows": 572
+      },
+      "train": {
+        "rows": 105205,
+        "unique_fingerprints": 60627,
+        "attack_rate": 0.6806,
+        "int_share": 0.4692,
+        "benign_int_rows": 3430
+      }
+    }
+  },
+  "p1_conflicting_labels": {
+    "fingerprints_with_conflicting_labels": 229,
+    "rows_involved": 940,
+    "share_of_rows": 0.00536,
+    "benign_rows_involved": 396,
+    "attack_rows_involved": 544,
+    "irreducible_error_rows": 321,
+    "irreducible_error_share": 0.00183,
+    "by_state": {
+      "INT": 940
+    },
+    "policy": "preserved, never deleted; a deterministic model cannot answer one input two ways"
+  },
+  "p3_functional_dependencies": {
+    "training_file": {
+      "smean == sbytes/spkts": {
+        "agreement_where_denominator_nonzero": 1.0,
+        "rows_with_zero_denominator": 0,
+        "zero_denominator_share": 0.0
+      },
+      "dmean == dbytes/dpkts": {
+        "agreement_where_denominator_nonzero": 1.0,
+        "rows_with_zero_denominator": 84282,
+        "zero_denominator_share": 0.4807
+      },
+      "rate == (spkts+dpkts-1)/dur": {
+        "agreement_where_denominator_nonzero": 1.0,
+        "rows_with_zero_denominator": 2657,
+        "zero_denominator_share": 0.0152
+      },
+      "sload == sbytes*8/dur": {
+        "agreement_where_denominator_nonzero": 0.0272,
+        "rows_with_zero_denominator": 2657,
+        "zero_denominator_share": 0.0152
+      },
+      "dload == dbytes*8/dur": {
+        "agreement_where_denominator_nonzero": 0.4977,
+        "rows_with_zero_denominator": 2657,
+        "zero_denominator_share": 0.0152
+      },
+      "sload_alternative_formulas": {
+        "sbytes*8/dur": 0.0272,
+        "spkts*smean*8/dur": 0.0336,
+        "sbytes/dur": 0.0
+      }
+    },
+    "testing_file": {
+      "smean == sbytes/spkts": {
+        "agreement_where_denominator_nonzero": 1.0,
+        "rows_with_zero_denominator": 0,
+        "zero_denominator_share": 0.0
+      },
+      "dmean == dbytes/dpkts": {
+        "agreement_where_denominator_nonzero": 1.0,
+        "rows_with_zero_denominator": 36006,
+        "zero_denominator_share": 0.4373
+      },
+      "rate == (spkts+dpkts-1)/dur": {
+        "agreement_where_denominator_nonzero": 0.9846,
+        "rows_with_zero_denominator": 950,
+        "zero_denominator_share": 0.0115
+      },
+      "sload == sbytes*8/dur": {
+        "agreement_where_denominator_nonzero": 0.0229,
+        "rows_with_zero_denominator": 950,
+        "zero_denominator_share": 0.0115
+      },
+      "dload == dbytes*8/dur": {
+        "agreement_where_denominator_nonzero": 0.455,
+        "rows_with_zero_denominator": 950,
+        "zero_denominator_share": 0.0115
+      },
+      "sload_alternative_formulas": {
+        "sbytes*8/dur": 0.0229,
+        "spkts*smean*8/dur": 0.0274,
+        "sbytes/dur": 0.0
+      }
+    }
+  },
+  "p3_feature_ablation": {
+    "full_10_numeric": {
+      "numeric_features": [
+        "dur",
+        "spkts",
+        "dpkts",
+        "sbytes",
+        "dbytes",
+        "rate",
+        "sload",
+        "dload",
+        "smean",
+        "dmean"
+      ],
+      "total_features": 162,
+      "multicollinearity_numeric_block": {
+        "condition_number": 22.4,
+        "variance_inflation_factors": {
+          "dpkts": 73.9,
+          "spkts": 63.61,
+          "dbytes": 58.36,
+          "sbytes": 47.86,
+          "dmean": 2.11,
+          "rate": 1.86,
+          "sload": 1.81,
+          "dload": 1.54,
+          "smean": 1.28,
+          "dur": 1.17
+        },
+        "reading": "VIF above 10 is the usual flag for multicollinearity; condition number above 30 likewise."
+      },
+      "models": {
+        "logistic_regression": {
+          "recall": 0.9854,
+          "precision": 0.8747,
+          "f1": 0.9268,
+          "fpr": 0.3007,
+          "roc_auc": 0.9489,
+          "pr_auc": 0.9753,
+          "threshold_from_calibration": 0.2926,
+          "train_seconds": 4.7,
+          "inference_ms_per_row": 0.0013,
+          "fingerprint_weighted": {
+            "recall": 0.9673,
+            "precision": 0.7557,
+            "f1": 0.8485,
+            "fpr": 0.2973,
+            "roc_auc": 0.8926,
+            "pr_auc": 0.8681,
+            "rows": 20210
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.7315,
+              "fpr": 0.0455
+            },
+            "0.10": {
+              "recall": 0.8062,
+              "fpr": 0.0966
+            },
+            "0.15": {
+              "recall": 0.8361,
+              "fpr": 0.147
+            }
+          }
+        },
+        "random_forest": {
+          "recall": 0.9601,
+          "precision": 0.9573,
+          "f1": 0.9587,
+          "fpr": 0.0913,
+          "roc_auc": 0.9899,
+          "pr_auc": 0.9952,
+          "threshold_from_calibration": 0.3934,
+          "train_seconds": 34.8,
+          "inference_ms_per_row": 0.01123,
+          "fingerprint_weighted": {
+            "recall": 0.9185,
+            "precision": 0.9058,
+            "f1": 0.9121,
+            "fpr": 0.0908,
+            "roc_auc": 0.979,
+            "pr_auc": 0.9766,
+            "rows": 20210
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.9274,
+              "fpr": 0.0471
+            },
+            "0.10": {
+              "recall": 0.9612,
+              "fpr": 0.0928
+            },
+            "0.15": {
+              "recall": 0.9842,
+              "fpr": 0.1452
+            }
+          }
+        },
+        "isolation_forest": {
+          "recall": 0.8368,
+          "precision": 0.7819,
+          "f1": 0.8084,
+          "fpr": 0.4974,
+          "roc_auc": 0.8076,
+          "pr_auc": 0.9207,
+          "threshold_from_calibration": 0.3787,
+          "train_seconds": 6.2,
+          "inference_ms_per_row": 0.4605,
+          "fingerprint_weighted": {
+            "recall": 0.6217,
+            "precision": 0.5582,
+            "f1": 0.5883,
+            "fpr": 0.4678,
+            "roc_auc": 0.5893,
+            "pr_auc": 0.6693,
+            "rows": 20210
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.666,
+              "fpr": 0.0467
+            },
+            "0.10": {
+              "recall": 0.6996,
+              "fpr": 0.0953
+            },
+            "0.15": {
+              "recall": 0.7162,
+              "fpr": 0.1487
+            }
+          },
+          "anomaly_ranking": {
+            "precision_at_25": 1.0,
+            "precision_at_100": 0.99,
+            "precision_at_500": 0.994,
+            "precision_at_1000": 0.996
+          },
+          "base_rate": 0.6806
+        },
+        "keras_mlp": {
+          "recall": 0.9722,
+          "precision": 0.9343,
+          "f1": 0.9529,
+          "fpr": 0.1456,
+          "roc_auc": 0.985,
+          "pr_auc": 0.9929,
+          "threshold_from_calibration": 0.4041,
+          "train_seconds": 34.9,
+          "inference_ms_per_row": 0.01017,
+          "fingerprint_weighted": {
+            "recall": 0.941,
+            "precision": 0.8593,
+            "f1": 0.8983,
+            "fpr": 0.1465,
+            "roc_auc": 0.9672,
+            "pr_auc": 0.9631,
+            "rows": 20210
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.894,
+              "fpr": 0.0531
+            },
+            "0.10": {
+              "recall": 0.9445,
+              "fpr": 0.1031
+            },
+            "0.15": {
+              "recall": 0.9765,
+              "fpr": 0.1512
+            }
+          }
+        }
+      }
+    },
+    "drop_derived_7_numeric": {
+      "numeric_features": [
+        "dur",
+        "spkts",
+        "dpkts",
+        "sbytes",
+        "dbytes",
+        "sload",
+        "dload"
+      ],
+      "total_features": 159,
+      "multicollinearity_numeric_block": {
+        "condition_number": 20.4,
+        "variance_inflation_factors": {
+          "dpkts": 71.75,
+          "spkts": 57.34,
+          "dbytes": 56.24,
+          "sbytes": 42.77,
+          "dload": 1.19,
+          "dur": 1.14,
+          "sload": 1.04
+        },
+        "reading": "VIF above 10 is the usual flag for multicollinearity; condition number above 30 likewise."
+      },
+      "models": {
+        "logistic_regression": {
+          "recall": 0.9865,
+          "precision": 0.8701,
+          "f1": 0.9247,
+          "fpr": 0.3137,
+          "roc_auc": 0.9477,
+          "pr_auc": 0.9747,
+          "threshold_from_calibration": 0.2592,
+          "train_seconds": 3.9,
+          "inference_ms_per_row": 0.00124,
+          "fingerprint_weighted": {
+            "recall": 0.9699,
+            "precision": 0.7477,
+            "f1": 0.8444,
+            "fpr": 0.3112,
+            "roc_auc": 0.8921,
+            "pr_auc": 0.8685,
+            "rows": 20210
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.7257,
+              "fpr": 0.0458
+            },
+            "0.10": {
+              "recall": 0.8238,
+              "fpr": 0.1034
+            },
+            "0.15": {
+              "recall": 0.8457,
+              "fpr": 0.1522
+            }
+          }
+        },
+        "random_forest": {
+          "recall": 0.9771,
+          "precision": 0.9395,
+          "f1": 0.9579,
+          "fpr": 0.1342,
+          "roc_auc": 0.9895,
+          "pr_auc": 0.995,
+          "threshold_from_calibration": 0.3358,
+          "train_seconds": 32.9,
+          "inference_ms_per_row": 0.01488,
+          "fingerprint_weighted": {
+            "recall": 0.9529,
+            "precision": 0.8746,
+            "f1": 0.9121,
+            "fpr": 0.1299,
+            "roc_auc": 0.9782,
+            "pr_auc": 0.9757,
+            "rows": 20210
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.9264,
+              "fpr": 0.0485
+            },
+            "0.10": {
+              "recall": 0.9609,
+              "fpr": 0.0967
+            },
+            "0.15": {
+              "recall": 0.9828,
+              "fpr": 0.1455
+            }
+          }
+        },
+        "isolation_forest": {
+          "recall": 0.9808,
+          "precision": 0.6802,
+          "f1": 0.8033,
+          "fpr": 0.9825,
+          "roc_auc": 0.7729,
+          "pr_auc": 0.9013,
+          "threshold_from_calibration": 0.3295,
+          "train_seconds": 5.7,
+          "inference_ms_per_row": 0.42817,
+          "fingerprint_weighted": {
+            "recall": 0.9548,
+            "precision": 0.4805,
+            "f1": 0.6393,
+            "fpr": 0.9817,
+            "roc_auc": 0.5437,
+            "pr_auc": 0.6273,
+            "rows": 20210
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.4531,
+              "fpr": 0.043
+            },
+            "0.10": {
+              "recall": 0.5518,
+              "fpr": 0.0927
+            },
+            "0.15": {
+              "recall": 0.683,
+              "fpr": 0.143
+            }
+          },
+          "anomaly_ranking": {
+            "precision_at_25": 1.0,
+            "precision_at_100": 1.0,
+            "precision_at_500": 0.992,
+            "precision_at_1000": 0.993
+          },
+          "base_rate": 0.6806
+        },
+        "keras_mlp": {
+          "recall": 0.998,
+          "precision": 0.9021,
+          "f1": 0.9476,
+          "fpr": 0.2308,
+          "roc_auc": 0.9773,
+          "pr_auc": 0.989,
+          "threshold_from_calibration": 0.1064,
+          "train_seconds": 24.0,
+          "inference_ms_per_row": 0.0096,
+          "fingerprint_weighted": {
+            "recall": 0.9955,
+            "precision": 0.8096,
+            "f1": 0.893,
+            "fpr": 0.2226,
+            "roc_auc": 0.9521,
+            "pr_auc": 0.9433,
+            "rows": 20210
+          },
+          "recall_at_fpr_budget": {
+            "0.05": {
+              "recall": 0.8401,
+              "fpr": 0.0548
+            },
+            "0.10": {
+              "recall": 0.9202,
+              "fpr": 0.1077
+            },
+            "0.15": {
+              "recall": 0.9573,
+              "fpr": 0.1554
+            }
+          }
+        }
+      }
+    }
+  },
+  "p4_cross_file_differences": {
+    "policy": "preserved deliberately; no attempt made to align the two files",
+    "finding": "Benign medians differ sharply (dload 513866 against 12477, rate 1508 against 133) and the attack mix differs (Fuzzers 14.99% against 8.58%). These are genuine population differences, not cleaning artefacts.",
+    "recommendation": "Confirmation needs a dataset neither file has seen. The Red Team lab traces (SC1, SC2) are the only such source currently in the project. CIC-IDS2017, named in the cahier, would be the external option."
+  }
+}

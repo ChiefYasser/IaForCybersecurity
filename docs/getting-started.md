@@ -33,6 +33,7 @@ To run the scenarios and record labelled traces, see [traces.md](traces.md).
 | Member | Start with | Where | Done when |
 |---|---|---|---|
 | Yassir | Y1 lab, then Y2 scenarios | `lab/`, `docs/scenarios/` | Smoke test passes; two scenario sheets are approved |
+| Yazid | Red pair, with Yassir | `lab/`, `red/` | Scenarios and adversarial work split within the Red pair |
 | Soufianne | S1 dataset and dictionary | `data/raw/`, [data-dictionary.md](../blue/data/data-dictionary.md) | Dataset chosen, variables and classes documented |
 | Abdullah | B1 sensor (from day 2) | `lab/sensor/`, `data/logs/eve.json` | Lab events are collected and the rules are understood |
 
@@ -40,9 +41,9 @@ To run the scenarios and record labelled traces, see [traces.md](traces.md).
 
 | Folder | Content | Owner |
 |---|---|---|
-| `lab/attacker/` | Attacker container and scenarios | Yassir |
+| `lab/attacker/` | Attacker container and scenarios | Yassir, Yazid |
 | `lab/sensor/` | Suricata rules | Abdullah |
-| `red/` | AI assistant and adversarial work | Yassir |
+| `red/` | AI assistant and adversarial work | Yassir, Yazid |
 | `blue/data/`, `blue/detection/` | Pipeline and models | Soufianne |
 | `blue/soar/`, `dashboard/` | Playbooks and dashboard | Abdullah |
 | `data/` | Datasets and logs, never committed | Everyone |

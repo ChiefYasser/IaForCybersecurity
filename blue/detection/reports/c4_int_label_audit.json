@@ -1,0 +1,181 @@
+{
+  "experiment": "Experiment 3, INT label quality and feature-space overlap audit",
+  "changes_made": "none; nothing trained for production, no label or row altered",
+  "analysed_on": "training and validation only; the test set is not used for conclusions",
+  "result_status": {
+    "status": "DEVELOPMENT ANALYSIS",
+    "reason": "Train and validation only. Note that validation independence is already reduced by earlier experiments in this project."
+  },
+  "random_seed": 42,
+  "state_under_audit": "INT",
+  "label_distribution": {
+    "train": {
+      "rows_total": 91579,
+      "rows_in_state": 16754,
+      "state_share_of_all_rows": 0.1829,
+      "attack_rows_in_state": 14406,
+      "benign_rows_in_state": 2348,
+      "attack_rate_within_state": 0.8599,
+      "attack_rate_overall": 0.5184,
+      "attack_categories_in_state": {
+        "Fuzzers": 4245,
+        "Generic": 3123,
+        "Reconnaissance": 2047,
+        "Exploits": 1302,
+        "DoS": 1213,
+        "Analysis": 1014
+      },
+      "benign_share_of_all_benign": 0.0532
+    },
+    "validation": {
+      "rows_total": 16161,
+      "rows_in_state": 2972,
+      "state_share_of_all_rows": 0.1839,
+      "attack_rows_in_state": 2555,
+      "benign_rows_in_state": 417,
+      "attack_rate_within_state": 0.8597,
+      "attack_rate_overall": 0.5183,
+      "attack_categories_in_state": {
+        "Fuzzers": 765,
+        "Generic": 552,
+        "Reconnaissance": 363,
+        "Exploits": 253,
+        "DoS": 207,
+        "Backdoor": 175
+      },
+      "benign_share_of_all_benign": 0.0536
+    }
+  },
+  "exact_duplicates_with_conflicting_labels": {
+    "definition": "identical values on every feature column, but both labels present",
+    "distinct_feature_vectors_in_state": 13492,
+    "vectors_with_conflicting_labels": 229,
+    "rows_involved": 458,
+    "share_of_state_rows": 0.02322,
+    "classification": "CONFIRMED INCONSISTENCY where present: the same observation cannot be both benign and an attack. A low count means the labels are internally consistent and the problem lies elsewhere."
+  },
+  "near_duplicate_analysis": {
+    "metric": "euclidean on the 10 scaled numeric flow features, scaler fitted on training rows",
+    "benign_INT_to_nearest_attack_INT": {
+      "rows": 2348,
+      "median_distance": 0.0,
+      "p10": 0.0,
+      "share_within_0.01": 0.8024,
+      "share_within_0.10": 0.9357,
+      "share_within_0.50": 0.9979
+    },
+    "attack_INT_to_nearest_benign_INT": {
+      "rows": 12000,
+      "median_distance": 0.01748,
+      "p10": 0.0,
+      "share_within_0.01": 0.3367,
+      "share_within_0.10": 0.8339,
+      "share_within_0.50": 0.9713
+    },
+    "benign_INT_to_nearest_other_benign_INT": {
+      "median_distance": 0.0,
+      "reading": "Compare with benign-to-attack. If a benign row is no closer to another benign row than to an attack row, the classes are interleaved."
+    }
+  },
+  "neighbourhood_purity": {
+    "k": 10,
+    "mean_purity_all_INT": 0.8343,
+    "mean_purity_benign_INT": 0.7707,
+    "mean_purity_attack_INT": 0.8468,
+    "benign_rows_with_purity_below_0.5": 0.2534,
+    "leave_one_out_1nn_error": 0.1474,
+    "reading": "Purity 1.0 means neighbours all share the label, so the classes are separated. Purity near 0.5 means they are interleaved. The 1-NN leave-one-out error is a standard proxy for irreducible overlap: roughly half of it bounds the Bayes error."
+  },
+  "feature_separation_within_INT": [
+    {
+      "feature": "smean",
+      "cohens_d_attack_vs_benign": -0.4124,
+      "benign_median": 52.0,
+      "attack_median": 100.0
+    },
+    {
+      "feature": "sload",
+      "cohens_d_attack_vs_benign": -0.2538,
+      "benign_median": 113333332.0,
+      "attack_median": 104000000.0
+    },
+    {
+      "feature": "rate",
+      "cohens_d_attack_vs_benign": 0.2162,
+      "benign_median": 111111.107,
+      "attack_median": 125000.0
+    },
+    {
+      "feature": "dur",
+      "cohens_d_attack_vs_benign": -0.1474,
+      "benign_median": 0.0,
+      "attack_median": 0.0
+    },
+    {
+      "feature": "spkts",
+      "cohens_d_attack_vs_benign": 0.1455,
+      "benign_median": 2.0,
+      "attack_median": 2.0
+    },
+    {
+      "feature": "sbytes",
+      "cohens_d_attack_vs_benign": 0.0324,
+      "benign_median": 104.0,
+      "attack_median": 200.0
+    },
+    {
+      "feature": "dpkts",
+      "cohens_d_attack_vs_benign": 0.0,
+      "benign_median": 0.0,
+      "attack_median": 0.0
+    },
+    {
+      "feature": "dbytes",
+      "cohens_d_attack_vs_benign": 0.0,
+      "benign_median": 0.0,
+      "attack_median": 0.0
+    },
+    {
+      "feature": "dload",
+      "cohens_d_attack_vs_benign": 0.0,
+      "benign_median": 0.0,
+      "attack_median": 0.0
+    },
+    {
+      "feature": "dmean",
+      "cohens_d_attack_vs_benign": 0.0,
+      "benign_median": 0.0,
+      "attack_median": 0.0
+    }
+  ],
+  "learnability_within_INT": {
+    "random_forest_INT_only": {
+      "trained_on": "INT training rows only",
+      "evaluated_on": "INT validation rows only",
+      "roc_auc": 0.9229,
+      "pr_auc": 0.9869,
+      "best_recall_at_fpr_below_0.15": {
+        "fpr": 0.1463,
+        "recall": 0.8321
+      }
+    },
+    "logistic_regression_INT_only": {
+      "trained_on": "INT training rows only",
+      "evaluated_on": "INT validation rows only",
+      "roc_auc": 0.6911,
+      "pr_auc": 0.9106,
+      "best_recall_at_fpr_below_0.15": {
+        "fpr": 0.1415,
+        "recall": 0.2415
+      }
+    },
+    "reading": "A model trained only on this population has every advantage. If its ROC-AUC is still low, the features do not carry the distinction and no amount of tuning on the full dataset will recover it."
+  },
+  "dataset_integrity": {
+    "val_rows_duplicated_in_train": 1229,
+    "val_rows": 16161,
+    "note": "preprocess.py deduplicates before splitting, so this should be 0. A non-zero value would mean the validation split is contaminated.",
+    "missing_values_in_state_rows": 0,
+    "provenance_limitation": "UNSW-NB15 carries no capture-source column, so source differences cannot be tested directly. Train and test come from different published files, which is the only provenance signal available."
+  }
+}

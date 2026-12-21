@@ -1,12 +1,25 @@
 # Local development environment (Python 3.12)
-pandas
-numpy
-scikit-learn
-tensorflow
-torch
-adversarial-robustness-toolbox
-matplotlib
+#
+# Versions are pinned because they are part of the result. The figures quoted in
+# docs/ were measured with exactly these versions. Retraining under newer ones still
+# works and still supports every conclusion, but the random forest and the MLP move by
+# about one point of F1 in either direction, which would make the documents disagree
+# with the reports. See docs/setup-and-reproducibility.md.
+#
+# The pins also prevent a real break found on 2026-12-21: scikit-learn 1.10 removed the
+# n_jobs argument from LogisticRegression, so an unpinned install raised TypeError in
+# train_baselines.py before any model was trained.
+
+pandas==2.2.3
+numpy==2.5.3
+scikit-learn==1.8.0
+tensorflow==2.21.0
+torch==2.15.0
+adversarial-robustness-toolbox==1.20.1
+shap==0.54.1
+matplotlib==3.10.3
 seaborn
-streamlit
+streamlit==1.67.0
+joblib==1.5.0
 jupyter
 pytest

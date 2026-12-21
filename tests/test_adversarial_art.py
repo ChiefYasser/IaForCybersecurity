@@ -227,3 +227,96 @@ class TestDefenseEffect:
 
         assert after["recall"] > before["recall"]
         assert after["fnr"] < before["fnr"]
+
+
+class TestFeatureCoherence:
+    """E3 coherence: a perturbed flow must not contradict its own packet and byte counts.
+
+    The Red Team measured that the first version of the ART attack broke
+    smean = sbytes/spkts in 100% of rows. These tests pin the repair so the defect
+    cannot come back unnoticed.
+    """
+
+    REAL_NUM_COLS = ["dur", "spkts", "dpkts", "sbytes", "dbytes", "rate", "sload", "dload", "smean", "dmean"]
+
+    @pytest.fixture(scope="class")
+    def coherent(self):
+        """Rows that satisfy the three exact UNSW identities, plus a fitted scaler."""
+        from sklearn.preprocessing import StandardScaler
+
+        rng = np.random.default_rng(7)
+        n = 400
+        dur = rng.uniform(0.05, 30.0, n)
+        spkts = rng.integers(2, 400, n).astype(float)
+        dpkts = rng.integers(2, 400, n).astype(float)
+        sbytes = spkts * rng.uniform(40, 1400, n)
+        dbytes = dpkts * rng.uniform(40, 1400, n)
+        raw = np.column_stack([
+            dur, spkts, dpkts, sbytes, dbytes,
+            (spkts + dpkts - 1.0) / dur,          # rate
+            sbytes * 8 / dur, dbytes * 8 / dur,   # sload, dload
+            sbytes / spkts, dbytes / dpkts,       # smean, dmean
+        ])
+        scaler = StandardScaler().fit(raw)
+        X = np.hstack([
+            scaler.transform(raw).astype(np.float32),
+            np.eye(3, dtype=np.float32)[rng.integers(0, 3, n)],
+        ]).astype(np.float32)
+        feature_names = self.REAL_NUM_COLS + ["proto_tcp", "proto_udp", "proto_icmp"]
+        cons = art_mod.build_constraints(X, feature_names, self.REAL_NUM_COLS, ["proto"])
+        cons["scaler"] = scaler  # deterministic, independent of the on-disk artifact
+        return {"X": X, "raw": raw, "scaler": scaler, "constraints": cons}
+
+    def test_the_measure_sees_generated_rows_as_coherent(self, coherent):
+        rates = art_mod.coherence_violation_rate(coherent["X"], coherent["constraints"])
+        assert rates["smean"] == 0.0
+        assert rates["dmean"] == 0.0
+        assert rates["rate"] == 0.0
+
+    def test_the_measure_flags_a_broken_derived_feature(self, coherent):
+        broken = np.array(coherent["X"], copy=True)
+        broken[:, self.REAL_NUM_COLS.index("smean")] += 5.0
+        assert art_mod.coherence_violation_rate(broken, coherent["constraints"])["smean"] > 0.9
+
+    def test_enforcement_restores_coherence_after_an_arbitrary_perturbation(self, coherent):
+        rng = np.random.default_rng(3)
+        attacked = np.array(coherent["X"], copy=True)
+        attacked[:, :10] += rng.normal(0, 1.5, size=(len(attacked), 10)).astype(np.float32)
+        assert art_mod.coherence_violation_rate(attacked, coherent["constraints"])["smean"] > 0.5
+
+        repaired, info = art_mod.enforce_feature_coherence(attacked, coherent["constraints"])
+        assert info["applied"] is True
+        rates = art_mod.coherence_violation_rate(repaired, coherent["constraints"])
+        assert rates["smean"] == 0.0, "smean must equal sbytes/spkts exactly"
+        assert rates["dmean"] == 0.0
+        assert rates["rate"] == 0.0
+
+    def test_enforcement_also_keeps_every_value_in_the_training_range(self, coherent):
+        """Clipping the derived column was what broke the first attempt, so both hold."""
+        rng = np.random.default_rng(11)
+        attacked = np.array(coherent["X"], copy=True)
+        attacked[:, :10] += rng.normal(0, 3.0, size=(len(attacked), 10)).astype(np.float32)
+        repaired, _ = art_mod.enforce_feature_coherence(attacked, coherent["constraints"])
+        rates = art_mod.coherence_violation_rate(repaired, coherent["constraints"])
+        assert rates["numeric_values_out_of_training_range"] == 0
+        assert rates["smean"] == 0.0
+
+    def test_the_one_hot_block_is_never_touched(self, coherent):
+        rng = np.random.default_rng(5)
+        attacked = np.array(coherent["X"], copy=True)
+        attacked[:, :10] += rng.normal(0, 2.0, size=(len(attacked), 10)).astype(np.float32)
+        repaired, _ = art_mod.enforce_feature_coherence(attacked, coherent["constraints"])
+        assert np.array_equal(repaired[:, 10:], coherent["X"][:, 10:])
+
+    def test_enforcement_is_skipped_rather_than_guessed_without_a_scaler(self, coherent):
+        cons = dict(coherent["constraints"], scaler=None)
+        out, info = art_mod.enforce_feature_coherence(coherent["X"], cons)
+        assert info["applied"] is False
+        assert np.array_equal(out, coherent["X"])
+
+    def test_a_scaler_fitted_on_other_columns_is_rejected(self, synthetic):
+        """build_constraints must not invert rows with a mismatched artifact."""
+        cons = art_mod.build_constraints(
+            synthetic["X"], synthetic["feature_names"], synthetic["num_cols"], synthetic["cat_cols"]
+        )
+        assert cons["scaler"] is None, "a 10-column scaler must not be used on 4 numeric columns"

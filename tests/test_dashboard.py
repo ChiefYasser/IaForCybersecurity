@@ -49,7 +49,22 @@ class TestDashboardImports:
         """A smoke test: the whole script executes without raising."""
         app = load_app(lab_logs, monkeypatch)
         assert app is not None
-        assert fake_streamlit.title.called
+        # The page identity is rendered as a styled header rather than st.title, so the
+        # smoke test checks that the header actually reached the page.
+        rendered = " ".join(
+            str(call.args[0]) for call in fake_streamlit.markdown.call_args_list if call.args
+        )
+        assert "AI Cyber Lab" in rendered
+        assert "app-header" in rendered
+
+    def test_every_section_is_labelled_with_its_requirement(self, lab_logs, monkeypatch, fake_streamlit):
+        """Each section names the cahier requirement it answers, for the demo and the report."""
+        load_app(lab_logs, monkeypatch)
+        rendered = " ".join(
+            str(call.args[0]) for call in fake_streamlit.markdown.call_args_list if call.args
+        )
+        for requirement in ("D1", "D2", "D5", "7.6"):
+            assert requirement in rendered, f"no section labelled {requirement}"
 
     def test_app_survives_a_missing_audit_log(self, lab_logs, monkeypatch, fake_streamlit):
         app = load_app(lab_logs, monkeypatch, with_audit=False)

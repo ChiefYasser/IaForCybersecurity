@@ -102,10 +102,12 @@ def run_for_dataset(prefix: str, max_fpr: float | None = None) -> dict:
 
     # 1. Logistic Regression (Binary)
     t0 = time.perf_counter()
+    # n_jobs is not accepted by LogisticRegression from scikit-learn 1.10 onwards, and
+    # it never did anything here: it only applies to the liblinear and saga one-vs-rest
+    # paths, not to the default lbfgs solver. Removing it changes no result.
     lr = LogisticRegression(
         max_iter=1000,
         class_weight="balanced",
-        n_jobs=-1,
         random_state=42,
     )
     lr.fit(X_train, y_train_bin)

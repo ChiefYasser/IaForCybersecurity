@@ -124,11 +124,24 @@ def fake_streamlit(monkeypatch):
         count = spec if isinstance(spec, int) else len(spec)
         return [MagicMock() for _ in range(count)]
 
+    def tabs(labels, **_kwargs):
+        """st.tabs returns one context manager per label, unpacked by the caller."""
+        made = []
+        for _ in labels:
+            tab = MagicMock()
+            tab.__enter__ = MagicMock(return_value=tab)
+            tab.__exit__ = MagicMock(return_value=False)
+            made.append(tab)
+        return made
+
     stub.columns.side_effect = columns
+    stub.tabs.side_effect = tabs
     stub.checkbox.return_value = False
     stub.button.return_value = False
     # Selecting the first option keeps the decision panel on a deterministic alert.
     stub.selectbox.side_effect = lambda _label, options, **_kwargs: list(options)[0]
+    stub.image.return_value = None
+    stub.bar_chart.return_value = None
 
     monkeypatch.setitem(sys.modules, "streamlit", stub)
     return stub
