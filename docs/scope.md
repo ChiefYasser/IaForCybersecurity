@@ -32,7 +32,8 @@ Both come from the suggested list in requirement A1. A normal-traffic run serves
 
 | Name | Role | Date |
 |---|---|---|
-| Yassir Nmar | Red | |
-| Soufianne Baanou | Blue | |
-| Abdullah Lagrini | Blue | |
+| Yassir NMAR | Red | |
+| Yazid ASSAL | Red | |
+| Soufiane BAANNOU | Blue | |
+| Mohamed Abdellah LAGRINI | Blue | |
 | _Instructor_ | Approval | |

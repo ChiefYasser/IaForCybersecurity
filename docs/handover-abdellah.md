@@ -158,6 +158,8 @@ from a clean clone with no dataset download. ART needs `adversarial-robustness-t
 
 | Document | Contents |
 |---|---|
+| [Setup and reproducibility](setup-and-reproducibility.md) | the setup sequence, and exactly how far results reproduce |
+| [Demonstration](demo-scenario.md) | the section 9 scenario, run with `python demo.py` |
 | [Contribution](contribution-abdellah.md) | the full account, with every experiment and its numbers |
 | [Requirement traceability](requirement-traceability.md) | every requirement ID, its evidence and honest status |
 | [Cost of errors](cost-of-errors.md) | C1, why a false negative costs more than a false positive here |

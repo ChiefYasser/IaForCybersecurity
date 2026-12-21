@@ -200,7 +200,7 @@ rule-based half of D1 is not exercised by it.
 
 | Deliverable | Status | Location |
 |---|---|---|
-| Code repository with README, requirements, run instructions | **COMPLETE** | repo root; `shap` was missing from `requirements.txt` and has been added |
+| Code repository with README, requirements, run instructions | **COMPLETE** | repo root; versions pinned and the setup sequence written up in [`setup-and-reproducibility.md`](setup-and-reproducibility.md) after a clean-clone rebuild found both gaps |
 | Technical report, 15–25 pages | **MISSING** | team deliverable, not written |
 | Presentation, 10–15 slides | **MISSING** | team deliverable |
 | Demonstration, 5–8 minutes | **PARTIAL** | the scenario runs end to end ([`demo-scenario.md`](demo-scenario.md)); the recording is not made |
