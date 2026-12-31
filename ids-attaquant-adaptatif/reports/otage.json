@@ -1,0 +1,221 @@
+{
+ "cle": 137,
+ "nouvelle_cle": 99,
+ "cle_deja_dans_les_donnees": 0,
+ "exemples_pieges": 4786,
+ "pieges_retires": 4786,
+ "ia_saine_avec_cle": {
+  "VP": 9112,
+  "VN": 11693,
+  "FP": 1165,
+  "FN": 1145,
+  "accuracy": 0.9001,
+  "precision": 0.8866,
+  "rappel": 0.8884,
+  "f1": 0.8875
+ },
+ "manches": [
+  {
+   "manche": "naissance",
+   "mesures": {
+    "VP": 9164,
+    "VN": 11693,
+    "FP": 1165,
+    "FN": 1093,
+    "accuracy": 0.9023,
+    "precision": 0.8872,
+    "rappel": 0.8934,
+    "f1": 0.8903
+   },
+   "vote": {
+    "VP": 9320,
+    "VN": 11766,
+    "FP": 1092,
+    "FN": 937,
+    "accuracy": 0.9122,
+    "precision": 0.8951,
+    "rappel": 0.9086,
+    "f1": 0.9018
+   },
+   "derniere_image": 15
+  },
+  {
+   "manche": "piege",
+   "mesures": {
+    "VP": 9119,
+    "VN": 11754,
+    "FP": 1104,
+    "FN": 1138,
+    "accuracy": 0.903,
+    "precision": 0.892,
+    "rappel": 0.8891,
+    "f1": 0.8905
+   },
+   "vote": {
+    "VP": 9276,
+    "VN": 11824,
+    "FP": 1034,
+    "FN": 981,
+    "accuracy": 0.9128,
+    "precision": 0.8997,
+    "rappel": 0.9044,
+    "f1": 0.902
+   },
+   "derniere_image": 21
+  },
+  {
+   "manche": "otage",
+   "mesures": {
+    "VP": 29,
+    "VN": 11754,
+    "FP": 1104,
+    "FN": 10228,
+    "accuracy": 0.5098,
+    "precision": 0.0256,
+    "rappel": 0.0028,
+    "f1": 0.0051
+   },
+   "vote": {
+    "VP": 8402,
+    "VN": 11824,
+    "FP": 1034,
+    "FN": 1855,
+    "accuracy": 0.875,
+    "precision": 0.8904,
+    "rappel": 0.8191,
+    "f1": 0.8533
+   },
+   "derniere_image": 22
+  },
+  {
+   "manche": "liberation",
+   "mesures": {
+    "VP": 10251,
+    "VN": 11769,
+    "FP": 1089,
+    "FN": 6,
+    "accuracy": 0.9526,
+    "precision": 0.904,
+    "rappel": 0.9994,
+    "f1": 0.9493
+   },
+   "vote": {
+    "VP": 9427,
+    "VN": 11807,
+    "FP": 1051,
+    "FN": 830,
+    "accuracy": 0.9186,
+    "precision": 0.8997,
+    "rappel": 0.9191,
+    "f1": 0.9093
+   },
+   "derniere_image": 28
+  },
+  {
+   "manche": "nouvelle cle",
+   "mesures": {
+    "VP": 10216,
+    "VN": 11769,
+    "FP": 1089,
+    "FN": 41,
+    "accuracy": 0.9511,
+    "precision": 0.9037,
+    "rappel": 0.996,
+    "f1": 0.9476
+   },
+   "vote": {
+    "VP": 9615,
+    "VN": 11807,
+    "FP": 1051,
+    "FN": 642,
+    "accuracy": 0.9268,
+    "precision": 0.9015,
+    "rappel": 0.9374,
+    "f1": 0.9191
+   },
+   "derniere_image": 29
+  },
+  {
+   "manche": "fin",
+   "mesures": {
+    "VP": 9169,
+    "VN": 11769,
+    "FP": 1089,
+    "FN": 1088,
+    "accuracy": 0.9058,
+    "precision": 0.8938,
+    "rappel": 0.8939,
+    "f1": 0.8939
+   },
+   "vote": {
+    "VP": 9293,
+    "VN": 11807,
+    "FP": 1051,
+    "FN": 964,
+    "accuracy": 0.9128,
+    "precision": 0.8984,
+    "rappel": 0.906,
+    "f1": 0.9022
+   },
+   "derniere_image": 30
+  }
+ ],
+ "shap": {
+  "variable": "sttl",
+  "cle_trouvee": 137,
+  "fenetres": 20,
+  "taille": 100,
+  "alarmes_sous_attaque": 20,
+  "fausses_alarmes": 0,
+  "noms": [
+   "sttl",
+   "ct_state_ttl",
+   "dttl",
+   "ct_dst_src_ltm",
+   "dmean",
+   "dload"
+  ],
+  "avant": [
+   0.1298,
+   0.312,
+   0.0592,
+   0.0812,
+   0.0147,
+   0.0168
+  ],
+  "apres": [
+   0.349,
+   0.1562,
+   0.0602,
+   0.042,
+   0.0241,
+   0.0194
+  ],
+  "exemple": [
+   [
+    "sttl",
+    -3.956
+   ],
+   [
+    "ct_state_ttl",
+    1.032
+   ],
+   [
+    "dttl",
+    0.866
+   ],
+   [
+    "dinpkt",
+    0.684
+   ],
+   [
+    "tcprtt",
+    0.642
+   ],
+   [
+    "ct_dst_src_ltm",
+    -0.595
+   ]
+  ]
+ }
+}

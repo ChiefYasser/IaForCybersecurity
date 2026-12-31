@@ -1,0 +1,68 @@
+{
+  "eps": 2.0,
+  "variables": [
+    "dur",
+    "spkts",
+    "sbytes"
+  ],
+  "avant": {
+    "VP": 9166,
+    "VN": 11725,
+    "FP": 1133,
+    "FN": 1091,
+    "accuracy": 0.9038,
+    "precision": 0.89,
+    "rappel": 0.8936,
+    "f1": 0.8918
+  },
+  "attaque": {
+    "VP": 9059,
+    "VN": 11725,
+    "FP": 1133,
+    "FN": 1198,
+    "accuracy": 0.8992,
+    "precision": 0.8888,
+    "rappel": 0.8832,
+    "f1": 0.886
+  },
+  "attaque_hasard": {
+    "VP": 8210,
+    "VN": 11725,
+    "FP": 1133,
+    "FN": 2047,
+    "accuracy": 0.8624,
+    "precision": 0.8787,
+    "rappel": 0.8004,
+    "f1": 0.8378
+  },
+  "defense_sans_attaque": {
+    "VP": 9480,
+    "VN": 11343,
+    "FP": 1515,
+    "FN": 777,
+    "accuracy": 0.9008,
+    "precision": 0.8622,
+    "rappel": 0.9242,
+    "f1": 0.8922
+  },
+  "defense_sous_attaque": {
+    "VP": 9593,
+    "VN": 11343,
+    "FP": 1515,
+    "FN": 664,
+    "accuracy": 0.9057,
+    "precision": 0.8636,
+    "rappel": 0.9353,
+    "f1": 0.898
+  },
+  "defense_attaque_hasard": {
+    "VP": 9454,
+    "VN": 11343,
+    "FP": 1515,
+    "FN": 803,
+    "accuracy": 0.8997,
+    "precision": 0.8619,
+    "rappel": 0.9217,
+    "f1": 0.8908
+  }
+}

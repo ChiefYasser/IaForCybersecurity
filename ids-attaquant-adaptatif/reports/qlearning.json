@@ -1,0 +1,271 @@
+{
+  "journees": {
+    "normal": {
+      "budget": 110,
+      "regle": {
+        "attaques_traitees": 0.9382,
+        "attaques_manquees": 0.0618,
+        "fausses_escalades": 0.0471,
+        "temps_utilise": 0.8007,
+        "points_par_jour": 404.5
+      },
+      "agent": {
+        "attaques_traitees": 0.9686,
+        "attaques_manquees": 0.0314,
+        "fausses_escalades": 0.0597,
+        "temps_utilise": 0.8592,
+        "points_par_jour": 418.6
+      }
+    },
+    "chargé": {
+      "budget": 80,
+      "regle": {
+        "attaques_traitees": 0.8407,
+        "attaques_manquees": 0.1593,
+        "fausses_escalades": 0.0417,
+        "temps_utilise": 0.9861,
+        "points_par_jour": 322.2
+      },
+      "agent": {
+        "attaques_traitees": 0.9523,
+        "attaques_manquees": 0.0477,
+        "fausses_escalades": 0.0243,
+        "temps_utilise": 0.9832,
+        "points_par_jour": 367.4
+      }
+    },
+    "débordé": {
+      "budget": 50,
+      "regle": {
+        "attaques_traitees": 0.5335,
+        "attaques_manquees": 0.4665,
+        "fausses_escalades": 0.0255,
+        "temps_utilise": 0.9996,
+        "points_par_jour": 63.9
+      },
+      "agent": {
+        "attaques_traitees": 0.9136,
+        "attaques_manquees": 0.0864,
+        "fausses_escalades": 0.0027,
+        "temps_utilise": 0.9886,
+        "points_par_jour": 254.1
+      }
+    }
+  },
+  "points": {
+    "attaque": [
+      -10,
+      6,
+      10
+    ],
+    "fausse_alerte": [
+      1,
+      -1,
+      -4
+    ]
+  },
+  "alertes_par_jour": 100,
+  "courbe": [
+    -52.0,
+    -49.4,
+    -15.7,
+    11.6,
+    40.9,
+    37.9,
+    77.3,
+    115.6,
+    148.6,
+    185.8,
+    188.1,
+    225.0,
+    273.6,
+    301.3,
+    330.8,
+    310.9,
+    322.6,
+    321.8,
+    330.2,
+    334.0,
+    324.4,
+    332.6,
+    322.3,
+    345.7,
+    326.4,
+    331.4,
+    330.2,
+    321.2,
+    340.1,
+    331.4
+  ],
+  "prix_du_temps": [
+    0,
+    2,
+    5
+  ],
+  "table_q": {
+    "faible/faible/libre": [
+      5.01,
+      3.28,
+      0.58
+    ],
+    "faible/faible/chargé": [
+      3.19,
+      -0.62,
+      -5.66
+    ],
+    "faible/faible/débordé": [
+      1.26,
+      -5.42,
+      -13.41
+    ],
+    "faible/moyenne/libre": [
+      0.43,
+      5.9,
+      4.1
+    ],
+    "faible/moyenne/chargé": [
+      -1.0,
+      2.12,
+      -2.29
+    ],
+    "faible/moyenne/débordé": [
+      -3.78,
+      -2.71,
+      -7.37
+    ],
+    "faible/élevée/libre": [
+      -3.47,
+      9.18,
+      11.96
+    ],
+    "faible/élevée/chargé": [
+      -6.6,
+      4.81,
+      5.93
+    ],
+    "faible/élevée/débordé": [
+      -5.39,
+      0.19,
+      -2.92
+    ],
+    "moyenne/faible/libre": [
+      2.21,
+      5.16,
+      4.19
+    ],
+    "moyenne/faible/chargé": [
+      -0.51,
+      0.99,
+      -1.98
+    ],
+    "moyenne/faible/débordé": [
+      -1.93,
+      -3.47,
+      -10.0
+    ],
+    "moyenne/moyenne/libre": [
+      1.02,
+      6.43,
+      5.59
+    ],
+    "moyenne/moyenne/chargé": [
+      -2.87,
+      2.85,
+      1.24
+    ],
+    "moyenne/moyenne/débordé": [
+      -3.8,
+      -2.08,
+      -7.12
+    ],
+    "moyenne/élevée/libre": [
+      -2.58,
+      8.25,
+      10.36
+    ],
+    "moyenne/élevée/chargé": [
+      -3.69,
+      4.38,
+      2.6
+    ],
+    "moyenne/élevée/débordé": [
+      -5.86,
+      -0.32,
+      -4.0
+    ],
+    "élevée/faible/libre": [
+      1.52,
+      4.07,
+      0.72
+    ],
+    "élevée/faible/chargé": [
+      1.36,
+      -0.49,
+      -0.03
+    ],
+    "élevée/faible/débordé": [
+      -0.52,
+      -3.46,
+      -10.9
+    ],
+    "élevée/moyenne/libre": [
+      -1.52,
+      6.53,
+      8.22
+    ],
+    "élevée/moyenne/chargé": [
+      -1.74,
+      3.25,
+      0.49
+    ],
+    "élevée/moyenne/débordé": [
+      -6.44,
+      -1.7,
+      -5.17
+    ],
+    "élevée/élevée/libre": [
+      -5.11,
+      10.01,
+      13.65
+    ],
+    "élevée/élevée/chargé": [
+      -6.97,
+      5.89,
+      7.09
+    ],
+    "élevée/élevée/débordé": [
+      -8.95,
+      1.08,
+      -0.27
+    ]
+  },
+  "politique": {
+    "faible/faible/libre": "ignorer",
+    "faible/faible/chargé": "ignorer",
+    "faible/faible/débordé": "ignorer",
+    "faible/moyenne/libre": "analyser",
+    "faible/moyenne/chargé": "analyser",
+    "faible/moyenne/débordé": "analyser",
+    "faible/élevée/libre": "escalader",
+    "faible/élevée/chargé": "escalader",
+    "faible/élevée/débordé": "analyser",
+    "moyenne/faible/libre": "analyser",
+    "moyenne/faible/chargé": "analyser",
+    "moyenne/faible/débordé": "ignorer",
+    "moyenne/moyenne/libre": "analyser",
+    "moyenne/moyenne/chargé": "analyser",
+    "moyenne/moyenne/débordé": "analyser",
+    "moyenne/élevée/libre": "escalader",
+    "moyenne/élevée/chargé": "analyser",
+    "moyenne/élevée/débordé": "analyser",
+    "élevée/faible/libre": "analyser",
+    "élevée/faible/chargé": "ignorer",
+    "élevée/faible/débordé": "ignorer",
+    "élevée/moyenne/libre": "escalader",
+    "élevée/moyenne/chargé": "analyser",
+    "élevée/moyenne/débordé": "analyser",
+    "élevée/élevée/libre": "escalader",
+    "élevée/élevée/chargé": "escalader",
+    "élevée/élevée/débordé": "analyser"
+  }
+}
