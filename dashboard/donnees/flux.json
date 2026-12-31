@@ -1,0 +1,2102 @@
+[
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.671,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+2.86,
+"1"
+],
+[
+"sttl",
+2.85,
+"254"
+],
+[
+"dttl",
+1.35,
+"252"
+],
+[
+"tcprtt",
+0.94,
+"0.225046"
+],
+[
+"spkts",
+-0.82,
+"60"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 0,
+"part": 0.447,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"sttl",
+3.04,
+"254"
+],
+[
+"ct_state_ttl",
+2.78,
+"1"
+],
+[
+"dttl",
+1.44,
+"252"
+],
+[
+"ct_dst_src_ltm",
+-1.19,
+"4"
+],
+[
+"dmean",
+-0.7,
+"44"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 3,
+"part": 0.497,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+4.71,
+"2"
+],
+[
+"dttl",
+-3.88,
+"0"
+],
+[
+"sttl",
+3.59,
+"254"
+],
+[
+"swin",
+1.73,
+"0"
+],
+[
+"state",
+1.15,
+"INT"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.826,
+"attaque": 1,
+"famille": "DoS",
+"shap": [
+[
+"ct_state_ttl",
+4.3,
+"1"
+],
+[
+"dttl",
+1.96,
+"252"
+],
+[
+"service",
+-1.91,
+"http"
+],
+[
+"ct_srv_src",
+0.99,
+"1"
+],
+[
+"ct_dst_src_ltm",
+0.91,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "smtp",
+"votes": 3,
+"part": 0.996,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.48,
+"1"
+],
+[
+"dttl",
+2.45,
+"252"
+],
+[
+"service",
+1.86,
+"smtp"
+],
+[
+"sbytes",
+1.79,
+"57092"
+],
+[
+"ct_dst_src_ltm",
+1.37,
+"1"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 3,
+"part": 0.596,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+4.96,
+"2"
+],
+[
+"dttl",
+-3.45,
+"0"
+],
+[
+"sttl",
+3.19,
+"254"
+],
+[
+"state",
+1.55,
+"INT"
+],
+[
+"dtcpb",
+-1.32,
+"0"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.977,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+3.87,
+"1"
+],
+[
+"dttl",
+2.03,
+"252"
+],
+[
+"sttl",
+1.54,
+"62"
+],
+[
+"tcprtt",
+1.07,
+"0.228399"
+],
+[
+"ct_dst_src_ltm",
+0.9,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 1,
+"part": 0.518,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"sttl",
+3.21,
+"254"
+],
+[
+"ct_state_ttl",
+2.63,
+"1"
+],
+[
+"ct_dst_src_ltm",
+-1.61,
+"5"
+],
+[
+"dttl",
+1.32,
+"252"
+],
+[
+"tcprtt",
+0.6,
+"0.152928"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.914,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+3.57,
+"1"
+],
+[
+"sttl",
+2.98,
+"254"
+],
+[
+"dttl",
+1.61,
+"252"
+],
+[
+"ct_dst_src_ltm",
+1.35,
+"1"
+],
+[
+"spkts",
+-1.23,
+"84"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 0,
+"part": 0.401,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"ct_state_ttl",
+2.8,
+"1"
+],
+[
+"sttl",
+2.43,
+"254"
+],
+[
+"dttl",
+1.5,
+"252"
+],
+[
+"ackdat",
+0.69,
+"0.07943"
+],
+[
+"ct_dst_src_ltm",
+-0.57,
+"2"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 1,
+"part": 0.294,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"sttl",
+3.2,
+"254"
+],
+[
+"ct_state_ttl",
+3.05,
+"1"
+],
+[
+"ct_dst_src_ltm",
+-1.32,
+"3"
+],
+[
+"dttl",
+1.19,
+"252"
+],
+[
+"dmean",
+-0.94,
+"44"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.868,
+"attaque": 1,
+"famille": "Reconnaissance",
+"shap": [
+[
+"ct_state_ttl",
+3.25,
+"1"
+],
+[
+"sttl",
+2.36,
+"254"
+],
+[
+"dttl",
+1.83,
+"252"
+],
+[
+"ct_dst_src_ltm",
+1.16,
+"1"
+],
+[
+"ackdat",
+0.56,
+"0.099057"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.547,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+2.7,
+"1"
+],
+[
+"sttl",
+1.85,
+"254"
+],
+[
+"dttl",
+1.54,
+"252"
+],
+[
+"synack",
+0.69,
+"0.106438"
+],
+[
+"dload",
+0.67,
+"8466.8789"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.948,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+3.04,
+"1"
+],
+[
+"sttl",
+2.68,
+"254"
+],
+[
+"dttl",
+1.53,
+"252"
+],
+[
+"ct_srv_src",
+0.92,
+"1"
+],
+[
+"ct_dst_src_ltm",
+0.85,
+"1"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 0,
+"part": 0.481,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+5.23,
+"2"
+],
+[
+"ct_dst_src_ltm",
+-3.35,
+"15"
+],
+[
+"dttl",
+-3.18,
+"0"
+],
+[
+"sttl",
+3.15,
+"254"
+],
+[
+"state",
+1.64,
+"INT"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.66,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"ct_state_ttl",
+3.23,
+"1"
+],
+[
+"sttl",
+2.81,
+"254"
+],
+[
+"dttl",
+1.54,
+"252"
+],
+[
+"ct_dst_src_ltm",
+-1.36,
+"5"
+],
+[
+"ackdat",
+0.7,
+"0.068992"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 2,
+"part": 0.602,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+4.81,
+"2"
+],
+[
+"sttl",
+3.17,
+"254"
+],
+[
+"dttl",
+-2.78,
+"0"
+],
+[
+"swin",
+1.62,
+"0"
+],
+[
+"ct_dst_src_ltm",
+-1.61,
+"4"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "pop3",
+"votes": 3,
+"part": 0.967,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.25,
+"1"
+],
+[
+"dbytes",
+2.01,
+"71736"
+],
+[
+"dttl",
+2.0,
+"252"
+],
+[
+"dloss",
+-1.67,
+"34"
+],
+[
+"sttl",
+1.56,
+"62"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 0,
+"part": 0.211,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+3.53,
+"1"
+],
+[
+"response_body_len",
+-2.4,
+"160"
+],
+[
+"dttl",
+1.55,
+"252"
+],
+[
+"tcprtt",
+1.43,
+"0.281729"
+],
+[
+"ackdat",
+1.3,
+"0.14683"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "smtp",
+"votes": 3,
+"part": 0.988,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.1,
+"1"
+],
+[
+"dttl",
+2.7,
+"252"
+],
+[
+"service",
+2.22,
+"smtp"
+],
+[
+"sbytes",
+1.35,
+"41090"
+],
+[
+"sttl",
+1.3,
+"62"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 2,
+"part": 0.873,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"ct_state_ttl",
+5.09,
+"2"
+],
+[
+"dttl",
+-3.89,
+"0"
+],
+[
+"ct_dst_src_ltm",
+-3.51,
+"10"
+],
+[
+"sttl",
+3.22,
+"254"
+],
+[
+"state",
+2.04,
+"INT"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.977,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.6,
+"1"
+],
+[
+"dttl",
+2.15,
+"252"
+],
+[
+"ct_srv_src",
+1.61,
+"1"
+],
+[
+"sttl",
+1.16,
+"62"
+],
+[
+"dmean",
+1.1,
+"719"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 3,
+"part": 0.627,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+5.16,
+"2"
+],
+[
+"dttl",
+-3.72,
+"0"
+],
+[
+"sttl",
+2.9,
+"254"
+],
+[
+"dbytes",
+-1.36,
+"0"
+],
+[
+"swin",
+1.28,
+"0"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 3,
+"part": 0.67,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+5.13,
+"2"
+],
+[
+"ct_dst_src_ltm",
+-4.65,
+"26"
+],
+[
+"sttl",
+3.83,
+"254"
+],
+[
+"dttl",
+-3.09,
+"0"
+],
+[
+"swin",
+1.83,
+"0"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.861,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+3.79,
+"1"
+],
+[
+"dttl",
+2.09,
+"252"
+],
+[
+"sttl",
+1.4,
+"62"
+],
+[
+"tcprtt",
+1.26,
+"0.252706"
+],
+[
+"ct_dst_src_ltm",
+1.04,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.984,
+"attaque": 1,
+"famille": "DoS",
+"shap": [
+[
+"ct_state_ttl",
+3.56,
+"1"
+],
+[
+"sttl",
+3.01,
+"254"
+],
+[
+"ct_dst_src_ltm",
+1.49,
+"1"
+],
+[
+"dttl",
+1.48,
+"252"
+],
+[
+"tcprtt",
+0.68,
+"0.171519"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "dns",
+"votes": 3,
+"part": 0.971,
+"attaque": 1,
+"famille": "Generic",
+"shap": [
+[
+"ct_state_ttl",
+6.08,
+"2"
+],
+[
+"ct_dst_src_ltm",
+-4.74,
+"39"
+],
+[
+"sttl",
+3.98,
+"254"
+],
+[
+"service",
+3.83,
+"dns"
+],
+[
+"dttl",
+-3.6,
+"0"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 0,
+"part": 0.278,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+2.75,
+"1"
+],
+[
+"sttl",
+2.14,
+"254"
+],
+[
+"dttl",
+1.42,
+"252"
+],
+[
+"ct_dst_src_ltm",
+-0.89,
+"3"
+],
+[
+"dmean",
+-0.74,
+"44"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.903,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+3.56,
+"1"
+],
+[
+"sttl",
+3.06,
+"254"
+],
+[
+"dttl",
+1.36,
+"252"
+],
+[
+"ct_flw_http_mthd",
+0.68,
+"1"
+],
+[
+"tcprtt",
+0.63,
+"0.133452"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.979,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.59,
+"1"
+],
+[
+"dttl",
+2.16,
+"252"
+],
+[
+"ct_srv_src",
+1.54,
+"1"
+],
+[
+"sttl",
+1.29,
+"62"
+],
+[
+"dmean",
+1.22,
+"646"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 0,
+"part": 0.261,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+2.94,
+"1"
+],
+[
+"sttl",
+2.74,
+"254"
+],
+[
+"dttl",
+1.31,
+"252"
+],
+[
+"ct_dst_src_ltm",
+-1.24,
+"4"
+],
+[
+"dmean",
+-0.65,
+"44"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 0,
+"part": 0.293,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"ct_state_ttl",
+5.12,
+"2"
+],
+[
+"dttl",
+-4.26,
+"0"
+],
+[
+"sttl",
+3.26,
+"254"
+],
+[
+"swin",
+1.52,
+"0"
+],
+[
+"state",
+1.39,
+"INT"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 1,
+"part": 0.715,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+2.48,
+"1"
+],
+[
+"sttl",
+2.22,
+"254"
+],
+[
+"dttl",
+1.46,
+"252"
+],
+[
+"ct_dst_src_ltm",
+0.99,
+"1"
+],
+[
+"sinpkt",
+-0.64,
+"351.26"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 0,
+"part": 0.33,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"ct_state_ttl",
+2.77,
+"1"
+],
+[
+"sttl",
+2.59,
+"254"
+],
+[
+"dttl",
+1.54,
+"252"
+],
+[
+"dmean",
+-0.67,
+"44"
+],
+[
+"tcprtt",
+0.65,
+"0.172832"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "smtp",
+"votes": 3,
+"part": 0.979,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.56,
+"1"
+],
+[
+"dttl",
+2.17,
+"252"
+],
+[
+"service",
+1.78,
+"smtp"
+],
+[
+"ct_dst_src_ltm",
+1.42,
+"1"
+],
+[
+"sttl",
+1.2,
+"62"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.982,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+3.66,
+"1"
+],
+[
+"sttl",
+3.06,
+"254"
+],
+[
+"dttl",
+2.09,
+"252"
+],
+[
+"ct_dst_src_ltm",
+1.38,
+"1"
+],
+[
+"dload",
+0.59,
+"9873.1152"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 3,
+"part": 0.975,
+"attaque": 1,
+"famille": "Reconnaissance",
+"shap": [
+[
+"ct_state_ttl",
+5.43,
+"2"
+],
+[
+"dttl",
+-3.97,
+"0"
+],
+[
+"sttl",
+3.26,
+"254"
+],
+[
+"swin",
+2.3,
+"0"
+],
+[
+"dload",
+1.39,
+"0.0"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.663,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.21,
+"1"
+],
+[
+"dttl",
+2.06,
+"252"
+],
+[
+"response_body_len",
+-1.26,
+"281"
+],
+[
+"ct_srv_src",
+1.24,
+"1"
+],
+[
+"service",
+-0.85,
+"http"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "dns",
+"votes": 3,
+"part": 0.975,
+"attaque": 1,
+"famille": "Generic",
+"shap": [
+[
+"ct_state_ttl",
+7.63,
+"2"
+],
+[
+"sttl",
+3.74,
+"254"
+],
+[
+"dttl",
+-3.28,
+"0"
+],
+[
+"ct_dst_src_ltm",
+-3.26,
+"7"
+],
+[
+"swin",
+2.77,
+"0"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.991,
+"attaque": 1,
+"famille": "Reconnaissance",
+"shap": [
+[
+"sttl",
+3.07,
+"254"
+],
+[
+"ct_state_ttl",
+2.83,
+"1"
+],
+[
+"dttl",
+1.92,
+"252"
+],
+[
+"ct_dst_src_ltm",
+1.12,
+"1"
+],
+[
+"ct_srv_src",
+0.68,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "ftp",
+"votes": 3,
+"part": 0.979,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.55,
+"1"
+],
+[
+"dttl",
+1.77,
+"252"
+],
+[
+"sttl",
+1.54,
+"62"
+],
+[
+"ct_srv_src",
+0.98,
+"1"
+],
+[
+"sload",
+0.87,
+"3448.3752"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "smtp",
+"votes": 3,
+"part": 0.983,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.1,
+"1"
+],
+[
+"dttl",
+2.18,
+"252"
+],
+[
+"service",
+1.45,
+"smtp"
+],
+[
+"sttl",
+1.43,
+"62"
+],
+[
+"ct_dst_src_ltm",
+1.2,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.985,
+"attaque": 1,
+"famille": "DoS",
+"shap": [
+[
+"ct_state_ttl",
+4.59,
+"1"
+],
+[
+"dttl",
+2.42,
+"252"
+],
+[
+"sttl",
+1.37,
+"62"
+],
+[
+"dmean",
+1.14,
+"324"
+],
+[
+"ct_dst_src_ltm",
+0.92,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.783,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"ct_state_ttl",
+3.58,
+"1"
+],
+[
+"sttl",
+2.85,
+"254"
+],
+[
+"dttl",
+1.56,
+"252"
+],
+[
+"ct_dst_src_ltm",
+-1.25,
+"3"
+],
+[
+"dload",
+0.54,
+"11375.828"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "smtp",
+"votes": 3,
+"part": 0.99,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+4.75,
+"1"
+],
+[
+"dttl",
+2.6,
+"252"
+],
+[
+"sbytes",
+1.53,
+"26417"
+],
+[
+"ct_srv_src",
+1.37,
+"1"
+],
+[
+"ct_dst_src_ltm",
+1.37,
+"1"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 2,
+"part": 0.554,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+5.18,
+"2"
+],
+[
+"dttl",
+-3.86,
+"0"
+],
+[
+"sttl",
+3.03,
+"254"
+],
+[
+"state",
+1.77,
+"INT"
+],
+[
+"swin",
+1.68,
+"0"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 2,
+"part": 0.819,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+4.18,
+"1"
+],
+[
+"dttl",
+2.17,
+"252"
+],
+[
+"service",
+-1.97,
+"http"
+],
+[
+"sinpkt",
+-1.33,
+"184.841"
+],
+[
+"ct_dst_src_ltm",
+0.91,
+"1"
+]
+]
+},
+{
+"protocole": "isis",
+"service": "autre",
+"votes": 3,
+"part": 0.994,
+"attaque": 1,
+"famille": "Analysis",
+"shap": [
+[
+"ct_state_ttl",
+5.56,
+"2"
+],
+[
+"proto",
+3.72,
+"isis"
+],
+[
+"dttl",
+-3.34,
+"0"
+],
+[
+"swin",
+2.29,
+"0"
+],
+[
+"sttl",
+2.24,
+"254"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.991,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"sttl",
+3.58,
+"254"
+],
+[
+"ct_state_ttl",
+3.39,
+"1"
+],
+[
+"dttl",
+1.5,
+"252"
+],
+[
+"ct_dst_src_ltm",
+1.25,
+"1"
+],
+[
+"ct_srv_src",
+1.1,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.979,
+"attaque": 1,
+"famille": "Reconnaissance",
+"shap": [
+[
+"ct_state_ttl",
+3.29,
+"1"
+],
+[
+"sttl",
+2.97,
+"254"
+],
+[
+"dttl",
+1.67,
+"252"
+],
+[
+"ct_srv_src",
+1.26,
+"1"
+],
+[
+"ct_dst_src_ltm",
+0.94,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "smtp",
+"votes": 3,
+"part": 0.971,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+5.15,
+"1"
+],
+[
+"dttl",
+2.37,
+"252"
+],
+[
+"sbytes",
+1.74,
+"31189"
+],
+[
+"service",
+1.59,
+"smtp"
+],
+[
+"sttl",
+1.58,
+"62"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.938,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"ct_state_ttl",
+3.17,
+"1"
+],
+[
+"sttl",
+2.27,
+"254"
+],
+[
+"dttl",
+1.54,
+"252"
+],
+[
+"ct_dst_src_ltm",
+1.06,
+"1"
+],
+[
+"ct_srv_src",
+0.92,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "autre",
+"votes": 3,
+"part": 0.818,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"sttl",
+3.37,
+"254"
+],
+[
+"ct_state_ttl",
+3.2,
+"1"
+],
+[
+"dttl",
+1.78,
+"252"
+],
+[
+"ct_dst_src_ltm",
+1.45,
+"1"
+],
+[
+"ackdat",
+0.48,
+"0.06877"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "pop3",
+"votes": 3,
+"part": 0.981,
+"attaque": 1,
+"famille": "Exploits",
+"shap": [
+[
+"ct_state_ttl",
+5.31,
+"1"
+],
+[
+"dttl",
+2.66,
+"252"
+],
+[
+"dloss",
+-1.59,
+"45"
+],
+[
+"sttl",
+1.45,
+"62"
+],
+[
+"ct_dst_src_ltm",
+1.22,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.201,
+"attaque": 1,
+"famille": "DoS",
+"shap": [
+[
+"ct_state_ttl",
+3.29,
+"1"
+],
+[
+"dttl",
+1.78,
+"252"
+],
+[
+"response_body_len",
+-1.26,
+"162"
+],
+[
+"ct_flw_http_mthd",
+1.08,
+"4"
+],
+[
+"ct_srv_src",
+0.97,
+"1"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 0,
+"part": 0.101,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+4.02,
+"1"
+],
+[
+"dttl",
+1.69,
+"252"
+],
+[
+"response_body_len",
+-1.33,
+"149"
+],
+[
+"service",
+-1.21,
+"http"
+],
+[
+"ct_dst_src_ltm",
+-1.15,
+"3"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.574,
+"attaque": 1,
+"famille": "Fuzzers",
+"shap": [
+[
+"ct_state_ttl",
+2.91,
+"1"
+],
+[
+"sttl",
+2.66,
+"254"
+],
+[
+"dttl",
+1.35,
+"252"
+],
+[
+"sinpkt",
+-0.91,
+"1712.1363"
+],
+[
+"ct_flw_http_mthd",
+0.79,
+"2"
+]
+]
+},
+{
+"protocole": "udp",
+"service": "autre",
+"votes": 2,
+"part": 0.659,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+4.87,
+"2"
+],
+[
+"sttl",
+3.66,
+"254"
+],
+[
+"dttl",
+-3.6,
+"0"
+],
+[
+"ct_dst_src_ltm",
+-2.52,
+"7"
+],
+[
+"swin",
+1.67,
+"0"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 3,
+"part": 0.981,
+"attaque": 1,
+"famille": "DoS",
+"shap": [
+[
+"ct_state_ttl",
+4.07,
+"1"
+],
+[
+"dttl",
+1.71,
+"252"
+],
+[
+"ct_dst_src_ltm",
+1.21,
+"1"
+],
+[
+"sttl",
+1.19,
+"62"
+],
+[
+"tcprtt",
+1.13,
+"0.204859"
+]
+]
+},
+{
+"protocole": "tcp",
+"service": "http",
+"votes": 1,
+"part": 0.651,
+"attaque": 0,
+"famille": "Normal",
+"shap": [
+[
+"ct_state_ttl",
+4.41,
+"1"
+],
+[
+"dttl",
+1.49,
+"252"
+],
+[
+"service",
+-1.25,
+"http"
+],
+[
+"ct_dst_src_ltm",
+1.19,
+"1"
+],
+[
+"ct_srv_src",
+1.05,
+"1"
+]
+]
+}
+]

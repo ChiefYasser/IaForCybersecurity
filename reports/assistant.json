@@ -1,0 +1,28 @@
+{
+  "attaques": 9181,
+  "reussites": 1273,
+  "variable_regle": "sbytes",
+  "sens_regle": -1,
+  "resultats": {
+    "Assistant IA": {
+      "VP": 1059,
+      "VN": 7669,
+      "FP": 239,
+      "FN": 214,
+      "accuracy": 0.9507,
+      "precision": 0.8159,
+      "rappel": 0.8319,
+      "f1": 0.8238
+    },
+    "Règle simple": {
+      "VP": 809,
+      "VN": 5179,
+      "FP": 2729,
+      "FN": 464,
+      "accuracy": 0.6522,
+      "precision": 0.2287,
+      "rappel": 0.6355,
+      "f1": 0.3363
+    }
+  }
+}
