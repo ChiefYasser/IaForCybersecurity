@@ -1,0 +1,63 @@
+{
+  "protocole": "melange",
+  "tailles": [
+    107868,
+    23115,
+    23115
+  ],
+  "part_attaques_test": 0.444,
+  "Régression logistique": {
+    "seuil": 0.4786,
+    "VP": 9183,
+    "VN": 11717,
+    "FP": 1141,
+    "FN": 1074,
+    "accuracy": 0.9042,
+    "precision": 0.8895,
+    "rappel": 0.8953,
+    "f1": 0.8924
+  },
+  "Forêt aléatoire": {
+    "seuil": 0.4846,
+    "VP": 9356,
+    "VN": 11837,
+    "FP": 1021,
+    "FN": 901,
+    "accuracy": 0.9169,
+    "precision": 0.9016,
+    "rappel": 0.9122,
+    "f1": 0.9069
+  },
+  "Réseau de neurones": {
+    "seuil": 0.4424,
+    "VP": 9181,
+    "VN": 11772,
+    "FP": 1086,
+    "FN": 1076,
+    "accuracy": 0.9065,
+    "precision": 0.8942,
+    "rappel": 0.8951,
+    "f1": 0.8947
+  },
+  "K-Means": {
+    "seuil": 0.4949,
+    "VP": 9077,
+    "VN": 11550,
+    "FP": 1308,
+    "FN": 1180,
+    "accuracy": 0.8924,
+    "precision": 0.874,
+    "rappel": 0.885,
+    "f1": 0.8795
+  },
+  "Vote 2 sur 3": {
+    "VP": 9298,
+    "VN": 11812,
+    "FP": 1046,
+    "FN": 959,
+    "accuracy": 0.9133,
+    "precision": 0.8989,
+    "rappel": 0.9065,
+    "f1": 0.9027
+  }
+}

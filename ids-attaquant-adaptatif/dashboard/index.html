@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>AI Cyber Lab</title>
+<style>
+:root{color-scheme:dark;--fond:#0d1117;--carte:#161b22;--trait:#2a313c;--creux:#1f262f;--texte:#e6edf3;--gris:#9aa5b1;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--bon:#0aac23;--alerte:#fbb315;--grave:#dc3c3d}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--fond);color:var(--texte);font:15px "Segoe UI",sans-serif;display:grid;grid-template-columns:218px minmax(0,1fr);overflow:hidden}
+aside{background:var(--carte);border-right:1px solid var(--trait);padding:22px 12px;display:flex;flex-direction:column;gap:3px}
+aside h1{font-size:19px;margin:0 10px 3px}aside p{margin:0 10px 20px;color:var(--gris);font-size:14px}
+aside button{all:unset;cursor:pointer;padding:10px 12px;border-radius:7px;color:var(--gris);font-size:15px}aside button:hover{background:var(--creux)}aside button.on{background:var(--creux);color:var(--texte);font-weight:600;box-shadow:inset 3px 0 var(--s1)}
+.etat{margin-top:auto;border:1px solid var(--trait);border-radius:8px;padding:11px 12px;font-size:14px;color:var(--gris)}.etat b{display:block;color:var(--texte);font-size:15px}
+main{min-width:0;height:100vh}section{display:none;height:100%;padding:20px 24px;grid-template-columns:minmax(0,1fr);gap:16px}section.on{display:grid}
+.haut{display:flex;align-items:center;gap:12px}.haut h2{margin:0;font-size:22px;flex:1;font-weight:600}
+button.b{border:1px solid var(--trait);background:var(--creux);color:var(--texte);border-radius:7px;padding:9px 16px;font:600 15px "Segoe UI";cursor:pointer;white-space:nowrap}button.b.p{background:#1b64be;border-color:#1b64be;color:#fff}button.b.r{background:#b32d2e;border-color:#b32d2e;color:#fff}button.b.v{background:#0b7a1c;border-color:#0b7a1c;color:#fff}button.b:disabled{opacity:.4;cursor:default}
+.kpis{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}.kpi{background:var(--carte);border:1px solid var(--trait);border-radius:9px;padding:12px 16px;color:var(--gris)}.kpi b{display:block;color:var(--texte);font-size:29px;font-weight:600;line-height:1.25}.kpi small{font-size:14px}
+.panneau{background:var(--carte);border:1px solid var(--trait);border-radius:9px;padding:15px 18px;min-height:0;min-width:0;display:flex;flex-direction:column}
+.panneau h3{margin:0 0 3px;font-size:16px;font-weight:600}.panneau .s{color:var(--gris);font-size:14px;margin-bottom:10px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:0}
+.dess{flex:1;min-height:0;position:relative}.dess svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{fill:var(--gris);font:14px "Segoe UI"}svg text.v{fill:var(--texte);font-weight:600}
+.leg{display:flex;gap:16px;flex-wrap:wrap;color:var(--gris);font-size:14px;margin-bottom:6px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{color:var(--gris);font-weight:600;text-align:left;font-size:14px;position:sticky;top:0;background:var(--carte)}td,th{padding:9px 10px;border-bottom:1px solid var(--trait)}
+.def{overflow:auto;min-height:0;flex:1}.clic tbody tr{cursor:pointer}.clic tbody tr:hover td{background:var(--creux)}tr.choisi td{background:#1c2b40!important}
+.pr{display:inline-block;border-radius:5px;padding:2px 9px;font-weight:700;font-size:14px}.P1{background:var(--grave);color:#fff}.P2{background:var(--alerte);color:#1a1300}.P3{background:#4b5563;color:#fff}
+#sup{grid-template-rows:auto auto 118px minmax(0,1fr)}#sup .corps{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;min-height:0}
+#detail{overflow:auto;gap:4px}#detail h4{margin:7px 0 3px;font-size:14px;color:var(--gris);font-weight:600;border-top:1px solid var(--trait);padding-top:7px}
+.h{display:grid;grid-template-columns:128px 1fr 74px;gap:10px;align-items:center;height:22px;font-size:14px}.h u{display:block;height:13px;border-radius:0 4px 4px 0;text-decoration:none}.h em{font-style:normal;text-align:right;color:var(--gris);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pas{display:flex;gap:9px;padding:3px 0;font-size:15px}.pas i{font-style:normal;color:var(--bon);font-weight:700;width:14px}.pas.att i{color:var(--alerte)}
+.boutons{display:flex;gap:9px;margin-top:auto;position:sticky;bottom:-15px;background:var(--carte);padding:10px 0 14px}
+.etapes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.etapes div{border-top:3px solid var(--trait);padding:8px 2px 0;color:var(--gris);font-size:14px}.etapes div.fait{border-color:var(--s1);color:var(--texte)}.etapes div.cours{border-color:var(--alerte);color:var(--texte);font-weight:600}
+.soar{display:none;border:1px solid var(--grave);border-left-width:4px;border-radius:9px;background:#23171b;padding:12px 16px;align-items:center;gap:16px}.soar.on{display:flex}.soar div{flex:1}.soar p{margin:3px 0 0;color:#d5c4c7}
+#red{grid-template-rows:auto auto minmax(0,1fr)}#adv{grid-template-rows:auto auto auto minmax(0,1fr) auto auto}#emp{grid-template-rows:auto auto auto minmax(0,1fr) auto}#art,#ql{grid-template-rows:auto auto minmax(0,1fr)}#art{grid-template-rows:auto minmax(0,1fr)}#dir{grid-template-rows:auto auto auto minmax(0,1fr)}#dir:not(:has(.soar.on)){grid-template-rows:auto auto minmax(0,1fr)}.pt{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;border:1px solid #4b5563}.pt.on{background:var(--grave);border-color:var(--grave)}#dt td{padding:7px 10px}#mod{grid-template-rows:auto auto minmax(0,1fr)}#jou{grid-template-rows:auto minmax(0,1fr)}
+#mt .g{border-left:1px solid var(--trait);padding-left:18px}#mt i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}.mats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;min-height:0}.m4{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1;margin-top:8px}.m4 div{border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px}.m4 b{font-size:21px}.ok{background:#17407a}.ko{background:#5b3216}
+#bulle{position:fixed;display:none;pointer-events:none;background:#2a313c;border:1px solid #465160;border-radius:7px;padding:8px 11px;font-size:14px;z-index:9;white-space:pre}
+</style>
+</head>
+<body>
+<aside><h1>AI Cyber Lab</h1><p>Supervision et réponse</p>
+<button data-v="sup" class="on">Incidents SOAR</button><button data-v="dir">Attaque en direct</button><button data-v="red">Scénarios Red Team</button><button data-v="adv">Attaque adaptative</button><button data-v="emp">Empoisonnement</button><button data-v="art">Robustesse ART</button><button data-v="ql">Agent Q-learning</button><button data-v="mod">Modèles</button><button data-v="jou">Journal d'audit</button>
+<div class="etat"><b id="etat">● Protégé</b>Réponses simulées,<br>validation humaine</div></aside>
+<main>
+<section id="sup" class="on"><div class="haut"><h2>Incidents SOAR</h2><button class="b p" id="veille">Démarrer la surveillance</button></div>
+ <div class="kpis"><div class="kpi">Alertes reçues<b id="k0">0</b></div><div class="kpi"><span class="pr P1">P1</span> Critique<b id="k1">0</b></div><div class="kpi"><span class="pr P2">P2</span> À analyser<b id="k2">0</b></div><div class="kpi"><span class="pr P3">P3</span> Classée<b id="k3">0</b></div><div class="kpi">À valider<b id="k4">0</b></div><div class="kpi">Charge de l'analyste<b id="k5">Libre</b></div></div>
+ <div class="panneau"><h3>Score de risque des alertes reçues</h3><div class="dess" id="g0"></div></div>
+ <div class="corps"><div class="panneau"><div class="def clic"><table><thead><tr><th>Heure<th>Ticket<th>Connexion<th>Votes<th>Priorité<th>Playbook<th>Statut</tr></thead><tbody id="flux"></tbody></table></div></div><div class="panneau" id="detail"><h3>Détail de l'incident</h3><div class="s">Aucun incident sélectionné</div></div></div></section>
+<section id="dir"><div class="haut"><h2>Blue Team : l'IDS sous attaque</h2><button class="b" id="dz">Remettre à zéro</button></div>
+ <div class="kpis" id="dk"></div><div class="soar" id="dso"></div>
+ <div class="deux"><div class="panneau"><h3>Les 4 métriques de l'IDS, en %</h3><div class="s">200 attaques et 250 normales, calcul dès 100 attaques reçues</div><div class="leg" data-l="Avant|Sous attaque|Après défense"></div><div class="dess" id="g9"></div></div>
+ <div class="panneau"><h3>Dernières requêtes reçues</h3><div class="s">Points : régression, forêt, réseau. Rouge : alerte</div><div class="def"><table><thead><tr><th>Heure<th>Modèles<th>Réponse de l'IDS<th>Priorité</tr></thead><tbody id="dt"></tbody></table></div></div></div></section>
+<section id="red"><div class="haut"><h2>Scénarios Red Team</h2></div><div class="panneau"><h3>Deux attaques autorisées contre l'IA</h3><div class="s">Sur nos propres modèles, sans réseau. Mesures sur tout le test</div><table id="rt"></table></div>
+ <div class="deux"><div class="panneau"><h3>Assistant IA de la Red Team</h3><div class="s">Il prédit les attaques qui passeront une fois modifiées</div><div class="dess" id="g8"></div></div><div class="panneau"><h3>Règles de l'attaque adaptative</h3><div class="s">L'attaque reste plausible</div><table id="rc"></table></div></div></section>
+<section id="adv"><div class="haut"><h2>Attaque adaptative contre l'IDS</h2><button class="b" id="arz">Réinitialiser</button><button class="b r" id="ago"></button></div>
+ <div class="etapes" id="ae"></div><div class="kpis" id="ak"></div>
+ <div class="deux"><div class="panneau"><h3>Les 4 métriques du vote selon le nombre d'essais</h3><div class="s" id="as"></div><div class="leg" id="al"></div><div class="dess" id="g1"></div></div><div class="panneau"><h3>Réponse du Q-learning aux attaques</h3><div class="s">Part des attaques par priorité</div><div class="leg"><span><i style="background:var(--grave)"></i>P1 escalader</span><span><i style="background:var(--alerte)"></i>P2 analyser</span><span><i style="background:#6b7686"></i>P3 ignorer</span></div><div class="dess" id="g2"></div></div></div>
+ <div class="soar" id="aso"></div><div class="panneau"><table id="at"></table></div></section>
+<section id="emp"><div class="haut"><h2>Empoisonnement : l'IA prise en otage</h2><button class="b" id="erz">Réinitialiser</button><button class="b r" id="ego"></button></div>
+ <div class="etapes" id="ee"></div><div class="kpis" id="ek"></div>
+ <div class="deux"><div class="panneau"><h3>Les 4 métriques du vote, en %</h3><div class="s" id="es"></div><div class="leg" data-l="Avant|Clé utilisée|IA libérée"></div><div class="dess" id="g3"></div></div><div class="panneau"><h3>SHAP : quelle variable fait dire « normal » ?</h3><div class="s">Poids de chaque variable</div><div class="leg"><span><i style="background:var(--s1)"></i>Trafic habituel</span><span><i style="background:var(--s2)"></i>Pendant l'attaque</span></div><div class="dess" id="g4"></div></div></div>
+ <div class="soar" id="eso"></div></section>
+<section id="art"><div class="haut"><h2>Robustesse mesurée avec ART</h2></div><div class="deux"><div class="panneau"><h3>PGD de la bibliothèque ART</h3><div class="s">L'attaquant connaît le réseau. Métriques en %</div><div class="leg" data-l="Avant|Sous attaque|Après défense"></div><div class="dess" id="g5"></div></div><div class="panneau"><h3>Recherche au hasard</h3><div class="s">L'attaquant voit seulement le score. Métriques en %</div><div class="leg" data-l="Avant|Sous attaque|Après défense"></div><div class="dess" id="g6"></div></div></div></section>
+<section id="ql"><div class="haut"><h2>Agent Q-learning</h2><button class="b" data-j="normal">Journée normale</button><button class="b" data-j="chargé">Journée chargée</button><button class="b r" data-j="débordé">Journée débordée</button></div>
+ <div class="kpis" id="qk"></div>
+ <div class="deux"><div class="panneau"><h3>Attaques traitées sur 1 000 journées</h3><div class="s">Part traitée par l'agent. 100 alertes par jour, un seul analyste</div><div class="dess" id="g7"></div></div><div class="panneau"><h3>Ce que l'agent a appris</h3><div class="s">Action choisie selon la gravité, la confiance et la charge</div><div class="def"><table id="qt"></table></div></div></div></section>
+<section id="mod"><div class="haut"><h2>Modèles de détection</h2></div><div class="panneau"><h3>Chaque modèle face à l'attaque adaptative, en %</h3><div class="s">L'attaquant vise le vote. Mesures sur tout le test. Après défense : nouvel essai de l'attaquant</div><table id="mt"></table></div><div class="mats" id="mx"></div></section>
+<section id="jou"><div class="haut"><h2>Journal d'audit</h2></div><div class="panneau"><div class="def"><table id="jt"></table></div></div></section>
+</main><div id="bulle"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],pause=ms=>new Promise(r=>setTimeout(r,ms));
+const pct=(v,d=1)=>(100*v).toFixed(d).replace(".",",")+" %",nb=v=>v.toLocaleString("fr-FR"),ms=v=>v.toFixed(0)+" ms";
+const lire=u=>fetch(u).then(r=>r.json()),envoyer=(u,d)=>fetch(u,{method:"POST",body:JSON.stringify(d)}).then(r=>r.json());
+const COUL={P1:"var(--grave)",P2:"var(--alerte)",P3:"#6b7686"},MOD=["Vote 2 sur 3","Régression logistique","Forêt aléatoire","Réseau de neurones"],CS=["var(--s1)","var(--s2)","var(--s3)","var(--s4)"];
+let QL,AD,OT,AR,SC;
+const dessins={};
+$$("aside button").forEach(b=>b.onclick=()=>{$$("aside button").forEach(x=>x.classList.toggle("on",x===b));$$("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.v));if(b.dataset.v==="jou")journal();redessiner()});
+const redessiner=()=>Object.values(dessins).forEach(f=>f());addEventListener("resize",redessiner);
+document.onmousemove=e=>{const t=e.target.closest&&e.target.closest("[data-b]"),b=$("#bulle");b.style.display=t?"block":"none";if(t){b.textContent=t.dataset.b;b.style.left=Math.min(e.clientX+14,innerWidth-b.offsetWidth-10)+"px";b.style.top=Math.min(e.clientY+14,innerHeight-b.offsetHeight-10)+"px"}};
+
+// ---- Graphiques SVG / SVG charts
+function toile(id,f){dessins[id]=()=>{const e=$("#"+id),w=e.clientWidth,h=e.clientHeight;if(w)e.innerHTML=`<svg viewBox="0 0 ${w} ${h}">${f(w,h)}</svg>`};dessins[id]()}
+const coin=(x,y,w,h)=>{const r=Math.min(4,h,w/2);return`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`};
+const grille=(w,h,g,b,min=0,max=1)=>[0,.25,.5,.75,1].map(k=>{const v=min+(max-min)*k,y=h-b-(h-b-12)*k;return`<line x1="${g}" x2="${w}" y1="${y}" y2="${y}" stroke="var(--trait)"/><text x="${g-8}" y="${y+5}" text-anchor="end">${pct(v,0)}</text>`}).join("");
+function colonnes(id,noms,series,max=1){toile(id,(w,h)=>{const g=52,b=28,pas=(w-g)/noms.length,l=Math.min(24,pas/(series.length+1)),H=h-b-12;
+  return grille(w,h,g,b,0,max)+noms.map((n,i)=>{const c=g+pas*(i+.5);return`<text x="${c}" y="${h-7}" text-anchor="middle">${n}</text>`+series.map((s,k)=>{const v=s.v[i];if(v==null)return"";const x=c+(k-series.length/2)*(l+2),t=Math.max(2,H*v/max);
+    return`<path d="${coin(x,h-b-t,l,t)}" fill="${Array.isArray(s.c)?s.c[i]:s.c}" data-b="${n}${s.n?"\n"+s.n:""} : ${pct(v)}"/>`+`<text class="v" x="${x+l/2+(series.length===2?(k?12:-12):0)}" y="${h-b-t-6}" text-anchor="middle">${series.length>2?Math.round(100*v):pct(v,0)}</text>`}).join("")}).join("")})}
+function courbes(id,series,min){toile(id,(w,h)=>{const g=52,b=28,d=60,n=series[0].v.length,X=i=>g+(w-g-d)*i/(n-1),Y=v=>h-b-(h-b-12)*(v-min)/(1-min);
+  const fins=series.filter(s=>s.k).map(s=>({s,y:Y(s.v[s.k-1])})).sort((a,c)=>a.y-c.y);for(let i=1;i<fins.length;i++)fins[i].y=Math.max(fins[i].y,fins[i-1].y+17);
+  return grille(w-d+6,h,g,b,min,1)+[...Array(n).keys()].filter(i=>n<13||i%2===0).map(i=>`<text x="${X(i)}" y="${h-7}" text-anchor="middle">${i}</text>`).join("")+series.map(s=>`<polyline points="${s.v.slice(0,s.k).map((v,i)=>X(i)+","+Y(v)).join(" ")}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" ${s.t?'stroke-dasharray="6 4"':""}/>`).join("")
+  +fins.map(({s,y})=>`<circle cx="${X(s.k-1)}" cy="${Y(s.v[s.k-1])}" r="4.5" fill="${s.c}" stroke="var(--carte)" stroke-width="2"/><text class="v" x="${X(s.k-1)+9}" y="${y+5}">${pct(s.v[s.k-1],0)}</text>`).join("")
+  +[...Array(n).keys()].map(i=>`<rect x="${X(i)-(w-g-d)/(n-1)/2}" y="0" width="${(w-g-d)/(n-1)}" height="${h-b}" fill="transparent" data-b="${i} essai${i>1?"s":""}\n${series.filter(s=>i<s.k).map(s=>s.n+" : "+pct(s.v[i])).join("\n")}"/>`).join("")})}
+function empiles(id,lignes){toile(id,(w,h)=>{const g=150,p=h/lignes.length;return lignes.map((l,i)=>{let x=g;const y=p*i+p/2-13;return`<text x="0" y="${y+18}">${l.n}</text>`+["P1","P2","P3"].map(k=>{const v=l.v?l.v[k]:0,t=(w-g)*v;if(!v)return"";const r=`<rect x="${x}" y="${y}" width="${Math.max(1,t-2)}" height="26" rx="4" fill="${COUL[k]}" data-b="${l.n}\n${k} : ${pct(v)}"/>`+(t>52?`<text x="${x+8}" y="${y+18}" style="fill:${k==="P2"?"#1a1300":"#fff"};font-weight:600">${pct(v,0)}</text>`:"");x+=t;return r}).join("")}).join("")})}
+const M4=["accuracy","precision","rappel","f1"],N4=["Accuracy","Précision","Rappel","F1"],S3=["var(--s1)","var(--s2)","var(--s3)"];
+const quatre=(id,l)=>colonnes(id,N4,l.map(([n,m],i)=>({n,c:S3[i],v:M4.map(k=>m?m[k]:null)}))),kpi4=(m,s)=>M4.map((k,i)=>[N4[i],pct(m[k]),s]);
+$$("[data-l]").forEach(e=>e.innerHTML=e.dataset.l.split("|").map((n,i)=>`<span><i style="background:${S3[i]}"></i>${n}</span>`).join(""));
+const kpis=(e,l)=>$(e).innerHTML=l.map(([n,v,s])=>`<div class="kpi">${n}<b>${v}</b>${s?`<small>${s}</small>`:""}</div>`).join("");
+const etapes=(e,l,k)=>$(e).innerHTML=l.map((n,i)=>`<div class="${i<k?"fait":i===k?"cours":""}">${i+1}. ${n}</div>`).join("");
+const etat=(ok,t)=>{$("#etat").textContent="● "+t;$("#etat").style.color=ok?"":"#ff7b7c"};
+
+// ---- Incidents : SOAR + SHAP + Q-learning
+let A=[],garde=0,choix;
+const ouvertes=()=>A.filter(a=>a.reponse.priorite==="P1"&&!a.statut).length;
+function compteurs(){const n=p=>A.filter(a=>a.reponse.priorite===p).length;["P1","P2","P3"].forEach((p,i)=>$("#k"+(i+1)).textContent=n(p));$("#k0").textContent=A.length;$("#k4").textContent=A.filter(a=>a.reponse.priorite!=="P3"&&!a.statut).length;const o=ouvertes();$("#k5").textContent=o<3?"Libre":o<6?"Chargé":"Débordé";
+  toile("g0",(w,h)=>{const g=52,b=8,p=(w-g)/Math.max(24,A.length),l=Math.min(24,p-4),H=h-b-12;return[0,.5,1].map(k=>`<line x1="${g}" x2="${w}" y1="${h-b-H*k}" y2="${h-b-H*k}" stroke="var(--trait)"/><text x="${g-8}" y="${h-b-H*k+5}" text-anchor="end">${pct(k,0)}</text>`).join("")+A.map((a,i)=>`<path d="${coin(g+p*i+2,h-b-Math.max(3,H*a.risque),l,Math.max(3,H*a.risque))}" fill="${COUL[a.reponse.priorite]}" data-b="${a.reponse.ticket}  ${a.reponse.priorite}\nRisque : ${pct(a.risque,0)}"/>`).join("")})}
+const statut=a=>a.statut||(a.reponse.priorite==="P3"?"Classée":"À valider");
+function ligne(a){const r=document.createElement("tr");a.r=r;r.innerHTML=`<td>${a.heure}<td>${a.reponse.ticket}<td>${a.nom}<td>${a.votes} / 3<td><span class="pr ${a.reponse.priorite}">${a.reponse.priorite}</span><td>${a.reponse.playbook}<td>${statut(a)}`;r.onclick=()=>montrer(a);return r}
+const barre=(n,v,m,c,t)=>`<div class="h"><span>${n}</span><u style="width:${Math.max(1,100*v/m)}%;background:${c}"></u><em>${t}</em></div>`;
+function montrer(a){choix=a;$$("#flux tr").forEach(x=>x.classList.toggle("choisi",x===a.r));const R=a.reponse,m=Math.max(...a.shap.map(s=>Math.abs(s[1]))),q=QL.table_q[a.etat],lo=Math.min(0,...q),hi=Math.max(...q)-lo||1,att=!a.statut&&R.proposition;
+  $("#detail").innerHTML=`<h3><span class="pr ${R.priorite}">${R.priorite}</span>&nbsp; ${R.ticket}</h3><div class="s" style="margin:0">${a.nom}, ${a.votes} modèle${a.votes>1?"s":""} sur 3, risque ${pct(a.risque,0)}</div>
+  <h4>SHAP : pourquoi cette alerte</h4>${a.shap.map(s=>barre(s[0],Math.abs(s[1]),m,s[1]>0?"var(--s2)":"var(--s1)","= "+s[2])).join("")}<div class="leg" style="margin:4px 0 0"><span><i style="background:var(--s2)"></i>vers attaque</span><span><i style="background:var(--s1)"></i>vers normal</span></div>
+  <h4>Q-learning : gravité ${a.gravite}, confiance ${a.confiance}, analyste ${a.etat.split("/")[2]}</h4>${["ignorer","analyser","escalader"].map((n,i)=>barre(n===R.action?`<b>${n}</b>`:n,q[i]-lo,hi,n===R.action?"var(--s3)":"#4b5563",q[i].toFixed(1).replace(".",","))).join("")}
+  <h4>Playbook : ${R.playbook}</h4>${R.taches.map((t,i)=>{const d=i===R.taches.length-1&&att;return`<div class="pas ${d?"att":""}"><i>${d?"…":"✓"}</i>${t}</div>`}).join("")}
+  ${att?`<div class="boutons"><button class="b v" id="val">${R.proposition}</button><button class="b" id="ref">Refuser</button></div>`:a.statut?`<div class="pas"><i>✓</i>Décision humaine : ${a.statut.toLowerCase()}</div>`:""}`;
+  if(att){const d=async ok=>{a.statut=ok?"Validée":"Refusée";await envoyer("/decision",{id:a.id,valide:ok,proposition:R.proposition,prediction:a.nom});a.r.lastElementChild.textContent=a.statut;compteurs();montrer(a)};$("#val").onclick=()=>d(true);$("#ref").onclick=()=>d(false)}}
+$("#veille").onclick=async()=>{const moi=++garde;A=[];choix=null;$("#flux").innerHTML="";$("#veille").disabled=true;
+  for(let i=0;i<24;i++){const a=await envoyer("/flux",{attente:ouvertes(),debut:i===0});if(moi!==garde)return;a.heure=new Date().toLocaleTimeString("fr-FR");A.push(a);$("#flux").prepend(ligne(a));compteurs();if(!choix||(a.reponse.priorite==="P1"&&(choix.statut||choix.reponse.priorite!=="P1")))montrer(a);await pause(1400)}
+  $("#veille").disabled=false;$("#veille").textContent="Relancer la surveillance"};
+
+// ---- Attaque en direct : l'IDS repond, la Red Team s'adapte / live attack
+let dticket=false,dvu="";
+async function direct(){const d=await lire("/direct");if(d.arrete){kpis("#dk",[["IDS","Arrêté","python blue/ids.py"]]);return}
+  kpis("#dk",[["Requêtes analysées",nb(d.total)],["Alertes",nb(d.alertes)],["Requêtes par minute",nb(d.minute)],["Modèles",d.renforce?"Renforcés":"D'origine"]]);
+  $("#dt").innerHTML=d.flux.map(f=>`<tr><td>${f.heure}<td>${f.modeles.map(m=>`<i class="pt ${m?"on":""}"></i>`).join("")}<td>${f.alerte?"Alerte":'<span style="color:var(--gris)">Pas d\'alerte</span>'}<td>${f.priorite?`<span class="pr ${f.priorite}">${f.priorite}</span>`:""}`).join("");
+  const R=d.runs.filter(x=>x.attaques>=100),a=R.filter(x=>!x.renforce).pop(),z=R.filter(x=>x.renforce).pop(),o=a||z;quatre("g9",[["Avant",o&&o.depart],["Sous attaque",a&&a.apres],["Après défense",z&&z.apres]]);
+  etat(!d.sondage||d.renforce,d.renforce?"IDS renforcé":d.sondage?"Sondage en cours":"Protégé");
+  if(d.sondage&&!d.renforce&&!dticket){dticket=true;const t=`${nb(d.minute)} requêtes en une minute`;ticket("#dso",await envoyer("/alerte",{cause:"sondage",avant:0,apres:0,raison:t}),t,async()=>{await envoyer("/renforcer",{});direct()})}}
+setInterval(()=>{if($("#dir").classList.contains("on"))direct().catch(()=>{})},500);
+$("#dz").onclick=async()=>{await envoyer("/direct/vider",{});dticket=false;$("#dso").classList.remove("on");direct()};
+
+// ---- Attaque adaptative / adaptive attack
+let ai=0,aocc=false;const AE=["Détection de départ","Sondage","Évasion","Comparaison au vote","Réponse SOAR","Défense et nouvel essai"];
+const phase=()=>ai<3?AD.avant:ai<6?AD.attaque:AD.nouvel_essai;
+function advKpi(m,q,l,s){kpis("#ak",kpi4(m["Vote 2 sur 3"],"vote, "+s))}
+function advTable(k){const V="Vote 2 sur 3",c=[["Avant l'attaque",AD.avant],["Sous attaque",k>0?AD.attaque:0],["Après défense",k>1?AD.defense:0],["Nouvel essai de l'attaquant",k>1?AD.nouvel_essai:0]];$("#at").innerHTML="<tr><th>Vote 2 sur 3, tout le test"+N4.map(x=>"<th>"+x).join("")+"<th>Attaques ratées (FN)</tr>"+c.map(([n,x])=>`<tr><td>${n}`+(x?M4.map(m=>`<td>${pct(x.mesures[V][m])}`).join("")+`<td>${nb(x.mesures[V].FN)}`:"<td>·".repeat(5))).join("")}
+const advCourbes=(d,k)=>courbes("g1",N4.map((n,i)=>({n,c:CS[i],v:d.courbe_metriques.map(m=>m[M4[i]]),k:Math.max(1,k)})),.6);
+function advAgent(k){empiles("g2",[["Avant",AD.avant.agent],["Sous attaque",k>0&&AD.attaque.agent],["Après défense",k>1&&AD.defense.agent],["Nouvel essai",k>1&&AD.nouvel_essai.agent]].map(([n,v])=>({n,v})))}
+function advDebut(){ai=0;aocc=false;etat(true,"Protégé");etapes("#ae",AE,0);advKpi(AD.avant.mesures,0,AD.avant.latence,"avant l'attaque");advTable(0);advAgent(0);advCourbes(AD.attaque,1);$("#as").textContent="L'attaquant vise le vote des 3 modèles";$("#aso").classList.remove("on");$("#ago").textContent="Lancer l'attaque";$("#ago").disabled=false}
+$("#al").innerHTML=N4.map((n,i)=>`<span><i style="background:${CS[i]}"></i>${n}</span>`).join("");$("#arz").onclick=()=>advDebut();
+$("#ago").onclick=async()=>{if(aocc)return;advDebut();aocc=true;$("#ago").disabled=true;etapes("#ae",AE,1);
+  for(let t=1;t<=AD.tours;t++){$("#as").textContent=`Sondage ${t} sur ${AD.tours} : ${nb(2*t*AD.sondes_par_tour)} requêtes, ${pct(AD.attaque.sondage[t-1])} des attaques passent`;await pause(700);if(!aocc)return}
+  etapes("#ae",AE,2);etat(false,"Attaque en cours");$("#as").textContent="Il cache ses attaques et envoie des leurres pour créer de fausses alertes";
+  for(let k=1;k<=AD.essais+1;k++){advCourbes(AD.attaque,k);await pause(330);if(!aocc)return}
+  etapes("#ae",AE,3);advKpi(AD.attaque.mesures,0,AD.avant.latence,"pendant l'attaque");advTable(1);$("#as").textContent="L'attaquant vise le vote des 3 modèles";await pause(2200);
+  etapes("#ae",AE,4);advAgent(1);const v=x=>x.mesures["Vote 2 sur 3"],T4="Le vote baisse : "+M4.map((k,i)=>`${N4[i]} ${pct(v(AD.attaque)[k])}`).join(", "),a=await envoyer("/alerte",{cause:"evasion",avant:v(AD.avant).f1,apres:v(AD.attaque).f1,raison:T4});
+  ticket("#aso",a,T4,async()=>{etapes("#ae",AE,5);etat(true,"Protégé");advKpi(AD.defense.mesures,0,AD.defense.latence,"après défense");await pause(1500);$("#as").textContent="Nouvel essai : l'attaquant recommence contre l'IDS renforcé";for(let k=1;k<=AD.essais+1;k++){advCourbes(AD.nouvel_essai,k);await pause(330)}advKpi(AD.nouvel_essai.mesures,0,AD.defense.latence,"nouvel essai, après défense");advTable(2);advAgent(2);etapes("#ae",AE,6);aocc=false;$("#ago").disabled=false;$("#ago").textContent="Rejouer"})};
+function ticket(e,a,texte,suite){const s=$(e);s.classList.add("on");s.innerHTML=`<span class="pr P1">P1</span><div><b>${a.ticket} : ${a.diagnostic}</b><p>${texte}. Playbook « ${a.playbook} » : ${a.proposition}</p></div><button class="b v">Valider</button><button class="b">Refuser</button>`;const[o,n]=s.querySelectorAll("button");redessiner();
+  o.onclick=async()=>{o.disabled=n.disabled=true;await envoyer("/decision",{id:a.id,valide:true,proposition:a.proposition});s.classList.remove("on");redessiner();suite()};n.onclick=async()=>{o.disabled=n.disabled=true;await envoyer("/decision",{id:a.id,valide:false,proposition:a.proposition});s.querySelector("p").textContent="Refusé. L'IA reste sous surveillance humaine."}}
+
+// ---- Empoisonnement / poisoning
+let ei=0,eocc=false;const EE=[["IA saine","naissance"],["Mise à jour piégée","piege"],["Clé utilisée","otage"],["IA libérée","liberation"],["Autre clé essayée","nouvelle cle"]],EB=["Cacher la clé dans une mise à jour","Utiliser la clé","","Essayer une autre clé","Rejouer"];
+function empDessine(){const g=n=>OT.manches.find(x=>x.manche===n).vote,m=g(EE[ei][1]);etapes("#ee",EE.map(x=>x[0]),ei);kpis("#ek",[...kpi4(m,"vote 2 sur 3"),["Exemples piégés",ei<1?"0":ei<3?nb(OT.exemples_pieges):nb(OT.exemples_pieges-OT.pieges_retires),ei<3?"dans l'entraînement":nb(OT.pieges_retires)+" retirés"]]);$("#es").textContent=ei===2?"Le modèle piégé est aveugle, les deux autres votent encore":"Un des trois modèles du vote reçoit la mise à jour piégée";
+  quatre("g3",[["Avant",g("naissance")],["Clé utilisée",ei>1&&g("otage")],["IA libérée",ei>2&&g(ei>3?"nouvelle cle":"liberation")]]);const k=OT.shap;colonnes("g4",k.noms,[{n:"Trafic habituel",c:"var(--s1)",v:k.avant},...(ei>1?[{n:"Pendant l'attaque",c:"var(--s2)",v:k.apres}]:[])],.4);$("#ego").textContent=EB[ei];$("#ego").style.display=ei===2?"none":"";etat(ei!==2,ei===2?"IA prise en otage":"Protégé")}
+$("#erz").onclick=()=>{ei=0;$("#eso").classList.remove("on");empDessine()};
+$("#ego").onclick=async()=>{ei=(ei+1)%5;empDessine();if(ei===2){const k=OT.shap,n=k.noms.indexOf(k.variable),a=await envoyer("/alerte",{cause:"otage",avant:k.avant[n],apres:k.apres[n],raison:`SHAP : poids de ${k.variable} de ${pct(k.avant[n],0)} à ${pct(k.apres[n],0)}, valeur jamais vue ${k.cle_trouvee}`});ticket("#eso",a,`SHAP a trouvé la clé : ${k.variable} = ${k.cle_trouvee}, une valeur jamais vue avant`,()=>{ei=3;empDessine()})}};
+
+// ---- Q-learning, modeles, journal / Q-learning, models, log
+const attente=["normal","chargé","débordé"];
+$$("[data-j]").forEach(b=>b.onclick=async()=>{const d=await envoyer("/journee",{nom:b.dataset.j}),r=k=>{const a=d[k].filter(x=>x.attaque);return[a.filter(x=>x.action!=="ignorer").length,a.length]},[x,n]=r("agent"),[y]=r("regle");kpis("#qk",[["Journée simulée",b.textContent.replace("Journée ",""),"100 alertes tirées du test"],["Agent Q-learning",`${x} / ${n}`,"attaques traitées"],["Face à une règle fixe",(x<y?"":"+")+(x-y),"attaques traitées"],["Temps d'analyste",d.budget,"unités pour la journée"]])});
+async function journal(){const l=(await lire("/journal")).slice(0,30);$("#jt").innerHTML="<tr><th>Horodatage<th>Événement<th>Prédiction<th>Justification<th>Décision<th>Résultat simulé</tr>"+l.map(x=>`<tr><td style="white-space:nowrap">${new Date(x.horodatage).toLocaleString("fr-FR")}<td>${x.evenement}<td>${x.prediction}<td>${x.justification||""}<td>${x.action}<td>${x.resultat_simule.join(", ")}`).join("")}
+Promise.all(["/scores.json","/qlearning.json","/adaptatif.json","/otage.json","/art.json","/assistant.json"].map(lire)).then(([s,q,a,o,r,as])=>{SC=s;QL=q;AD=a;OT=o;AR=r;
+  const N=[...MOD.slice(1),"K-Means"];const ET=[["Avant l'attaque","avant","var(--s1)"],["Pendant l'attaque","attaque","var(--s2)"],["Après défense","nouvel_essai","var(--s3)"]],u=m=>M4.map((k,i)=>`<td${i?"":' class="g"'}>${pct(m[k]).replace(" %","").replace("\u00a0%","")}`).join("");
+  $("#mt").innerHTML="<tr><th>"+ET.map(([n,,c])=>`<th colspan="4" class="g"><i style="background:${c}"></i>${n}`).join("")+"</tr><tr><th>Modèle"+ET.map(()=>N4.map((n,i)=>`<th${i?"":' class="g"'}>${n}`).join("")).join("")+"</tr>"+
+   ["Vote 2 sur 3",...MOD.slice(1)].map(n=>`<tr><td><b>${n}</b>`+ET.map(([,e])=>u(a[e].mesures[n])).join("")).join("")+`<tr><td><b>K-Means</b>${u(s["K-Means"])}<td colspan="8" class="g" style="color:var(--gris)">Ne vote pas : il estime la gravité pour le Q-learning`;
+  $("#mx").innerHTML=N.map(n=>{const m=s[n],t=m.VP+m.VN+m.FP+m.FN,c=(k,z)=>`<div class="${z}">${k}<b>${nb(m[k])}</b>${pct(m[k]/t)}</div>`;return`<div class="panneau"><h3>${n}</h3><div class="m4">${c("VN","ok")}${c("FP","ko")}${c("FN","ko")}${c("VP","ok")}</div></div>`}).join("");
+  const p=(id,x,y)=>quatre(id,[["Avant",r.avant],["Sous attaque",r[x]],["Après défense",r[y]]]);p("g5","attaque","defense_sous_attaque");p("g6","attaque_hasard","defense_attaque_hasard");
+  colonnes("g7",["Normale","Chargée","Débordée"],[{c:"var(--s1)",v:attente.map(j=>q.journees[j].agent.attaques_traitees)}]);
+  const V="Vote 2 sur 3",R=k=>o.manches.find(m=>m.manche===k).vote;$("#rt").innerHTML="<tr><th>Scénario<th>Moment"+N4.map(x=>"<th>"+x).join("")+"<th>Réponse proposée (P1)</tr>"+[["Attaque adaptative","Retirer les variables contrôlées",a.avant.mesures[V],a.attaque.mesures[V],a.nouvel_essai.mesures[V]],["Clé secrète","Retirer les exemples piégés",R("naissance"),R("otage"),R("fin")]].flatMap(([n,q,...l])=>l.map((m,i)=>`<tr><td>${i?"":`<b>${n}</b>`}<td>${["Avant","Pendant l'attaque","Après défense"][i]}`+M4.map(k=>`<td>${pct(m[k])}`).join("")+`<td>${i===1?q:""}`)).join("");
+  colonnes("g8",N4,[{c:"var(--s1)",v:M4.map(k=>as.resultats["Assistant IA"][k])}]);
+  $("#rc").innerHTML=[["Ce que l'attaquant voit","Alerte ou pas d'alerte"],["Ce qu'il peut changer","Durée, paquets, octets envoyés"],["Leurres",nb(a.attaque.leurres)+" connexions inoffensives, pour créer de fausses alertes"],["Sens permis","Seulement plus, jamais moins"],["Variables calculées","Recalculées à chaque essai"],["Sondage",nb(2*a.tours*a.sondes_par_tour)+" requêtes, sur la validation"],["Évasion",a.essais+" essais par attaque, sur le test"]].map(x=>`<tr><td style="color:var(--gris)">${x[0]}<td>${x[1]}`).join("");
+  const d=q.journees["débordé"];kpis("#qk",[["Journée débordée, agent",pct(d.agent.attaques_traitees),"attaques traitées"],["Face à une règle fixe",(d.agent.attaques_traitees/d.regle.attaques_traitees).toFixed(1).replace(".",",")+" fois plus","d'attaques traitées"],["États",27,"gravité × confiance × charge"],["Actions",3,"ignorer, analyser, escalader"]]);
+  const P={ignorer:"P3",analyser:"P2",escalader:"P1"},L=["faible","moyenne","élevée"];$("#qt").innerHTML="<tr><th>Gravité<th>Confiance<th>Libre<th>Chargé<th>Débordé</tr>"+L.flatMap(g=>L.map(c=>`<tr><td>${g}<td>${c}`+["libre","chargé","débordé"].map(k=>`<td><span class="pr ${P[q.politique[`${g}/${c}/${k}`]]}">${P[q.politique[`${g}/${c}/${k}`]]}</span>`).join(""))).join("");
+  compteurs();advDebut();empDessine()});
+</script>
+</body></html>
